@@ -1,0 +1,1 @@
+- Check for GPU best choice and select it -> https://vulkan-tutorial.com/Drawing_a_triangle/Setup/Physical_devices_and_queue_families. Potentiolly give the user the choice 
