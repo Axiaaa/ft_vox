@@ -9,3 +9,6 @@ debug
 # Object files
 .obj
 .obj_debug
+
+# Valgrind suppression file
+valgrind.supp

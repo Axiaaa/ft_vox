@@ -6,7 +6,7 @@
 #    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/10/06 18:20:13 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/10/06 18:27:01 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
@@ -100,7 +100,7 @@ run_debug: debug
 	$(PRE_RUN) ./$<
 
 valgrind: $(NAME)
-	valgrind --leak-check=full --track-origins=yes --show-leak-kinds=all -s --suppressions=valgrind.supp $(PRE_RUN) ./$<
+	$(PRE_RUN) valgrind --leak-check=full --track-origins=yes --show-leak-kinds=all -s --suppressions=valgrind.supp ./$<
 
 size: fclean
 	@echo -n "Number of files: "
