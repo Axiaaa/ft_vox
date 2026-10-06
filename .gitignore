@@ -1,1 +1,7 @@
-VulkanTest
+# Libraries
+VulkanSDK
+glm
+
+# Executable files
+ft_vox
+debug

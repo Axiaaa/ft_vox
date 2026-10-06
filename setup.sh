@@ -1,17 +1,33 @@
-!/bin/bash
+#!/bin/bash
 
 # GLM
-git clone https://github.com/g-truc/glm.git
-cd glm/
-cmake \
-    -DGLM_BUILD_TESTS=OFF \
-    -DBUILD_SHARED_LIBS=OFF \
-    -B build .
-cmake --build build -- all
-cmake --build build -- install 
+export GLM_NAME="glm"
+export GLM_DEST="$PWD/$GLM_NAME"
+export GLM_REPO="https://github.com/icaven/glm.git"
+if [ ! -d "$GLM_DEST" ]; then
+	git clone "$GLM_REPO" "$GLM_DEST"
+	cmake 						\
+		-S $GLM_NAME 			\
+		-B $GLM_NAME/build 		\
+		-DGLM_BUILD_TESTS=OFF 	\
+		-DBUILD_SHARED_LIBS=OFF
+	cmake --build $GLM_NAME/build -- all
+	cmake --build $GLM_NAME/build -- install
+	echo "GLM downloaded and installed successfully!"
+else
+	echo "GLM already downloaded"
+fi
 
-
-curl https://sdk.lunarg.com/sdk/download/1.4.363.0/linux/vulkansdk-linux-x86_64-1.4.363.0.tar.xz -o VulkanSDK
-tar -xf VulkanSDK
-rm VulkanSDK
-mv 1.4.363.0 VulkanSDK
+# VulkanSDK
+export SDK_NAME="VulkanSDK"
+export SDK_DEST="$PWD/$SDK_NAME"
+export SDK_ARCH="https://sdk.lunarg.com/sdk/download/1.4.363.0/linux/vulkansdk-linux-x86_64-1.4.363.0.tar.xz"
+if [ ! -d "$SDK_DEST" ]; then
+	curl "$SDK_ARCH" -o "$SDK_DEST"
+	tar -xf $SDK_DEST
+	rm $SDK_DEST
+	mv 1.4.363.0 $SDK_DEST
+	echo "$SDK_NAME downloaded and extracted successfully!"
+else
+	echo "$SDK_NAME already downloaded"
+fi
