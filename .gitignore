@@ -1,14 +1,13 @@
 # Libraries
-VulkanSDK
-glm
+librairies
 
 # Executable files
 ft_vox
 debug
 
 # Object files
-.obj
-.obj_debug
+.objects
+.objects_debug
 
 # Shader files
 *.spv

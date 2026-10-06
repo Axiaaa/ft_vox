@@ -6,41 +6,45 @@
 #    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/10/06 18:33:40 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/10/06 19:37:49 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
 NAME				=	ft_vox
-DIR_SRC				=	src
-DIR_OBJ_RELEASE		=	.obj
-DIR_OBJ_DEBUG		=	.obj_debug
-DIR_INC				=	inc
-LST_SRC				=	main.cpp
-LST_OBJ				=	$(LST_SRC:.cpp=.o)
-LST_DEP				=	$(LST_OBJ:.o=.d)
-LST_INC				= 	$(DIR_INC)
-LST_DIRS			=	
-SRC					=	$(addprefix $(DIR_SRC)/, $(LST_SRC))
-OBJ_RELEASE			=	$(addprefix $(DIR_OBJ_RELEASE)/, $(LST_OBJ))
-OBJ_DEBUG			=	$(addprefix $(DIR_OBJ_DEBUG)/, $(LST_OBJ))
-DEP_RELEASE			=	$(addprefix $(DIR_OBJ_RELEASE)/, $(LST_DEP))
-DEP_DEBUG			=	$(addprefix $(DIR_OBJ_DEBUG)/, $(LST_DEP))
-INC					=	$(addprefix -I./, $(LST_INC))
-DIRS_RELEASE		=	$(addprefix $(DIR_OBJ_RELEASE)/, $(LST_DIRS))
-DIRS_DEBUG			=	$(addprefix $(DIR_OBJ_DEBUG)/, $(LST_DIRS))
+DIR_SRCS			=	sources
+DIR_OBJS_RELEASE	=	.objects
+DIR_OBJS_DEBUG		=	.objects_debug
+DIR_INCS			=	includes
+DIR_LIBS			=	librairies
+DIR_SHADERS			=	shaders
+LST_SRCS			=	main.cpp
+LST_OBJS			=	$(LST_SRCS:.cpp=.o)
+LST_DEPS			=	$(LST_OBJS:.o=.d)
+LST_INCS			=	$(DIR_INCS)
+LST_LIBS			=	VulkanSDK	\
+						glm
+LST_DIRS			=
+SRCS				=	$(addprefix $(DIR_SRCS)/, $(LST_SRCS))
+OBJS_RELEASE		=	$(addprefix $(DIR_OBJS_RELEASE)/, $(LST_OBJS))
+OBJS_DEBUG			=	$(addprefix $(DIR_OBJS_DEBUG)/, $(LST_OBJS))
+DEPS_RELEASE		=	$(addprefix $(DIR_OBJS_RELEASE)/, $(LST_DEPS))
+DEPS_DEBUG			=	$(addprefix $(DIR_OBJS_DEBUG)/, $(LST_DEPS))
+INCS				=	$(addprefix -I./, $(LST_INCS))
+LIBS				=	$(addprefix $(DIR_LIB)/, $(LST_LIB))
+DIRS_RELEASE		=	$(addprefix $(DIR_OBJS_RELEASE)/, $(LST_DIRS))
+DIRS_DEBUG			=	$(addprefix $(DIR_OBJS_DEBUG)/, $(LST_DIRS))
+SHELL				=	/bin/bash
 CC					=	g++
 CXXFLAGS_COMMON		=	-std=c++23 -W -Wall -Wextra -Werror# -Wshadow -Wold-style-cast -Wcast-qual -Wconversion -Wsign-conversion -Wstrict-aliasing
 CXXFLAGS_RELEASE	=	$(CXXFLAGS_COMMON) -O2 -DNDEBUG
 CXXFLAGS_DEBUG		=	$(CXXFLAGS_COMMON) -g3 -O0 -fsanitize=address
-LIBS				=	VulkanSDK	\
-						glm
 LDFLAGS_COMMON		=
 LDFLAGS_RELEASE		=	$(LDFLAGS_COMMON)
 LDFLAGS_DEBUG		=	$(LDFLAGS_COMMON) -fsanitize=address
 LDLIBS				=	-lglfw -lvulkan -ldl -lpthread -lX11 -lXxf86vm -lXrandr -lXi
 MAKEFLAGS			=	-j $(shell nproc)
 CDEP				=	-MMD -MP
-PRE_RUN				=	. VulkanSDK/setup-env.sh &&
+PRE_RUN				=	. $(DIR_LIBS)/VulkanSDK/setup-env.sh &&
 
 # Colors
 ERASE	=	\033[2K\r
@@ -64,38 +68,38 @@ install:
 	@printf "$(BLUE)> $(NAME): $(YELLOW)Installing dependencies...$(END)\n"
 	./setup.sh
 
-$(NAME): $(OBJ_RELEASE)
+$(NAME): $(OBJS_RELEASE)
 	$(CC) $(CXXFLAGS_RELEASE) $^ $(LDFLAGS_RELEASE) $(LDLIBS) -o $@
 	@printf "$(ERASE)$(BLUE)> $@: $(GREEN)Success!$(END)\n\n"
 
-debug: $(OBJ_DEBUG)
+debug: $(OBJS_DEBUG)
 	$(CC) $(CXXFLAGS_DEBUG) $^ $(LDFLAGS_DEBUG) $(LDLIBS) -o $@
 	@printf "$(ERASE)$(BLUE)> $@: $(GREEN)Success!$(END)\n\n"
 	@printf "$(BLUE)> $(NAME): $(YELLOW)Project ready! (Debug mode)$(END)\n"
 
--include $(DEP_RELEASE) $(DEP_DEBUG)
+-include $(DEPS_RELEASE) $(DEPS_DEBUG)
 
-$(DIR_OBJ_RELEASE)/%.o: $(DIR_SRC)/%.cpp Makefile
-	mkdir -p $(DIR_OBJ_RELEASE) $(DIRS_RELEASE)
+$(DIR_OBJS_RELEASE)/%.o: $(DIR_SRCS)/%.cpp Makefile
+	mkdir -p $(DIR_OBJS_RELEASE) $(DIRS_RELEASE)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
-	$(CC) $(CXXFLAGS_RELEASE) $(CDEP) $(INC) -c $< -o $@
+	$(CC) $(CXXFLAGS_RELEASE) $(CDEP) $(INCS) -c $< -o $@
 
-$(DIR_OBJ_DEBUG)/%.o: $(DIR_SRC)/%.cpp Makefile
-	mkdir -p $(DIR_OBJ_DEBUG) $(DIRS_DEBUG)
+$(DIR_OBJS_DEBUG)/%.o: $(DIR_SRCS)/%.cpp Makefile
+	mkdir -p $(DIR_OBJS_DEBUG) $(DIRS_DEBUG)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
-	$(CC) $(CXXFLAGS_DEBUG) $(CDEP) $(INC) -c $< -o $@
+	$(CC) $(CXXFLAGS_DEBUG) $(CDEP) $(INCS) -c $< -o $@
 
 clean:
-	@rm -rf $(DIR_OBJ_RELEASE) $(DIR_OBJ_DEBUG)
-	@printf "$(ERASE)$(ERASE)$(BLUE)> Deleted: $(RED)$(DIR_OBJ_RELEASE) $(DIR_OBJ_DEBUG)$(END)\n"
-
+	@rm -rf $(DIR_OBJS_RELEASE) $(DIR_OBJS_DEBUG)
+	@printf "$(ERASE)$(ERASE)$(BLUE)> Deleted: $(RED)$(DIR_OBJS_RELEASE) $(DIR_OBJS_DEBUG)$(END)\n"
 fclean: clean
 	@rm -rf $(NAME) debug
 	@printf "$(ERASE)$(ERASE)$(BLUE)> Deleted: $(RED)$(NAME) debug$(END)\n"
 
 ffclean: fclean
-	@rm -rf $(LIBS)
-	@printf "$(ERASE)$(ERASE)$(BLUE)> Deleted: $(RED)$(LIBS)$(END)\n"
+	@rm -rf $(DIR_LIBS)
+	@rm -rf $(DIR_SHADERS)/*.spv
+	@printf "$(ERASE)$(ERASE)$(BLUE)> Deleted: $(RED)$(DIR_LIBS) $(DIR_SHADERS)/*.spv$(END)\n"
 
 re: fclean all
 

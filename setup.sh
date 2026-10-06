@@ -1,8 +1,11 @@
 #!/bin/bash
 
+export LIBS_DIR="librairies"
+mkdir -p $LIBS_DIR
+
 # GLM
 export GLM_NAME="glm"
-export GLM_DEST="$PWD/$GLM_NAME"
+export GLM_DEST="$PWD/$LIBS_DIR/$GLM_NAME"
 export GLM_REPO="https://github.com/icaven/glm.git"
 if [ ! -d "$GLM_DEST" ]; then
 	git clone "$GLM_REPO" "$GLM_DEST"
@@ -20,7 +23,7 @@ fi
 
 # VulkanSDK
 export SDK_NAME="VulkanSDK"
-export SDK_DEST="$PWD/$SDK_NAME"
+export SDK_DEST="$PWD/$LIBS_DIR/$SDK_NAME"
 export SDK_ARCH="https://sdk.lunarg.com/sdk/download/1.4.363.0/linux/vulkansdk-linux-x86_64-1.4.363.0.tar.xz"
 if [ ! -d "$SDK_DEST" ]; then
 	curl "$SDK_ARCH" -o "$SDK_DEST"
@@ -31,3 +34,6 @@ if [ ! -d "$SDK_DEST" ]; then
 else
 	echo "$SDK_NAME already downloaded"
 fi
+
+# Compile shaders
+./shaders/compile.sh
