@@ -6,7 +6,7 @@
 #    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/10/06 18:27:01 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/10/06 18:33:40 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
@@ -32,6 +32,8 @@ CC					=	g++
 CXXFLAGS_COMMON		=	-std=c++23 -W -Wall -Wextra -Werror# -Wshadow -Wold-style-cast -Wcast-qual -Wconversion -Wsign-conversion -Wstrict-aliasing
 CXXFLAGS_RELEASE	=	$(CXXFLAGS_COMMON) -O2 -DNDEBUG
 CXXFLAGS_DEBUG		=	$(CXXFLAGS_COMMON) -g3 -O0 -fsanitize=address
+LIBS				=	VulkanSDK	\
+						glm
 LDFLAGS_COMMON		=
 LDFLAGS_RELEASE		=	$(LDFLAGS_COMMON)
 LDFLAGS_DEBUG		=	$(LDFLAGS_COMMON) -fsanitize=address
@@ -91,6 +93,10 @@ fclean: clean
 	@rm -rf $(NAME) debug
 	@printf "$(ERASE)$(ERASE)$(BLUE)> Deleted: $(RED)$(NAME) debug$(END)\n"
 
+ffclean: fclean
+	@rm -rf $(LIBS)
+	@printf "$(ERASE)$(ERASE)$(BLUE)> Deleted: $(RED)$(LIBS)$(END)\n"
+
 re: fclean all
 
 run: $(NAME)
@@ -102,11 +108,11 @@ run_debug: debug
 valgrind: $(NAME)
 	$(PRE_RUN) valgrind --leak-check=full --track-origins=yes --show-leak-kinds=all -s --suppressions=valgrind.supp ./$<
 
-size: fclean
+size: ffclean
 	@echo -n "Number of files: "
 	find * -type f | wc -l
 	@echo -n "Total lines of code: "
 	find . -type f ! -path '*/.*' -exec wc -l {} + | tail -n 1 | sed "s/  //" | sed "s/ total//"
 
-.PHONY: all install debug clean fclean re run run_debug valgrind size
+.PHONY: all install debug clean fclean ffclean re run run_debug valgrind size
 .SILENT:
