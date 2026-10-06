@@ -4,7 +4,7 @@ SRC= gpu.cpp main.cpp
 
 
 VulkanTest: main.cpp
-	g++ $(CFLAGS) -o VulkanTest $(SRC) $(LDFLAGS) -DNDEBUG=0
+	g++ $(CFLAGS) -o VulkanTest $(SRC) $(LDFLAGS)
 
 debug: main.cpp
 	g++ $(CFLAGS) -o VulkanTest $(SRC) $(LDFLAGS) -DNDEBUG=1
@@ -12,7 +12,7 @@ debug: main.cpp
 .PHONY: test clean
 
 test: VulkanTest
-	@VK_LAYER_PATH=./Vulkan-ValidationLayers/build/layers/ ./VulkanTest 
+	. VulkanSDK/setup-env.sh && ./VulkanTest 
 
 clean:
 	rm -f VulkanTest

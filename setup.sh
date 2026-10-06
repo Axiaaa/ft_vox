@@ -1,8 +1,4 @@
-# Vulkan-ValidationLayers
-git clone https://github.com/KhronosGroup/Vulkan-ValidationLayers.git
-cd Vulkan-ValidationLayers
-cmake -S . -B build -D BUILD_WERROR=ON -D BUILD_TESTS=ON -D CMAKE_BUILD_TYPE=Debug
-cmake --build build --config Debug # make coffee because it takes fuckin ages
+!/bin/bash
 
 # GLM
 git clone https://github.com/g-truc/glm.git
@@ -15,5 +11,7 @@ cmake --build build -- all
 cmake --build build -- install 
 
 
-#VERY VERY IMPORTANT SECRET LINE (it doesnt work without it lol)
-export VK_LAYER_PATH=./Vulkan-ValidationLayers/build/layers/
+curl https://sdk.lunarg.com/sdk/download/1.4.363.0/linux/vulkansdk-linux-x86_64-1.4.363.0.tar.xz -o VulkanSDK
+tar -xf VulkanSDK
+rm VulkanSDK
+mv 1.4.363.0 VulkanSDK
