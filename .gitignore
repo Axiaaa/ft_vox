@@ -10,5 +10,5 @@ debug
 .obj
 .obj_debug
 
-# Valgrind suppression file
-valgrind.supp
+# Shader files
+*.spv
