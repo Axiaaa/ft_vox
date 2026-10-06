@@ -5,3 +5,7 @@ glm
 # Executable files
 ft_vox
 debug
+
+# Object files
+.obj
+.obj_debug
