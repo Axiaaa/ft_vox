@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/07 13:01:28 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/07 13:03:21 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 # define FT_VOX_HPP
 
 # define GLFW_INCLUDE_VULKAN
+
 # include <GLFW/glfw3.h>
 # include <iostream>
 # include <fstream>
