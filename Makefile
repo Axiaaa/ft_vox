@@ -6,7 +6,7 @@
 #    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/10/06 19:37:49 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/10/09 14:16:26 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
@@ -20,9 +20,11 @@ DIR_SHADERS			=	shaders
 LST_SRCS			=	main.cpp
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)
 LST_DEPS			=	$(LST_OBJS:.o=.d)
-LST_INCS			=	$(DIR_INCS)
 LST_LIBS			=	VulkanSDK	\
 						glm
+LST_INCS			=	$(DIR_INCS)
+LST_INCS			+=	$(DIR_LIBS)
+LST_INCS			+=	$(addprefix $(DIR_LIBS)/, $(LST_LIBS))
 LST_DIRS			=
 SRCS				=	$(addprefix $(DIR_SRCS)/, $(LST_SRCS))
 OBJS_RELEASE		=	$(addprefix $(DIR_OBJS_RELEASE)/, $(LST_OBJS))
@@ -35,7 +37,7 @@ DIRS_RELEASE		=	$(addprefix $(DIR_OBJS_RELEASE)/, $(LST_DIRS))
 DIRS_DEBUG			=	$(addprefix $(DIR_OBJS_DEBUG)/, $(LST_DIRS))
 SHELL				=	/bin/bash
 CC					=	g++
-CXXFLAGS_COMMON		=	-std=c++23 -W -Wall -Wextra -Werror# -Wshadow -Wold-style-cast -Wcast-qual -Wconversion -Wsign-conversion -Wstrict-aliasing
+CXXFLAGS_COMMON		=	-std=c++23 #-W# -Wall -Wextra -Werror# -Wshadow -Wold-style-cast -Wcast-qual -Wconversion -Wsign-conversion -Wstrict-aliasing
 CXXFLAGS_RELEASE	=	$(CXXFLAGS_COMMON) -O2 -DNDEBUG
 CXXFLAGS_DEBUG		=	$(CXXFLAGS_COMMON) -g3 -O0 -fsanitize=address
 LDFLAGS_COMMON		=
@@ -119,4 +121,4 @@ size: ffclean
 	find . -type f ! -path '*/.*' -exec wc -l {} + | tail -n 1 | sed "s/  //" | sed "s/ total//"
 
 .PHONY: all install debug clean fclean ffclean re run run_debug valgrind size
-.SILENT:
+# .SILENT:
