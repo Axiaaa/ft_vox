@@ -1168,36 +1168,68 @@ private:
 
 	void loadCube() {
 		std::unordered_map<Vertex, uint32_t> uniqueVertices{};
+		glm::vec3	color = {0, 0, 0};
+		glm::vec3	A = {0, 0, 0};
+		glm::vec3	B = {1, 0, 0};
+		glm::vec3	C = {1, 1, 0};
+		glm::vec3	D = {0, 1, 0};
+		glm::vec3	E = {0, 0, 1};
+		glm::vec3	F = {1, 0, 1};
+		glm::vec3	G = {1, 1, 1};
+		glm::vec3	H = {0, 1, 1};
+		glm::vec2	T_A = {0, 0};
+		glm::vec2	T_B = {1, 0};
+		glm::vec2	T_C = {1, 1};
+		glm::vec2	T_D = {0, 1};
+
 		std::vector<Vertex> v_tmp = {
-			//Up face
-			{ { 0, 0, 0.f}, {0.f, 0.f, 0.f}, {0.f, 0.f}},
-			{ { 1.f, 1.f, 0.f}, {0.f, 0.f, 0.f}, {1.0f, 1.0f}},
-			{ { 1.f, 0, 0.f},{0.f, 0.f, 0.f}, {1.0f, 0.f}},
-			{ { 0, 0, 0.f}, {0.8f, 0.8f, 0.8f}, {0.f, 0.f}},
-			{ { 0, 1.f, 0.f}, {0.8f, 0.8f, 0.8f}, {0.f, 1.0f}},
-			{ { 1.f, 1.f, 0.f}, {0.8f, 0.8f, 0.8f}, {1.0f, 1.0f}},
+			//Front face
+			{A, color, T_A},
+			{C, color, T_C},
+			{B, color, T_B},
+			{A, color, T_A},
+			{D, color, T_D},
+			{C, color, T_C},
 			
-			{ {1, 0, 0}, {0, 0, 0}, {0, 0}},
-			{ {1, 1, 1}, {0, 0, 0}, {1, 1}},
-			{ {1, 0, 1}, {0, 0, 0}, {1, 0}},
-			{ {1, 0, 0}, {0, 0, 0}, {0, 0}},
-			{ {1, 1, 0}, {0, 0, 0}, {0, 1}},
-			{ {1, 1, 1}, {0, 0, 0}, {1, 1}},
-			// { { 0.f, 0.f, 1.f }, {0.5f, 0.5f, 0.5f } },
-			// { { 0.f, 0.5f, 1.f }, {0.5f, 0.5f, 0.5f } },
-			// { { 0.f, 0.5f, 0.5f }, {0.5f, 0.5f, 0.5f } },
+			//Right face
+			{B, color, T_A},
+			{G, color, T_C},
+			{F, color, T_B},
+			{B, color, T_A},
+			{C, color, T_D},
+			{G, color, T_C},
 
-			// { { 0.f, 0.f, 1.f }, {0.5f, 0.5f, 0.5f } },
-			// { { 0.f, 0.0f, 0.5f }, {0.5f, 0.5f, 0.5f } },
-			// { { 0.f, 0.5f, 0.5f }, {0.5f, 0.5f, 0.5f } },
+			// Back face
+			{F, color, T_A},
+			{H, color, T_C},
+			{E, color, T_B},
+			{F, color, T_A},
+			{G, color, T_D},
+			{H, color, T_C},
 
-			// { { 0.f, 0.0f, 0.5f }, {0.5f, 0.5f, 0.5f } },
-			// { { 0.0f, 0.5f, 0.5f }, {0.5f, 0.5f, 0.5f } },
-			// { { 0.5f, 0.5f, 0.5f }, {0.5f, 0.5f, 0.5f } },
+			//Left face
+			{E, color, T_A},
+			{D, color, T_C},
+			{A, color, T_B},
+			{E, color, T_A},
+			{H, color, T_D},
+			{D, color, T_C},
 
-			// { { 0.5f, 0.5f, 0.5f }, {0.5f, 0.5f, 0.5f } },
-			// { { 0.5f, 0.0f, 0.5f }, {0.5f, 0.5f, 0.5f } },
-			// { { 0.f, 0.f, 0.5f }, {0.5f, 0.5f, 0.5f } },
+			//Top face
+			{E, color, T_A},
+			{B, color, T_C},
+			{F, color, T_B},
+			{E, color, T_A},
+			{A, color, T_D},
+			{B, color, T_C},
+
+			//Bottom face
+			{G, color, T_A},
+			{D, color, T_C},
+			{H, color, T_B},
+			{G, color, T_A},
+			{C, color, T_D},
+			{D, color, T_C}
 		};
 
 		for (auto v : v_tmp)
