@@ -4,7 +4,7 @@ const uint32_t WIDTH = 800;
 const uint32_t HEIGHT = 600;
 
 const std::string MODEL_PATH = "viking_room.obj";
-const std::string TEXTURE_PATH = "viking_room.png";
+const std::string TEXTURE_PATH = "assets/textures/checkboard_test.jpg";
 
 const int MAX_FRAMES_IN_FLIGHT = 2;
 
@@ -225,9 +225,28 @@ private:
 		createSyncObjects();
 	}
 
+	double lastTime = glfwGetTime();
+	int frameCount = 0;
+
 	void mainLoop() {
 		while (!glfwWindowShouldClose(window)) {
 			glfwPollEvents();
+
+			double currentTime = glfwGetTime();
+			frameCount++;
+
+			double elapsed = currentTime - lastTime;
+			if (elapsed >= 1.0) {
+				double fps = frameCount / elapsed;
+				double frameTimeMs = 1000.0 * elapsed / frameCount;
+
+				std::string title = "ft_vox - " + std::to_string((int)fps)
+								+ " FPS (" + std::to_string(frameTimeMs).substr(0, 5) + " ms)";
+				glfwSetWindowTitle(window, title.c_str());
+
+				frameCount = 0;
+				lastTime = currentTime;
+			}
 			drawFrame();
 		}
 
@@ -1107,185 +1126,88 @@ private:
 		endSingleTimeCommands(commandBuffer);
 	}
 
-	void loadModel() {
-		tinyobj::attrib_t attrib;
-		std::vector<tinyobj::shape_t> shapes;
-		std::vector<tinyobj::material_t> materials;
-		std::string err;
-		std::string warn;
+	// void loadModel() {
+	// 	tinyobj::attrib_t attrib;
+	// 	std::vector<tinyobj::shape_t> shapes;
+	// 	std::vector<tinyobj::material_t> materials;
+	// 	std::string err;
+	// 	std::string warn;
 
-		if (!tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, MODEL_PATH.c_str())) {
-			throw std::runtime_error(err);
-		}
+	// 	if (!tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, MODEL_PATH.c_str())) {
+	// 		throw std::runtime_error(err);
+	// 	}
 
-		std::unordered_map<Vertex, uint32_t> uniqueVertices{};
+	// 	std::unordered_map<Vertex, uint32_t> uniqueVertices{};
 
-		for (const auto& shape : shapes) {
-			for (const auto& index : shape.mesh.indices) {
-				Vertex vertex{};
+	// 	for (const auto& shape : shapes) {
+	// 		for (const auto& index : shape.mesh.indices) {
+	// 			Vertex vertex{};
 
-				vertex.pos = {
-					attrib.vertices[3 * index.vertex_index + 0],
-					attrib.vertices[3 * index.vertex_index + 1],
-					attrib.vertices[3 * index.vertex_index + 2]
-				};
+	// 			vertex.pos = {
+	// 				attrib.vertices[3 * index.vertex_index + 0],
+	// 				attrib.vertices[3 * index.vertex_index + 1],
+	// 				attrib.vertices[3 * index.vertex_index + 2]
+	// 			};
 
-				vertex.texCoord = {
-					attrib.texcoords[2 * index.texcoord_index + 0],
-					1.0f - attrib.texcoords[2 * index.texcoord_index + 1]
-				};
+	// 			vertex.texCoord = {
+	// 				attrib.texcoords[2 * index.texcoord_index + 0],
+	// 				1.0f - attrib.texcoords[2 * index.texcoord_index + 1]
+	// 			};
 
-				vertex.color = {1.0f, 1.0f, 1.0f};
+	// 			vertex.color = {1.0f, 1.0f, 1.0f};
 
-				if (uniqueVertices.count(vertex) == 0) {
-					uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-					vertices.push_back(vertex);
-				}
+	// 			if (uniqueVertices.count(vertex) == 0) {
+	// 				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
+	// 				vertices.push_back(vertex);
+	// 			}
 
-				indices.push_back(uniqueVertices[vertex]);
-			}
-		}
-	}
+	// 			indices.push_back(uniqueVertices[vertex]);
+	// 		}
+	// 	}
+	// }
 
 	void loadCube() {
 		std::unordered_map<Vertex, uint32_t> uniqueVertices{};
+		std::vector<Vertex> v_tmp = {
+			//Up face
+			{ { 0, 0, 0.f}, {0.f, 0.f, 0.f}, {0.f, 0.f}},
+			{ { 1.f, 1.f, 0.f}, {0.f, 0.f, 0.f}, {1.0f, 1.0f}},
+			{ { 1.f, 0, 0.f},{0.f, 0.f, 0.f}, {1.0f, 0.f}},
+			{ { 0, 0, 0.f}, {0.8f, 0.8f, 0.8f}, {0.f, 0.f}},
+			{ { 0, 1.f, 0.f}, {0.8f, 0.8f, 0.8f}, {0.f, 1.0f}},
+			{ { 1.f, 1.f, 0.f}, {0.8f, 0.8f, 0.8f}, {1.0f, 1.0f}},
+			
+			{ {1, 0, 0}, {0, 0, 0}, {0, 0}},
+			{ {1, 1, 1}, {0, 0, 0}, {1, 1}},
+			{ {1, 0, 1}, {0, 0, 0}, {1, 0}},
+			{ {1, 0, 0}, {0, 0, 0}, {0, 0}},
+			{ {1, 1, 0}, {0, 0, 0}, {0, 1}},
+			{ {1, 1, 1}, {0, 0, 0}, {1, 1}},
+			// { { 0.f, 0.f, 1.f }, {0.5f, 0.5f, 0.5f } },
+			// { { 0.f, 0.5f, 1.f }, {0.5f, 0.5f, 0.5f } },
+			// { { 0.f, 0.5f, 0.5f }, {0.5f, 0.5f, 0.5f } },
 
-			Vertex vertex{};
-			vertex.pos = {
-				0.5f,
-				0.5f,
-				1.0f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
-			vertex.pos = {
-				0.f,
-				0.f,
-				1.0f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
-			vertex.pos = {
-				0.5f,
-				0.f,
-				1.0f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
+			// { { 0.f, 0.f, 1.f }, {0.5f, 0.5f, 0.5f } },
+			// { { 0.f, 0.0f, 0.5f }, {0.5f, 0.5f, 0.5f } },
+			// { { 0.f, 0.5f, 0.5f }, {0.5f, 0.5f, 0.5f } },
 
-			vertex.pos = {
-				0.f,
-				0.5f,
-				1.0f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
-			vertex.pos = {
-				0.f,
-				0.f,
-				1.0f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
-			vertex.pos = {
-				0.5f,
-				0.5f,
-				1.0f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
+			// { { 0.f, 0.0f, 0.5f }, {0.5f, 0.5f, 0.5f } },
+			// { { 0.0f, 0.5f, 0.5f }, {0.5f, 0.5f, 0.5f } },
+			// { { 0.5f, 0.5f, 0.5f }, {0.5f, 0.5f, 0.5f } },
 
-			vertex.pos = {
-				0.f,
-				0.f,
-				1.0f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
-			vertex.pos = {
-				0.f,
-				0.5f,
-				1.0f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
-			vertex.pos = {
-				0.f,
-				0.f,
-				0.5f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
+			// { { 0.5f, 0.5f, 0.5f }, {0.5f, 0.5f, 0.5f } },
+			// { { 0.5f, 0.0f, 0.5f }, {0.5f, 0.5f, 0.5f } },
+			// { { 0.f, 0.f, 0.5f }, {0.5f, 0.5f, 0.5f } },
+		};
 
-			vertex.pos = {
-				0.f,
-				0.5f,
-				0.5f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
+		for (auto v : v_tmp)
+		{
+			if (uniqueVertices.count(v) == 0) {
+				uniqueVertices[v] = static_cast<uint32_t>(vertices.size());
+				vertices.push_back(v);
 			}
-			indices.push_back(uniqueVertices[vertex]);
-			vertex.pos = {
-				0.f,
-				0.f,
-				0.5f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
-			vertex.pos = {
-				0.f,
-				0.5f,
-				1.0f
-			};
-			vertex.color = {1.0f, 1.0f, 1.0f};
-			if (uniqueVertices.count(vertex) == 0) {
-				uniqueVertices[vertex] = static_cast<uint32_t>(vertices.size());
-				vertices.push_back(vertex);
-			}
-			indices.push_back(uniqueVertices[vertex]);
+			indices.push_back(uniqueVertices[v]);
+		}
 	}
 
 	void createVertexBuffer() {
@@ -1587,9 +1509,9 @@ private:
 		float time = std::chrono::duration<float, std::chrono::seconds::period>(currentTime - startTime).count();
 
 		UniformBufferObject ubo{};
-		ubo.model = glm::rotate(glm::mat4(1.0f), time * glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-		ubo.view = glm::lookAt(glm::vec3(2.0f, 2.0f, 2.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-		ubo.proj = glm::perspective(glm::radians(45.0f), swapChainExtent.width / (float) swapChainExtent.height, 0.1f, 10.0f);
+		ubo.model = glm::rotate(glm::mat4(1.0f), time * glm::radians(20.0f), glm::vec3(0.0f, 1.f, 0.f));
+		ubo.view = glm::lookAt(glm::vec3(0.f, 0.5f,-5.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, -1.0f, 0.f));
+		ubo.proj = glm::perspective(glm::radians(45.0f), swapChainExtent.width / (float) swapChainExtent.height, 0.1f, 100.0f);
 		ubo.proj[1][1] *= -1;
 
 		memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
