@@ -1,12 +1,21 @@
-#include "ft_vox.hpp"
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.cpp                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/13 14:05:10 by qpupier           #+#    #+#             */
+/*   Updated: 2026/10/13 14:22:47 by qpupier          ###   ########lyon.fr   */
+/*                                                                            */
+/* ************************************************************************** */
 
-const uint32_t WIDTH = 800;
-const uint32_t HEIGHT = 600;
+#include "ft_vox.hpp"
+#include "stb_image.hpp"
+#include "tiny_obj_loader.hpp"
 
 const std::string MODEL_PATH = "viking_room.obj";
 const std::string TEXTURE_PATH = "assets/textures/checkboard_test.jpg";
-
-const int MAX_FRAMES_IN_FLIGHT = 2;
 
 const std::vector<const char*> validationLayers = {
 	"VK_LAYER_KHRONOS_validation"
@@ -186,9 +195,10 @@ private:
 
 		glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
-		window = glfwCreateWindow(WIDTH, HEIGHT, "Vulkan", nullptr, nullptr);
+		window = glfwCreateWindow(WIDTH, HEIGHT, "Ft_vox", nullptr, nullptr);
 		glfwSetWindowUserPointer(window, this);
 		glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
+		glfwSetKeyCallback(window, key_callback);
 	}
 
 	static void framebufferResizeCallback(GLFWwindow* window, int width, int height) {
@@ -229,7 +239,15 @@ private:
 	int frameCount = 0;
 
 	void mainLoop() {
+		t_param *p;
+
+		p = (t_param *)malloc(sizeof(t_param));
+		p->camera = (t_camera *)malloc(sizeof(t_camera));
+		p->camera->pos = glm::vec3(0.5f, 2.f, -5.0f);
+		p->camera->dir = glm::vec3(0.0f, 0.0f, 1.0f);
+		p->camera->up = glm::vec3(0.0f, 1.0f, 0.0f);
 		while (!glfwWindowShouldClose(window)) {
+			handle_events(p, window);
 			glfwPollEvents();
 
 			double currentTime = glfwGetTime();
@@ -247,7 +265,7 @@ private:
 				frameCount = 0;
 				lastTime = currentTime;
 			}
-			drawFrame();
+			drawFrame(p);
 		}
 
 		vkDeviceWaitIdle(device);
@@ -1534,22 +1552,28 @@ private:
 		}
 	}
 
-	void updateUniformBuffer(uint32_t currentImage) {
+	void updateUniformBuffer(uint32_t currentImage, t_param* p) {
 		static auto startTime = std::chrono::high_resolution_clock::now();
 
 		auto currentTime = std::chrono::high_resolution_clock::now();
 		float time = std::chrono::duration<float, std::chrono::seconds::period>(currentTime - startTime).count();
 
 		UniformBufferObject ubo{};
-		ubo.model = glm::rotate(glm::mat4(1.0f), time * glm::radians(20.0f), glm::vec3(0.0f, 1.f, 0.f));
-		ubo.view = glm::lookAt(glm::vec3(0.f, 0.5f,-5.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, -1.0f, 0.f));
-		ubo.proj = glm::perspective(glm::radians(45.0f), swapChainExtent.width / (float) swapChainExtent.height, 0.1f, 100.0f);
+
+		float fov_radians = glm::radians(static_cast<float>(FOV));
+		// glm::vec3 cameraPos = glm::vec3(0.5f, 2.f, -5.0f);
+		// glm::vec3 cameraDir = glm::vec3(0.0f, 0.0f, 1.0f);
+		// glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
+		// ubo.model = glm::rotate(glm::mat4(1.0f), time * glm::radians(20.0f), glm::vec3(0.0f, 1.f, 0.f));
+		ubo.model = glm::rotate(glm::mat4(1.0f), 0.f, glm::vec3(0.0f, 1.f, 0.f));
+		ubo.view = glm::lookAt(p->camera->pos, p->camera->pos + p->camera->dir, p->camera->up);
+		ubo.proj = glm::perspective(fov_radians, swapChainExtent.width / (float) swapChainExtent.height, 0.1f, 100.0f);
 		ubo.proj[1][1] *= -1;
 
 		memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
 	}
 
-	void drawFrame() {
+	void drawFrame(t_param* p) {
 		vkWaitForFences(device, 1, &inFlightFences[currentFrame], VK_TRUE, UINT64_MAX);
 
 		uint32_t imageIndex;
@@ -1562,7 +1586,7 @@ private:
 			throw std::runtime_error("failed to acquire swap chain image!");
 		}
 
-		updateUniformBuffer(currentFrame);
+		updateUniformBuffer(currentFrame, p);
 
 		vkResetFences(device, 1, &inFlightFences[currentFrame]);
 

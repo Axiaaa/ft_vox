@@ -6,7 +6,7 @@
 #    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/10/09 14:16:26 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/10/13 14:09:33 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
@@ -17,7 +17,8 @@ DIR_OBJS_DEBUG		=	.objects_debug
 DIR_INCS			=	includes
 DIR_LIBS			=	librairies
 DIR_SHADERS			=	shaders
-LST_SRCS			=	main.cpp
+LST_SRCS			=	main.cpp	\
+						events.cpp
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)
 LST_DEPS			=	$(LST_OBJS:.o=.d)
 LST_LIBS			=	VulkanSDK	\
@@ -121,4 +122,4 @@ size: ffclean
 	find . -type f ! -path '*/.*' -exec wc -l {} + | tail -n 1 | sed "s/  //" | sed "s/ total//"
 
 .PHONY: all install debug clean fclean ffclean re run run_debug valgrind size
-# .SILENT:
+.SILENT:

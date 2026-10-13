@@ -6,44 +6,69 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/09 14:17:29 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/13 14:27:16 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
+
+#ifndef GLFW_INCLUDE_VULKAN
+# define GLFW_INCLUDE_VULKAN
+# include <GLFW/glfw3.h>
+#endif
+
+#ifndef GLM_FORCE_RADIANS
+# define GLM_FORCE_RADIANS
+#endif
+
+#ifndef GLM_FORCE_DEPTH_ZERO_TO_ONE
+# define GLM_FORCE_DEPTH_ZERO_TO_ONE
+#endif
+
+#ifndef GLM_ENABLE_EXPERIMENTAL
+# define GLM_ENABLE_EXPERIMENTAL
+# include "glm/glm.hpp"
+# include "glm/gtc/matrix_transform.hpp"
+# include "glm/gtx/hash.hpp"
+#endif
 
 #ifndef FT_VOX_HPP
 # define FT_VOX_HPP
 
-#define GLFW_INCLUDE_VULKAN
-#include <GLFW/glfw3.h>
+# include <iostream>
+# include <fstream>
+# include <stdexcept>
+# include <algorithm>
+# include <chrono>
+# include <vector>
+# include <cstring>
+# include <cstdlib>
+# include <cstdint>
+# include <limits>
+# include <array>
+# include <optional>
+# include <set>
+# include <unordered_map>
+# include <tuple>
 
-#define GLM_FORCE_RADIANS
-#define GLM_FORCE_DEPTH_ZERO_TO_ONE
-#define GLM_ENABLE_EXPERIMENTAL
-#include "glm/glm.hpp"
-#include "glm/gtc/matrix_transform.hpp"
-#include "glm/gtx/hash.hpp"
+# define WIDTH 800
+# define HEIGHT 600
+# define MAX_FRAMES_IN_FLIGHT 2
+# define FOV 60
+# define CAMERA_SPEED 0.001f
 
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
+typedef struct s_camera
+{
+	glm::vec3 pos;
+	glm::vec3 dir;
+	glm::vec3 up;
+	// glm::vec3 rot;
+} t_camera;
 
-#define TINYOBJLOADER_IMPLEMENTATION
-#define TINYOBJLOADER_DISABLE_FAST_FLOAT
-#include "tiny_obj_loader.h"
+typedef struct s_param
+{
+	t_camera *camera;
+}t_param;
 
-#include <iostream>
-#include <fstream>
-#include <stdexcept>
-#include <algorithm>
-#include <chrono>
-#include <vector>
-#include <cstring>
-#include <cstdlib>
-#include <cstdint>
-#include <limits>
-#include <array>
-#include <optional>
-#include <set>
-#include <unordered_map>
-#include <tuple> 
+void	key_callback(GLFWwindow *window, int key, int scancode, int action, int mods);
+void	handle_events(t_param *p, GLFWwindow *window);
 
 #endif
