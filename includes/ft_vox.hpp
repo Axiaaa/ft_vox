@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/13 14:27:16 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/13 17:13:57 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,6 +53,8 @@
 # define HEIGHT 600
 # define MAX_FRAMES_IN_FLIGHT 2
 # define FOV 60
+# define NEAR 0.1f
+# define FAR 100.f
 # define CAMERA_SPEED 0.001f
 
 typedef struct s_camera

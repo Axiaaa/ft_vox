@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 13:49:34 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/13 14:26:23 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/13 17:19:12 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,9 +32,9 @@ void	handle_events(t_param *p, GLFWwindow *window)
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
 		p->camera->pos.x += CAMERA_SPEED;
 	if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
-		p->camera->pos.y -= CAMERA_SPEED;
-	if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
 		p->camera->pos.y += CAMERA_SPEED;
+	if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
+		p->camera->pos.y -= CAMERA_SPEED;
 	if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
 		p->camera->pos = glm::vec3(0.5f, 2.f, -5.0f);
 }

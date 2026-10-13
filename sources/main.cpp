@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 14:05:10 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/13 14:22:47 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/13 17:16:55 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -245,7 +245,7 @@ private:
 		p->camera = (t_camera *)malloc(sizeof(t_camera));
 		p->camera->pos = glm::vec3(0.5f, 2.f, -5.0f);
 		p->camera->dir = glm::vec3(0.0f, 0.0f, 1.0f);
-		p->camera->up = glm::vec3(0.0f, 1.0f, 0.0f);
+		p->camera->up = glm::vec3(0.0f, -1.0f, 0.0f);
 		while (!glfwWindowShouldClose(window)) {
 			handle_events(p, window);
 			glfwPollEvents();
@@ -1560,14 +1560,9 @@ private:
 
 		UniformBufferObject ubo{};
 
-		float fov_radians = glm::radians(static_cast<float>(FOV));
-		// glm::vec3 cameraPos = glm::vec3(0.5f, 2.f, -5.0f);
-		// glm::vec3 cameraDir = glm::vec3(0.0f, 0.0f, 1.0f);
-		// glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
-		// ubo.model = glm::rotate(glm::mat4(1.0f), time * glm::radians(20.0f), glm::vec3(0.0f, 1.f, 0.f));
 		ubo.model = glm::rotate(glm::mat4(1.0f), 0.f, glm::vec3(0.0f, 1.f, 0.f));
 		ubo.view = glm::lookAt(p->camera->pos, p->camera->pos + p->camera->dir, p->camera->up);
-		ubo.proj = glm::perspective(fov_radians, swapChainExtent.width / (float) swapChainExtent.height, 0.1f, 100.0f);
+		ubo.proj = glm::perspective(glm::radians(static_cast<float>(FOV)), swapChainExtent.width / (float) swapChainExtent.height, NEAR, FAR);
 		ubo.proj[1][1] *= -1;
 
 		memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
