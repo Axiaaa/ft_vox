@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/13 17:13:57 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/13 17:30:04 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,10 +59,10 @@
 
 typedef struct s_camera
 {
-	glm::vec3 pos;
-	glm::vec3 dir;
-	glm::vec3 up;
-	// glm::vec3 rot;
+	glm::vec3	pos;
+	glm::vec3	dir;
+	glm::vec3	up;
+	float		rot_y;
 } t_camera;
 
 typedef struct s_param

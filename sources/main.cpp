@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 14:05:10 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/13 17:16:55 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/13 17:46:01 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -246,6 +246,7 @@ private:
 		p->camera->pos = glm::vec3(0.5f, 2.f, -5.0f);
 		p->camera->dir = glm::vec3(0.0f, 0.0f, 1.0f);
 		p->camera->up = glm::vec3(0.0f, -1.0f, 0.0f);
+		p->camera->rot_y = 0.0f;
 		while (!glfwWindowShouldClose(window)) {
 			handle_events(p, window);
 			glfwPollEvents();
