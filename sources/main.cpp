@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 14:05:10 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/13 17:46:01 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/14 14:18:35 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,9 +26,9 @@ const std::vector<const char*> deviceExtensions = {
 };
 
 #ifdef NDEBUG
-const bool enableValidationLayers = false;
+	const bool enableValidationLayers = false;
 #else
-const bool enableValidationLayers = true;
+	const bool enableValidationLayers = true;
 #endif
 
 VkResult CreateDebugUtilsMessengerEXT(VkInstance instance, const VkDebugUtilsMessengerCreateInfoEXT* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDebugUtilsMessengerEXT* pDebugMessenger) {
@@ -196,8 +196,10 @@ private:
 		glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
 		window = glfwCreateWindow(WIDTH, HEIGHT, "Ft_vox", nullptr, nullptr);
-		glfwSetWindowUserPointer(window, this);
+		// glfwSetWindowUserPointer(window, this);
 		glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
+		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+		glfwSetCursorPosCallback(window, mouse_callback);
 		glfwSetKeyCallback(window, key_callback);
 	}
 
@@ -246,7 +248,8 @@ private:
 		p->camera->pos = glm::vec3(0.5f, 2.f, -5.0f);
 		p->camera->dir = glm::vec3(0.0f, 0.0f, 1.0f);
 		p->camera->up = glm::vec3(0.0f, -1.0f, 0.0f);
-		p->camera->rot_y = 0.0f;
+		p->camera->yaw = 0.0f;
+		glfwSetWindowUserPointer(window, p);
 		while (!glfwWindowShouldClose(window)) {
 			handle_events(p, window);
 			glfwPollEvents();

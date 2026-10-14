@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/13 17:30:04 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/14 12:18:21 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,7 +62,8 @@ typedef struct s_camera
 	glm::vec3	pos;
 	glm::vec3	dir;
 	glm::vec3	up;
-	float		rot_y;
+	float		yaw;
+	float		pitch;
 } t_camera;
 
 typedef struct s_param
@@ -70,6 +71,7 @@ typedef struct s_param
 	t_camera *camera;
 }t_param;
 
+void	mouse_callback(GLFWwindow *window, double xpos, double ypos);
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, int mods);
 void	handle_events(t_param *p, GLFWwindow *window);
 
