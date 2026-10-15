@@ -1,4 +1,4 @@
-#include "Vulkan.hpp"
+#include "ft_vox.hpp"
 
 static bool								checkValidationLayerSupport(void)
 {
@@ -58,7 +58,7 @@ static void								populateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreateI
 static VkResult							CreateDebugUtilsMessengerEXT(VkInstance instance, const VkDebugUtilsMessengerCreateInfoEXT* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDebugUtilsMessengerEXT* pDebugMessenger)
 {
 	auto func = (PFN_vkCreateDebugUtilsMessengerEXT) vkGetInstanceProcAddr(instance, "vkCreateDebugUtilsMessengerEXT");
-	if (func)
+	if (!func)
 		return VK_ERROR_EXTENSION_NOT_PRESENT;
 	return func(instance, pCreateInfo, pAllocator, pDebugMessenger);
 }
@@ -101,16 +101,17 @@ void									VulkanApp::createInstance(void)
 
 void									VulkanApp::setupDebugMessenger(void)
 {
-	VkDebugUtilsMessengerCreateInfoEXT	createInfo;
+	VkDebugUtilsMessengerCreateInfoEXT	createInfo{};
 
 	if (!enableValidationLayers)
 		return;
 	populateDebugMessengerCreateInfo(createInfo);
-	if (CreateDebugUtilsMessengerEXT(instance, &createInfo, nullptr, &debugMessenger) != VK_SUCCESS)
-		throw std::runtime_error("failed to set up debug messenger!");
+	VkResult result = CreateDebugUtilsMessengerEXT(instance, &createInfo, nullptr, &debugMessenger);
+	if (result != VK_SUCCESS)
+		throw std::runtime_error("failed to set up debug messenger!VkResult = " + std::to_string(result));
 }
 
-void DestroyDebugUtilsMessengerEXT(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, const VkAllocationCallbacks* pAllocator) {
+void									VulkanApp::DestroyDebugUtilsMessengerEXT(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, const VkAllocationCallbacks* pAllocator) {
 	auto func = (PFN_vkDestroyDebugUtilsMessengerEXT) vkGetInstanceProcAddr(instance, "vkDestroyDebugUtilsMessengerEXT");
 	if (func != nullptr) {
 		func(instance, debugMessenger, pAllocator);

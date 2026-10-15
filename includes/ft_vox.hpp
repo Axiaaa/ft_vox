@@ -49,6 +49,12 @@
 # include <unordered_map>
 # include <tuple>
 
+struct Vertex;
+struct s_param;
+typedef struct s_param t_param;
+
+# include "Vulkan.hpp"
+
 # define PROJECT_NAME "Ft_vox"
 # define WIDTH 800
 # define HEIGHT 600
@@ -58,6 +64,11 @@
 # define FAR 100.f
 # define CAMERA_SPEED 0.001f
 # define EPSILON 0.00001f
+
+const std::string MODEL_PATH = "viking_room.obj";
+const std::string TEXTURE_PATH = "assets/textures/container.jpeg";
+extern bool			framebufferResized;
+
 
 typedef struct s_camera
 {
@@ -118,14 +129,32 @@ struct Vertex {// TODO: Temporary
 	}
 };
 
+namespace std {
+	template<> struct hash<Vertex> {
+		size_t operator()(Vertex const& vertex) const {
+			return ((hash<glm::vec3>()(vertex.pos) ^ (hash<glm::vec3>()(vertex.color) << 1)) >> 1) ^ (hash<glm::vec2>()(vertex.texCoord) << 1);
+		}
+	};
+}
+
+std::vector<char> readFile(const std::string& filename);
 
 class ft_vox
 {
-private:
-	/* data */
-public:
-	ft_vox(/* args */);
-	~ft_vox();
+	private:
+		static void		framebufferResizeCallback(GLFWwindow* window, int width, int height);
+		GLFWwindow*		window;
+		VulkanApp		*VkApp;
+		double lastTime = glfwGetTime();
+		int frameCount = 0;
+		void initWindow();
+		void mainLoop();
+		void initVulkan();
+		
+	public:
+		ft_vox();
+		~ft_vox();
+		void run();
 };
 
 

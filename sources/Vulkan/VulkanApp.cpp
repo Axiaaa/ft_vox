@@ -1,7 +1,7 @@
-#include "Vulkan.hpp"
+#include "ft_vox.hpp"
 
-
-VulkanApp::VulkanApp(): currentFrame(0), framebufferResized(false), physicalDevice(VK_NULL_HANDLE), msaaSamples(VK_SAMPLE_COUNT_1_BIT)
+VulkanApp::VulkanApp() {};
+VulkanApp::VulkanApp(GLFWwindow *w): window(w), currentFrame(0), physicalDevice(VK_NULL_HANDLE), msaaSamples(VK_SAMPLE_COUNT_1_BIT)
 {
 	createInstance();
 	setupDebugMessenger();

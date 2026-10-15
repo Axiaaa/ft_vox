@@ -17,9 +17,26 @@ DIR_OBJS_DEBUG		=	.objects_debug
 DIR_INCS			=	includes
 DIR_LIBS			=	librairies
 DIR_SHADERS			=	shaders
-LST_SRCS			=	main.cpp	\
-						Voxel.cpp	\
-						events.cpp
+LST_SRCS			=	main.cpp					\
+						Voxel.cpp					\
+						events.cpp					\
+						Vulkan/VulkanApp.cpp		\
+						Vulkan/device.cpp			\
+						Vulkan/swapchain.cpp		\
+						Vulkan/image.cpp			\
+						Vulkan/instance.cpp			\
+						Vulkan/command.cpp			\
+						Vulkan/descriptor.cpp		\
+						Vulkan/pipeline.cpp			\
+						Vulkan/buffer.cpp			\
+						Vulkan/sync.cpp				\
+						Vulkan/voxel.cpp			\
+						Vulkan/texture.cpp			\
+						Vulkan/ressources.cpp		\
+						ft_vox.cpp					\
+						surface.cpp					\
+						utils.cpp					\
+
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)
 LST_DEPS			=	$(LST_OBJS:.o=.d)
 LST_LIBS			=	VulkanSDK	\
@@ -84,12 +101,12 @@ debug: $(OBJS_DEBUG)
 -include $(DEPS_RELEASE) $(DEPS_DEBUG)
 
 $(DIR_OBJS_RELEASE)/%.o: $(DIR_SRCS)/%.cpp Makefile
-	mkdir -p $(DIR_OBJS_RELEASE) $(DIRS_RELEASE)
+	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_RELEASE) $(CDEP) $(INCS) -c $< -o $@
 
 $(DIR_OBJS_DEBUG)/%.o: $(DIR_SRCS)/%.cpp Makefile
-	mkdir -p $(DIR_OBJS_DEBUG) $(DIRS_DEBUG)
+	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_DEBUG) $(CDEP) $(INCS) -c $< -o $@
 
