@@ -56,6 +56,7 @@
 # define NEAR 0.1f
 # define FAR 100.f
 # define CAMERA_SPEED 0.001f
+# define EPSILON 0.00001f
 
 typedef struct s_camera
 {
@@ -115,6 +116,18 @@ struct Vertex {// TODO: Temporary
 		return pos == other.pos && color == other.color && texCoord == other.texCoord;
 	}
 };
+
+
+class ft_vox
+{
+private:
+	/* data */
+public:
+	ft_vox(/* args */);
+	~ft_vox();
+};
+
+
 
 
 #endif

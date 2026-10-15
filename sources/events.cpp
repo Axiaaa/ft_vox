@@ -36,10 +36,11 @@ void	mouse_callback(GLFWwindow *window, double xpos, double ypos)
 	p->camera->yaw -= xoffset * 0.003f;
 	p->camera->pitch -= yoffset * 0.003f;
 
-	if (p->camera->pitch > M_PI_2)
-		p->camera->pitch = M_PI_2;
-	if (p->camera->pitch < -M_PI_2)
-		p->camera->pitch = -M_PI_2;
+	float max_pitch = M_PI_2 - EPSILON;
+	if (p->camera->pitch > max_pitch)
+		p->camera->pitch = max_pitch;
+	if (p->camera->pitch < -max_pitch)
+		p->camera->pitch = -max_pitch;
 	handle_events(p, window);
 }
 
@@ -69,9 +70,9 @@ void	handle_events(t_param *p, GLFWwindow *window)
 		forward.z--;
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
 		forward.x++;
-	if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
+	if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS)
 		forward.y++;
-	if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
+	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
 		forward.y--;
 	if (glm::length(forward))
 		p->camera->pos += yaw * glm::vec4(glm::normalize(forward), 0.0f) * CAMERA_SPEED;
