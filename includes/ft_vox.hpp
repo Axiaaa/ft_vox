@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/13 14:27:16 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/14 12:18:21 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,14 +53,17 @@
 # define HEIGHT 600
 # define MAX_FRAMES_IN_FLIGHT 2
 # define FOV 60
+# define NEAR 0.1f
+# define FAR 100.f
 # define CAMERA_SPEED 0.001f
 
 typedef struct s_camera
 {
-	glm::vec3 pos;
-	glm::vec3 dir;
-	glm::vec3 up;
-	// glm::vec3 rot;
+	glm::vec3	pos;
+	glm::vec3	dir;
+	glm::vec3	up;
+	float		yaw;
+	float		pitch;
 } t_camera;
 
 typedef struct s_param
@@ -68,6 +71,7 @@ typedef struct s_param
 	t_camera *camera;
 }t_param;
 
+void	mouse_callback(GLFWwindow *window, double xpos, double ypos);
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, int mods);
 void	handle_events(t_param *p, GLFWwindow *window);
 

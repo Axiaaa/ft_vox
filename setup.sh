@@ -35,5 +35,13 @@ else
 	echo "$SDK_NAME already downloaded"
 fi
 
+# STB image
+export STB_IMAGE_NAME="stb_image.h"
+curl -L https://raw.githubusercontent.com/nothings/stb/refs/heads/master/$STB_IMAGE_NAME -o $LIBS_DIR/$STB_IMAGE_NAME
+
+# Tiny obj loader
+export TINY_OBJ_LOADER_NAME="tiny_obj_loader.h"
+curl -L https://raw.githubusercontent.com/tinyobjloader/tinyobjloader/master/$TINY_OBJ_LOADER_NAME -o $LIBS_DIR/$TINY_OBJ_LOADER_NAME
+
 # Compile shaders
 ./shaders/compile.sh
