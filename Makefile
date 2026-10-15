@@ -6,7 +6,7 @@
 #    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/10/13 14:09:33 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/10/14 14:57:44 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
@@ -18,6 +18,7 @@ DIR_INCS			=	includes
 DIR_LIBS			=	librairies
 DIR_SHADERS			=	shaders
 LST_SRCS			=	main.cpp	\
+						Voxel.cpp	\
 						events.cpp
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)
 LST_DEPS			=	$(LST_OBJS:.o=.d)

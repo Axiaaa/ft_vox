@@ -6,16 +6,18 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 14:05:10 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/14 14:18:35 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/14 16:08:13 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_vox.hpp"
+#include "Voxel.hpp"// [ ]
 #include "stb_image.hpp"
 #include "tiny_obj_loader.hpp"
 
 const std::string MODEL_PATH = "viking_room.obj";
-const std::string TEXTURE_PATH = "assets/textures/checkboard_test.jpg";
+// const std::string TEXTURE_PATH = "assets/textures/checkboard_test.jpg";
+const std::string TEXTURE_PATH = "assets/textures/dirt.png";
 
 const std::vector<const char*> validationLayers = {
 	"VK_LAYER_KHRONOS_validation"
@@ -60,46 +62,6 @@ struct SwapChainSupportDetails {
 	VkSurfaceCapabilitiesKHR capabilities;
 	std::vector<VkSurfaceFormatKHR> formats;
 	std::vector<VkPresentModeKHR> presentModes;
-};
-
-struct Vertex {
-	glm::vec3 pos;
-	glm::vec3 color;
-	glm::vec2 texCoord;
-
-	static VkVertexInputBindingDescription getBindingDescription() {
-		VkVertexInputBindingDescription bindingDescription{};
-		bindingDescription.binding = 0;
-		bindingDescription.stride = sizeof(Vertex);
-		bindingDescription.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
-
-		return bindingDescription;
-	}
-
-	static std::array<VkVertexInputAttributeDescription, 3> getAttributeDescriptions() {
-		std::array<VkVertexInputAttributeDescription, 3> attributeDescriptions{};
-
-		attributeDescriptions[0].binding = 0;
-		attributeDescriptions[0].location = 0;
-		attributeDescriptions[0].format = VK_FORMAT_R32G32B32_SFLOAT;
-		attributeDescriptions[0].offset = offsetof(Vertex, pos);
-
-		attributeDescriptions[1].binding = 0;
-		attributeDescriptions[1].location = 1;
-		attributeDescriptions[1].format = VK_FORMAT_R32G32B32_SFLOAT;
-		attributeDescriptions[1].offset = offsetof(Vertex, color);
-
-		attributeDescriptions[2].binding = 0;
-		attributeDescriptions[2].location = 2;
-		attributeDescriptions[2].format = VK_FORMAT_R32G32_SFLOAT;
-		attributeDescriptions[2].offset = offsetof(Vertex, texCoord);
-
-		return attributeDescriptions;
-	}
-
-	bool operator==(const Vertex& other) const {
-		return pos == other.pos && color == other.color && texCoord == other.texCoord;
-	}
 };
 
 namespace std {
@@ -227,7 +189,7 @@ private:
 		createTextureImageView();
 		createTextureSampler();
 		// loadModel();
-		loadCube();
+		loadVoxels();
 		createVertexBuffer();
 		createIndexBuffer();
 		createUniformBuffers();
@@ -245,7 +207,7 @@ private:
 
 		p = (t_param *)malloc(sizeof(t_param));
 		p->camera = (t_camera *)malloc(sizeof(t_camera));
-		p->camera->pos = glm::vec3(0.5f, 2.f, -5.0f);
+		p->camera->pos = glm::vec3(0.5f, -2.f, -5.0f);
 		p->camera->dir = glm::vec3(0.0f, 0.0f, 1.0f);
 		p->camera->up = glm::vec3(0.0f, -1.0f, 0.0f);
 		p->camera->yaw = 0.0f;
@@ -1188,73 +1150,28 @@ private:
 	// 	}
 	// }
 
-	void loadCube() {
+	void	loadVoxels()
+	{
 		std::unordered_map<Vertex, uint32_t> uniqueVertices{};
-		glm::vec3	color = {0, 0, 0};
-		glm::vec3	A = {0, 0, 0};
-		glm::vec3	B = {1, 0, 0};
-		glm::vec3	C = {1, 1, 0};
-		glm::vec3	D = {0, 1, 0};
-		glm::vec3	E = {0, 0, 1};
-		glm::vec3	F = {1, 0, 1};
-		glm::vec3	G = {1, 1, 1};
-		glm::vec3	H = {0, 1, 1};
-		glm::vec2	T_A = {0, 0};
-		glm::vec2	T_B = {1, 0};
-		glm::vec2	T_C = {1, 1};
-		glm::vec2	T_D = {0, 1};
+		srand(time(NULL));
 
-		std::vector<Vertex> v_tmp = {
-			//Front face
-			{A, color, T_A},
-			{C, color, T_C},
-			{B, color, T_B},
-			{A, color, T_A},
-			{D, color, T_D},
-			{C, color, T_C},
-			
-			//Right face
-			{B, color, T_A},
-			{G, color, T_C},
-			{F, color, T_B},
-			{B, color, T_A},
-			{C, color, T_D},
-			{G, color, T_C},
+		for (int x = 0; x < 32; x++)
+		{
+			for (int z = 0; z < 32; z++)
+			{
+				for (int y = 0; y > -(random() % 3 + 1); y--)
+				{
+					loadVoxel({x, y, z}, uniqueVertices);
+				}
+			}
+		}
+	}
 
-			// Back face
-			{F, color, T_A},
-			{H, color, T_C},
-			{E, color, T_B},
-			{F, color, T_A},
-			{G, color, T_D},
-			{H, color, T_C},
+	void	loadVoxel(glm::vec3 pos, std::unordered_map<Vertex, uint32_t>& uniqueVertices)
+	{
+		Voxel voxel(pos);
 
-			//Left face
-			{E, color, T_A},
-			{D, color, T_C},
-			{A, color, T_B},
-			{E, color, T_A},
-			{H, color, T_D},
-			{D, color, T_C},
-
-			//Top face
-			{E, color, T_A},
-			{B, color, T_C},
-			{F, color, T_B},
-			{E, color, T_A},
-			{A, color, T_D},
-			{B, color, T_C},
-
-			//Bottom face
-			{G, color, T_A},
-			{D, color, T_C},
-			{H, color, T_B},
-			{G, color, T_A},
-			{C, color, T_D},
-			{D, color, T_C}
-		};
-
-		for (auto v : v_tmp)
+		for (auto v : voxel.getVertices())
 		{
 			if (uniqueVertices.count(v) == 0) {
 				uniqueVertices[v] = static_cast<uint32_t>(vertices.size());
