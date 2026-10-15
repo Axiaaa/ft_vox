@@ -59,9 +59,11 @@ void	handle_events(t_param *p, GLFWwindow *window)
 	glm::mat4	yaw;
 
 	forward = glm::vec3();
-	pitch = glm::rotate(glm::mat4(1.0f), p->camera->pitch, glm::cross(p->camera->dir, p->camera->up));
-	yaw = glm::rotate(glm::mat4(1.0f), p->camera->yaw, p->camera->up);
-	p->camera->dir = pitch * yaw * glm::vec4(0.0f, 0.0f, 1.0f, 1.0f);
+	glm::mat4 yawM   = glm::rotate(glm::mat4(1.0f), p->camera->yaw, p->camera->up);
+	glm::vec3 right  = glm::vec3(yawM * glm::vec4(1.0f, 0.0f, 0.0f, 0.0f));
+	glm::mat4 pitchM = glm::rotate(glm::mat4(1.0f), p->camera->pitch, right);
+	glm::mat4 rot = pitchM * yawM;
+	p->camera->dir = glm::vec3(rot * glm::vec4(0.0f, 0.0f, 1.0f, 0.0f));
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
 		forward.z++;
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
@@ -75,7 +77,7 @@ void	handle_events(t_param *p, GLFWwindow *window)
 	if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
 		forward.y--;
 	if (glm::length(forward))
-		p->camera->pos += pitch * yaw * glm::vec4(glm::normalize(forward), 1.0f) * CAMERA_SPEED;
+		p->camera->pos += glm::vec3(rot * glm::vec4(glm::normalize(forward), 0.0f)) * CAMERA_SPEED;
 	if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
 		p->camera->pos = glm::vec3(0.5f, 2.f, -5.0f);
 }
