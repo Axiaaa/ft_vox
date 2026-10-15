@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/14 14:54:07 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/15 17:44:03 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,6 +49,7 @@
 # include <unordered_map>
 # include <tuple>
 
+# define PROJECT_NAME "Ft_vox"
 # define WIDTH 800
 # define HEIGHT 600
 # define MAX_FRAMES_IN_FLIGHT 2
