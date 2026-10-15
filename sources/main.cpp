@@ -28,9 +28,9 @@ const std::vector<const char*> deviceExtensions = {
 };
 
 #ifdef NDEBUG
-const bool enableValidationLayers = false;
+	const bool enableValidationLayers = false;
 #else
-const bool enableValidationLayers = true;
+	const bool enableValidationLayers = true;
 #endif
 
 VkResult CreateDebugUtilsMessengerEXT(VkInstance instance, const VkDebugUtilsMessengerCreateInfoEXT* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDebugUtilsMessengerEXT* pDebugMessenger) {
@@ -158,8 +158,10 @@ private:
 		glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
 		window = glfwCreateWindow(WIDTH, HEIGHT, "Ft_vox", nullptr, nullptr);
-		glfwSetWindowUserPointer(window, this);
+		// glfwSetWindowUserPointer(window, this);
 		glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
+		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+		glfwSetCursorPosCallback(window, mouse_callback);
 		glfwSetKeyCallback(window, key_callback);
 	}
 
@@ -208,6 +210,8 @@ private:
 		p->camera->pos = glm::vec3(0.5f, -2.f, -5.0f);
 		p->camera->dir = glm::vec3(0.0f, 0.0f, 1.0f);
 		p->camera->up = glm::vec3(0.0f, -1.0f, 0.0f);
+		p->camera->yaw = 0.0f;
+		glfwSetWindowUserPointer(window, p);
 		while (!glfwWindowShouldClose(window)) {
 			handle_events(p, window);
 			glfwPollEvents();
@@ -1450,7 +1454,7 @@ private:
 
 	void createSyncObjects() {
 		imageAvailableSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
-		renderFinishedSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
+		renderFinishedSemaphores.resize(swapChainImages.size());
 		inFlightFences.resize(MAX_FRAMES_IN_FLIGHT);
 
 		VkSemaphoreCreateInfo semaphoreInfo{};
@@ -1462,11 +1466,15 @@ private:
 
 		for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
 			if (vkCreateSemaphore(device, &semaphoreInfo, nullptr, &imageAvailableSemaphores[i]) != VK_SUCCESS ||
-				vkCreateSemaphore(device, &semaphoreInfo, nullptr, &renderFinishedSemaphores[i]) != VK_SUCCESS ||
 				vkCreateFence(device, &fenceInfo, nullptr, &inFlightFences[i]) != VK_SUCCESS) {
 				throw std::runtime_error("failed to create synchronization objects for a frame!");
 			}
 		}
+
+		for (size_t i = 0; i < renderFinishedSemaphores.size(); i++) { 
+			if (vkCreateSemaphore(device, &semaphoreInfo, nullptr, &renderFinishedSemaphores[i]) != VK_SUCCESS)
+				throw std::runtime_error("failed to create synchronization objects for a frame!");
+		 }
 	}
 
 	void updateUniformBuffer(uint32_t currentImage, t_param* p) {
@@ -1477,14 +1485,9 @@ private:
 
 		UniformBufferObject ubo{};
 
-		float fov_radians = glm::radians(static_cast<float>(FOV));
-		// glm::vec3 cameraPos = glm::vec3(0.5f, 2.f, -5.0f);
-		// glm::vec3 cameraDir = glm::vec3(0.0f, 0.0f, 1.0f);
-		// glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
-		// ubo.model = glm::rotate(glm::mat4(1.0f), time * glm::radians(20.0f), glm::vec3(0.0f, 1.f, 0.f));
 		ubo.model = glm::rotate(glm::mat4(1.0f), 0.f, glm::vec3(0.0f, 1.f, 0.f));
 		ubo.view = glm::lookAt(p->camera->pos, p->camera->pos + p->camera->dir, p->camera->up);
-		ubo.proj = glm::perspective(fov_radians, swapChainExtent.width / (float) swapChainExtent.height, 0.1f, 100.0f);
+		ubo.proj = glm::perspective(glm::radians(static_cast<float>(FOV)), swapChainExtent.width / (float) swapChainExtent.height, NEAR, FAR);
 		ubo.proj[1][1] *= -1;
 
 		memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
@@ -1522,7 +1525,7 @@ private:
 		submitInfo.commandBufferCount = 1;
 		submitInfo.pCommandBuffers = &commandBuffers[currentFrame];
 
-		VkSemaphore signalSemaphores[] = {renderFinishedSemaphores[currentFrame]};
+		VkSemaphore signalSemaphores[] = {renderFinishedSemaphores[imageIndex]};
 		submitInfo.signalSemaphoreCount = 1;
 		submitInfo.pSignalSemaphores = signalSemaphores;
 
