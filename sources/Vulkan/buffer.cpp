@@ -1,6 +1,7 @@
 #include "ft_vox.hpp"
 
-void VulkanApp::updateUniformBuffer(uint32_t currentImage, t_param* p) {
+void VulkanApp::updateUniformBuffer(uint32_t currentImage, t_param* p)
+{
 	static auto startTime = std::chrono::high_resolution_clock::now();
 
 	auto currentTime = std::chrono::high_resolution_clock::now();
@@ -13,10 +14,12 @@ void VulkanApp::updateUniformBuffer(uint32_t currentImage, t_param* p) {
 	ubo.proj = glm::perspective(glm::radians(static_cast<float>(FOV)), swapChainExtent.width / (float) swapChainExtent.height, NEAR, FAR);
 	ubo.proj[1][1] *= -1;
 
+
 	memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
 }
 
-void VulkanApp::createCommandBuffers() {
+void VulkanApp::createCommandBuffers()
+{
 	commandBuffers.resize(MAX_FRAMES_IN_FLIGHT);
 
 	VkCommandBufferAllocateInfo allocInfo{};
@@ -30,7 +33,8 @@ void VulkanApp::createCommandBuffers() {
 	}
 }
 
-void VulkanApp::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags properties, VkBuffer& buffer, VkDeviceMemory& bufferMemory) {
+void VulkanApp::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags properties, VkBuffer& buffer, VkDeviceMemory& bufferMemory)
+{
 	VkBufferCreateInfo bufferInfo{};
 	bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
 	bufferInfo.size = size;
@@ -56,7 +60,8 @@ void VulkanApp::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemo
 	vkBindBufferMemory(device, buffer, bufferMemory, 0);
 }
 
-void VulkanApp::copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size) {
+void VulkanApp::copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size)
+{
 	VkCommandBuffer commandBuffer = beginSingleTimeCommands();
 
 	VkBufferCopy copyRegion{};
@@ -66,7 +71,8 @@ void VulkanApp::copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize 
 	endSingleTimeCommands(commandBuffer);
 }
 
-void VulkanApp::createUniformBuffers() {
+void VulkanApp::createUniformBuffers()
+{
 	VkDeviceSize bufferSize = sizeof(UniformBufferObject);
 
 	uniformBuffers.resize(MAX_FRAMES_IN_FLIGHT);
@@ -119,7 +125,6 @@ void VulkanApp::createIndexBuffer() {
 	vkDestroyBuffer(device, stagingBuffer, nullptr);
 	vkFreeMemory(device, stagingBufferMemory, nullptr);
 }
-
 
 void VulkanApp::createFramebuffers() {
 	swapChainFramebuffers.resize(swapChainImageViews.size());

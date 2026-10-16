@@ -1,6 +1,7 @@
 #include "ft_vox.hpp"
 
-void VulkanApp::createSyncObjects() {
+void VulkanApp::createSyncObjects()
+{
 	imageAvailableSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
 	renderFinishedSemaphores.resize(swapChainImages.size());
 	inFlightFences.resize(MAX_FRAMES_IN_FLIGHT);

@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
+#    By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/10/14 14:57:44 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/10/16 11:09:40 by lcamerly         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -33,8 +33,8 @@ LST_SRCS			=	main.cpp					\
 						Vulkan/voxel.cpp			\
 						Vulkan/texture.cpp			\
 						Vulkan/ressources.cpp		\
-						ft_vox.cpp					\
-						surface.cpp					\
+						Vulkan/surface.cpp			\
+						Ft_vox.cpp					\
 						utils.cpp					\
 
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)

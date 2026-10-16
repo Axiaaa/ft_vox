@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_vox.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/15 17:44:03 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/16 10:47:33 by lcamerly         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@
 # include <set>
 # include <unordered_map>
 # include <tuple>
+# include <memory>
 
 struct Vertex;
 struct s_param;
@@ -144,9 +145,10 @@ class ft_vox
 	private:
 		static void		framebufferResizeCallback(GLFWwindow* window, int width, int height);
 		GLFWwindow*		window;
-		VulkanApp		*VkApp;
+		VulkanApp*	VkApp;
 		double lastTime = glfwGetTime();
-		int frameCount = 0;
+		int	frameCount = 0;
+		
 		void initWindow();
 		void mainLoop();
 		void initVulkan();

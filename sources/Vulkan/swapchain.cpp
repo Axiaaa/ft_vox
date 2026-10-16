@@ -1,6 +1,7 @@
 #include "ft_vox.hpp"
 
-SwapChainSupportDetails VulkanApp::querySwapChainSupport(VkPhysicalDevice device) {
+SwapChainSupportDetails VulkanApp::querySwapChainSupport(VkPhysicalDevice device)
+{
 	SwapChainSupportDetails details;
 
 	vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface, &details.capabilities);
@@ -86,7 +87,8 @@ VkPresentModeKHR chooseSwapPresentMode(const std::vector<VkPresentModeKHR>& avai
 	return VK_PRESENT_MODE_FIFO_KHR;
 }
 
-void VulkanApp::createSwapChain() {
+void VulkanApp::createSwapChain()
+{
 	SwapChainSupportDetails swapChainSupport = querySwapChainSupport(physicalDevice);
 
 	VkSurfaceFormatKHR surfaceFormat = chooseSwapSurfaceFormat(swapChainSupport.formats);
