@@ -77,5 +77,4 @@ VulkanApp::~VulkanApp()
 
 	vkDestroySurfaceKHR(instance, surface, nullptr);
 	vkDestroyInstance(instance, nullptr);
-
 }

@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+         #
+#    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/10/16 11:09:40 by lcamerly         ###   ########.fr        #
+#    Updated: 2026/10/16 13:32:29 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
@@ -18,25 +18,25 @@ DIR_INCS			=	includes
 DIR_LIBS			=	librairies
 DIR_SHADERS			=	shaders
 LST_SRCS			=	main.cpp					\
-						Voxel.cpp					\
-						events.cpp					\
 						Vulkan/VulkanApp.cpp		\
-						Vulkan/device.cpp			\
-						Vulkan/swapchain.cpp		\
-						Vulkan/image.cpp			\
-						Vulkan/instance.cpp			\
+						Vulkan/buffer.cpp			\
 						Vulkan/command.cpp			\
 						Vulkan/descriptor.cpp		\
+						Vulkan/device.cpp			\
+						Vulkan/image.cpp			\
+						Vulkan/instance.cpp			\
 						Vulkan/pipeline.cpp			\
-						Vulkan/buffer.cpp			\
-						Vulkan/sync.cpp				\
-						Vulkan/voxel.cpp			\
-						Vulkan/texture.cpp			\
 						Vulkan/ressources.cpp		\
 						Vulkan/surface.cpp			\
+						Vulkan/swapchain.cpp		\
+						Vulkan/sync.cpp				\
+						Vulkan/texture.cpp			\
+						Vulkan/voxel.cpp			\
 						Ft_vox.cpp					\
-						utils.cpp					\
-
+						Camera.cpp					\
+						Voxel.cpp					\
+						events.cpp					\
+						utils.cpp
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)
 LST_DEPS			=	$(LST_OBJS:.o=.d)
 LST_LIBS			=	VulkanSDK	\

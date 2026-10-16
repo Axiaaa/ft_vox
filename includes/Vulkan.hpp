@@ -1,6 +1,9 @@
 #ifndef VULKAN_HPP
 # define VULKAN_HPP
 
+# include "Camera.hpp"
+# include "glm_inc.hpp"
+
 const std::vector<const char*> validationLayers = {
 	"VK_LAYER_KHRONOS_validation"
 };
@@ -167,7 +170,7 @@ class VulkanApp
 		void createVertexBuffer();
 		void createIndexBuffer();
 		void createUniformBuffers();
-		void updateUniformBuffer(uint32_t currentImage, t_param* p);
+		void updateUniformBuffer(uint32_t currentImage, Camera* camera);
 		void copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size);
 		void createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags properties, VkBuffer& buffer, VkDeviceMemory& bufferMemory);
 
@@ -185,7 +188,7 @@ class VulkanApp
 		VulkanApp();
 		~VulkanApp();
 
-		void	drawFrame(t_param* p);
+		void	drawFrame(Camera* camera);
 		void	vkWait();
 };
 

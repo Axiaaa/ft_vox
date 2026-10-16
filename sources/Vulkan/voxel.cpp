@@ -23,14 +23,14 @@ void	VulkanApp::loadVoxels()
 
 void	VulkanApp::loadVoxel(glm::vec3 pos, std::unordered_map<Vertex, uint32_t>& uniqueVertices)
 {
-    Voxel voxel(pos);
+	Voxel voxel(pos);
 
-    for (auto v : voxel.getVertices())
-    {
-        if (uniqueVertices.count(v) == 0) {
-            uniqueVertices[v] = static_cast<uint32_t>(vertices.size());
-            vertices.push_back(v);
-        }
-        indices.push_back(uniqueVertices[v]);
-    }
+	for (auto v : voxel.getVertices())
+	{
+		if (uniqueVertices.count(v) == 0) {
+			uniqueVertices[v] = static_cast<uint32_t>(this->vertices.size());
+			this->vertices.push_back(v);
+		}
+		this->indices.push_back(uniqueVertices[v]);
+	}
 }

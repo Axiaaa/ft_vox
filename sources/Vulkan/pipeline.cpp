@@ -124,7 +124,7 @@ void VulkanApp::createGraphicsPipeline()
 	vkDestroyShaderModule(device, vertShaderModule, nullptr);
 }
 
-void    VulkanApp::drawFrame(t_param* p)
+void    VulkanApp::drawFrame(Camera* camera)
 {
 	vkWaitForFences(device, 1, &inFlightFences[currentFrame], VK_TRUE, UINT64_MAX);
 
@@ -138,7 +138,7 @@ void    VulkanApp::drawFrame(t_param* p)
 		throw std::runtime_error("failed to acquire swap chain image!");
 	}
 
-	updateUniformBuffer(currentFrame, p);
+	updateUniformBuffer(currentFrame, camera);
 
 	vkResetFences(device, 1, &inFlightFences[currentFrame]);
 

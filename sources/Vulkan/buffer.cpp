@@ -1,6 +1,6 @@
 #include "ft_vox.hpp"
 
-void VulkanApp::updateUniformBuffer(uint32_t currentImage, t_param* p)
+void VulkanApp::updateUniformBuffer(uint32_t currentImage, Camera* camera)
 {
 	static auto startTime = std::chrono::high_resolution_clock::now();
 
@@ -10,7 +10,7 @@ void VulkanApp::updateUniformBuffer(uint32_t currentImage, t_param* p)
 	UniformBufferObject ubo{};
 
 	ubo.model = glm::rotate(glm::mat4(1.0f), 0.f, glm::vec3(0.0f, 1.f, 0.f));
-	ubo.view = glm::lookAt(p->camera->pos, p->camera->pos + p->camera->dir, p->camera->up);
+	ubo.view = glm::lookAt(camera->getPos(), camera->getPos() + camera->getDir(), camera->getUp());
 	ubo.proj = glm::perspective(glm::radians(static_cast<float>(FOV)), swapChainExtent.width / (float) swapChainExtent.height, NEAR, FAR);
 	ubo.proj[1][1] *= -1;
 

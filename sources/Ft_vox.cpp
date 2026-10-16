@@ -13,16 +13,10 @@ ft_vox::~ft_vox()
 }
 
 void ft_vox::mainLoop() {
-	t_param *p;
-	p = (t_param *)malloc(sizeof(t_param));
-	p->camera = (t_camera *)malloc(sizeof(t_camera));
-	p->camera->pos = glm::vec3(0.5f, -2.f, -5.0f);
-	p->camera->dir = glm::vec3(0.0f, 0.0f, 1.0f);
-	p->camera->up = glm::vec3(0.0f, -1.0f, 0.0f);
-	p->camera->yaw = 0.0f;
-	glfwSetWindowUserPointer(window, p);
+	Camera*	camera = new Camera();
+	glfwSetWindowUserPointer(window, camera);
 	while (!glfwWindowShouldClose(window)) {
-		handle_events(p, window);
+		handle_events(camera, window);
 		glfwPollEvents();
 
 		double currentTime = glfwGetTime();
@@ -40,11 +34,10 @@ void ft_vox::mainLoop() {
 			frameCount = 0;
 			lastTime = currentTime;
 		}
-		(*VkApp).drawFrame(p);
+		this->VkApp->drawFrame(camera);
 	}
-	(*VkApp).vkWait();
-	free(p->camera);
-	free(p);
+	this->VkApp->vkWait();
+	delete camera;
 }
 
 void ft_vox::framebufferResizeCallback(GLFWwindow* window, int width, int height) {
@@ -52,16 +45,15 @@ void ft_vox::framebufferResizeCallback(GLFWwindow* window, int width, int height
 }
 
 void ft_vox::initWindow() {
-    glfwInit();
+	glfwInit();
 
-    glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
-    window = glfwCreateWindow(WIDTH, HEIGHT, "Ft_vox", nullptr, nullptr);
-    // glfwSetWindowUserPointer(window, this);
-    glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-    glfwSetCursorPosCallback(window, mouse_callback);
-    glfwSetKeyCallback(window, key_callback);
+	window = glfwCreateWindow(WIDTH, HEIGHT, "Ft_vox", nullptr, nullptr);
+	glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
+	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetCursorPosCallback(window, mouse_callback);
+	glfwSetKeyCallback(window, key_callback);
 }
 
 //Useless for now but might be used later to catch initialized stuff from Vulkan
