@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/16 11:59:05 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/16 14:49:06 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/16 14:54:08 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,17 +92,13 @@ void	Camera::restoreCamera(void)
 	this->_yaw = 0;
 }
 
-void	Camera::rotateCamera(void)
+void	Camera::moveCamera(glm::vec3 forward, bool turbo)
 {
 	glm::mat4	mat_identity(1);
 	glm::mat4	mat_yaw(glm::rotate(mat_identity, this->_yaw, this->_up));
 	glm::mat4	mat_pitch(glm::rotate(mat_identity, this->_pitch, glm::cross(DEFAULT_DIR, this->_up)));
 
 	this->_dir = mat_yaw * mat_pitch * glm::vec4(DEFAULT_DIR, 1);
-}
-
-void	Camera::moveCamera(glm::vec3 forward, bool turbo)
-{
 	if (glm::length(forward))
-		this->_pos += glm::normalize(this->_yaw * glm::vec4(forward, 1)) * (turbo ? MAX_SPEED : SPEED);
+		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * (turbo ? MAX_SPEED : SPEED);
 }

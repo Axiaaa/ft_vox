@@ -1,5 +1,4 @@
 #include "ft_vox.hpp"
-#include "ft_vox.hpp"
 
 ft_vox::ft_vox()
 {

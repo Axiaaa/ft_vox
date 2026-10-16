@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 13:49:34 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/16 14:46:30 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/16 14:59:28 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,9 +47,8 @@ void	key_callback(GLFWwindow *window, int key, int scancode, int action, \
 
 void	handle_events(Camera* camera, GLFWwindow *window)
 {
-	glm::vec3	forward;
+	glm::vec3	forward({});
 
-	forward = glm::vec3();
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
 		forward.z++;
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
@@ -62,8 +61,6 @@ void	handle_events(Camera* camera, GLFWwindow *window)
 		forward.y++;
 	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
 		forward.y--;
-	std::cout << "Forward: " << forward.x << ", " << forward.y << ", " << forward.z << std::endl;
-	camera->rotateCamera();
 	camera->moveCamera(forward, glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS);
 	if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
 		camera->restoreCamera();

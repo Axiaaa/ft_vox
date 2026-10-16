@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/16 11:59:22 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/16 13:46:51 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/16 14:53:53 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,7 +60,6 @@ class Camera
 		// Methods
 		void		updateCameraVectors(double xoffset, double yoffset);
 		void		restoreCamera(void);
-		void		rotateCamera(void);
 		void		moveCamera(glm::vec3 forward, bool turbo=false);
 };
 
