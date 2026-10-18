@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_vox.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/16 15:03:25 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/18 07:52:21 by lcamerly         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -114,16 +114,18 @@ std::vector<char> readFile(const std::string& filename);
 class	ft_vox
 {
 	private:
-		static void	framebufferResizeCallback(GLFWwindow* window, int width, int height);
-		GLFWwindow*	window;
-		VulkanApp*	VkApp;
-		double		lastTime = glfwGetTime();
-		int			frameCount = 0;
+		GLFWwindow*	_window;
+		VulkanApp*	_vkApp;
+		double		_lastTime = glfwGetTime();
+		int			_frameCount = 0;
+		double		_deltaTime;
 		
 		void initWindow();
 		void mainLoop();
 		void initVulkan();
-
+		
+		static void	framebufferResizeCallback(GLFWwindow* window, int width, int height);
+	
 	public:
 		ft_vox();
 		~ft_vox();

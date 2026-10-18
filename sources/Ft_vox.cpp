@@ -6,36 +6,36 @@ ft_vox::ft_vox()
 
 ft_vox::~ft_vox()
 {
-	delete VkApp;
-	glfwDestroyWindow(window);
+	delete _vkApp;
+	glfwDestroyWindow(_window);
 	glfwTerminate();
 }
 
 void ft_vox::mainLoop() {
 	Camera*	camera = new Camera();
-	glfwSetWindowUserPointer(window, camera);
-	while (!glfwWindowShouldClose(window)) {
-		handle_events(camera, window);
+	glfwSetWindowUserPointer(_window, camera);
+	while (!glfwWindowShouldClose(_window)) {
+		handle_events(camera, _window);
 		glfwPollEvents();
 
 		double currentTime = glfwGetTime();
-		frameCount++;
-
-		double elapsed = currentTime - lastTime;
+		(*camera).setDeltaTime(currentTime - _lastTime);
+		_frameCount++;
+		double elapsed = currentTime - _lastTime;
 		if (elapsed >= 1.0) {
-			double fps = frameCount / elapsed;
-			double frameTimeMs = 1000.0 * elapsed / frameCount;
+			double fps = _frameCount / elapsed;
+			double frameTimeMs = 1000.0 * elapsed / _frameCount;
 
 			std::string title = "ft_vox - " + std::to_string((int)fps)
 							+ " FPS (" + std::to_string(frameTimeMs).substr(0, 5) + " ms)";
-			glfwSetWindowTitle(window, title.c_str());
+			glfwSetWindowTitle(_window, title.c_str());
 
-			frameCount = 0;
-			lastTime = currentTime;
+			_frameCount = 0;
+			_lastTime = currentTime;
 		}
-		this->VkApp->drawFrame(camera);
+		this->_vkApp->drawFrame(camera);
 	}
-	this->VkApp->vkWait();
+	this->_vkApp->vkWait();
 	delete camera;
 }
 
@@ -48,17 +48,17 @@ void ft_vox::initWindow() {
 
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
-	window = glfwCreateWindow(WIDTH, HEIGHT, "Ft_vox", nullptr, nullptr);
-	glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
-	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-	glfwSetCursorPosCallback(window, mouse_callback);
-	glfwSetKeyCallback(window, key_callback);
+	_window = glfwCreateWindow(WIDTH, HEIGHT, "Ft_vox", nullptr, nullptr);
+	glfwSetFramebufferSizeCallback(_window, framebufferResizeCallback);
+	glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetCursorPosCallback(_window, mouse_callback);
+	glfwSetKeyCallback(_window, key_callback);
 }
 
 //Useless for now but might be used later to catch initialized stuff from Vulkan
 void ft_vox::initVulkan()
 {
-	VkApp = new VulkanApp(this->window);
+	_vkApp = new VulkanApp(this->_window);
 }
 
 

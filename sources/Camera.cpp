@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Camera.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/16 11:59:05 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/16 14:54:08 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/18 07:51:39 by lcamerly         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,6 +67,10 @@ void	Camera::setPitch(float pitch)
 	this->_pitch = pitch;
 }
 
+void	Camera::setDeltaTime(float deltatime)
+{
+	this->_deltatime = deltatime;
+}
 
 // Methods
 
@@ -100,5 +104,5 @@ void	Camera::moveCamera(glm::vec3 forward, bool turbo)
 
 	this->_dir = mat_yaw * mat_pitch * glm::vec4(DEFAULT_DIR, 1);
 	if (glm::length(forward))
-		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * (turbo ? MAX_SPEED : SPEED);
+		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * (turbo ? MAX_SPEED : SPEED) * (_deltatime * 5);
 }

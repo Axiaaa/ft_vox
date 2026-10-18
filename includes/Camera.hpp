@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Camera.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/16 11:59:22 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/16 14:53:53 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/18 07:55:02 by lcamerly         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,7 @@ class Camera
 		glm::vec3	_up;
 		float		_yaw;
 		float		_pitch;
+		float		_deltatime;
 
 	public:
 		// Constructor
@@ -56,6 +57,7 @@ class Camera
 		void		setUp(glm::vec3 up);
 		void		setYaw(float yaw);
 		void		setPitch(float pitch);
+		void		setDeltaTime(float deltatime);
 
 		// Methods
 		void		updateCameraVectors(double xoffset, double yoffset);
