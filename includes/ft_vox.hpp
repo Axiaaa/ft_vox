@@ -6,7 +6,7 @@
 /*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/18 07:52:21 by lcamerly         ###   ########.fr       */
+/*   Updated: 2026/10/19 10:32:10 by lcamerly         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -116,8 +116,9 @@ class	ft_vox
 	private:
 		GLFWwindow*	_window;
 		VulkanApp*	_vkApp;
-		double		_lastTime = glfwGetTime();
-		int			_frameCount = 0;
+		double		_lastTime;
+		double		_fpsTime;
+		int			_frameCount;
 		double		_deltaTime;
 		
 		void initWindow();

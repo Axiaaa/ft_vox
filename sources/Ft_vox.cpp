@@ -1,6 +1,6 @@
 #include "ft_vox.hpp"
 
-ft_vox::ft_vox()
+ft_vox::ft_vox(): _frameCount(0), _deltaTime(0.f) , _lastTime(0.f)
 {
 }
 
@@ -14,24 +14,30 @@ ft_vox::~ft_vox()
 void ft_vox::mainLoop() {
 	Camera*	camera = new Camera();
 	glfwSetWindowUserPointer(_window, camera);
+	_fpsTime = glfwGetTime();
 	while (!glfwWindowShouldClose(_window)) {
 		handle_events(camera, _window);
 		glfwPollEvents();
-
+		
 		double currentTime = glfwGetTime();
-		(*camera).setDeltaTime(currentTime - _lastTime);
+		double dt = currentTime - _lastTime;
+		_lastTime = currentTime;
+		camera->setDeltaTime(dt);
+
 		_frameCount++;
-		double elapsed = currentTime - _lastTime;
+
+		double elapsed = currentTime - _fpsTime;
 		if (elapsed >= 1.0) {
 			double fps = _frameCount / elapsed;
-			double frameTimeMs = 1000.0 * elapsed / _frameCount;
+			double avgMs = elapsed / _frameCount * 1000.0;
 
-			std::string title = "ft_vox - " + std::to_string((int)fps)
-							+ " FPS (" + std::to_string(frameTimeMs).substr(0, 5) + " ms)";
-			glfwSetWindowTitle(_window, title.c_str());
+			char title[128];
+			snprintf(title, sizeof(title),
+					"ft_vox - %.0f FPS (avg %.2f ms)", fps, avgMs);
+			glfwSetWindowTitle(_window, title);
 
 			_frameCount = 0;
-			_lastTime = currentTime;
+			_fpsTime = currentTime;
 		}
 		this->_vkApp->drawFrame(camera);
 	}

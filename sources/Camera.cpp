@@ -6,7 +6,7 @@
 /*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/16 11:59:05 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/18 07:51:39 by lcamerly         ###   ########.fr       */
+/*   Updated: 2026/10/19 10:24:20 by lcamerly         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,6 +37,10 @@ float	Camera::getYaw(void) const
 float	Camera::getPitch(void) const
 {
 	return (this->_pitch);
+}
+float	Camera::getDeltaTime(void) const
+{
+	 return (this->_deltatime);
 }
 
 
@@ -104,5 +108,5 @@ void	Camera::moveCamera(glm::vec3 forward, bool turbo)
 
 	this->_dir = mat_yaw * mat_pitch * glm::vec4(DEFAULT_DIR, 1);
 	if (glm::length(forward))
-		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * (turbo ? MAX_SPEED : SPEED) * (_deltatime * 5);
+		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * (turbo ? MAX_SPEED : SPEED) * (_deltatime * 1500.f);
 }

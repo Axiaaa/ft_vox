@@ -6,7 +6,7 @@
 /*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/16 11:59:22 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/18 07:55:02 by lcamerly         ###   ########.fr       */
+/*   Updated: 2026/10/19 10:23:03 by lcamerly         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,6 +50,7 @@ class Camera
 		glm::vec3	getUp(void) const;
 		float		getYaw(void) const;
 		float		getPitch(void) const;
+		float		getDeltaTime(void) const;
 
 		// Setters
 		void		setPos(glm::vec3 pos);
