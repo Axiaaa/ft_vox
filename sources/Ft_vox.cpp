@@ -18,7 +18,7 @@ void ft_vox::mainLoop() {
 	while (!glfwWindowShouldClose(_window)) {
 		handle_events(camera, _window);
 		glfwPollEvents();
-		
+
 		double currentTime = glfwGetTime();
 		double dt = currentTime - _lastTime;
 		_lastTime = currentTime;
@@ -53,8 +53,19 @@ void ft_vox::initWindow() {
 	glfwInit();
 
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+	int count = 0;
+	auto monitor = glfwGetMonitors(&count);
+	if (!monitor) throw std::runtime_error("GLFW wasn't able to find a monitor");
 
-	_window = glfwCreateWindow(WIDTH, HEIGHT, "Ft_vox", nullptr, nullptr);
+	const GLFWvidmode* mode = glfwGetVideoMode(monitor[0]);
+
+	glfwWindowHint(GLFW_RED_BITS, mode->redBits);
+	glfwWindowHint(GLFW_GREEN_BITS, mode->greenBits);
+	glfwWindowHint(GLFW_BLUE_BITS, mode->blueBits);
+	glfwWindowHint(GLFW_REFRESH_RATE, mode->refreshRate);
+
+
+	_window = glfwCreateWindow(mode->width, mode->height, "Ft_vox", nullptr, nullptr);
 	glfwSetFramebufferSizeCallback(_window, framebufferResizeCallback);
 	glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glfwSetCursorPosCallback(_window, mouse_callback);
