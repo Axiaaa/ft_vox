@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   events.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 13:49:34 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/14 14:32:00 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/18 07:35:20 by lcamerly         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,9 +19,9 @@ void	mouse_callback(GLFWwindow *window, double xpos, double ypos)
 	static bool		firstMouse = true;
 	double			xoffset;
 	double			yoffset;
-	t_param*		p;
+	Camera*		camera;
 
-	p = static_cast<t_param*>(glfwGetWindowUserPointer(window));
+	camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
 	if (firstMouse)
 	{
 		lastX = xpos;
@@ -32,15 +32,8 @@ void	mouse_callback(GLFWwindow *window, double xpos, double ypos)
 	yoffset = ypos - lastY;
 	lastX = xpos;
 	lastY = ypos;
-
-	p->camera->yaw -= xoffset * 0.003f;
-	p->camera->pitch -= yoffset * 0.003f;
-
-	if (p->camera->pitch > M_PI_2)
-		p->camera->pitch = M_PI_2;
-	if (p->camera->pitch < -M_PI_2)
-		p->camera->pitch = -M_PI_2;
-	handle_events(p, window);
+	camera->updateCameraVectors(xoffset, yoffset);
+	handle_events(camera, window);
 }
 
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, \
@@ -52,15 +45,10 @@ void	key_callback(GLFWwindow *window, int key, int scancode, int action, \
 		glfwSetWindowShouldClose(window, GLFW_TRUE);
 }
 
-void	handle_events(t_param *p, GLFWwindow *window)
+void	handle_events(Camera* camera, GLFWwindow *window)
 {
-	glm::vec3	forward;
+	glm::vec3	forward({});
 
-	forward = glm::vec3();
-	glm::vec3 d = {0.0f, 0.0f, 1.0f};
-	glm::mat4 yaw   = glm::rotate(glm::mat4(1.0f), p->camera->yaw, p->camera->up);
-	glm::mat4 pitch = glm::rotate(glm::mat4(1.0f), p->camera->pitch, glm::cross(d, p->camera->up));
-	p->camera->dir = glm::vec3(yaw * pitch * glm::vec4(d, 1.f));
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
 		forward.z++;
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
@@ -69,15 +57,11 @@ void	handle_events(t_param *p, GLFWwindow *window)
 		forward.z--;
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
 		forward.x++;
-	if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
+	if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS)
 		forward.y++;
-	if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
+	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
 		forward.y--;
-	if (glm::length(forward))
-		p->camera->pos += yaw * glm::vec4(glm::normalize(forward), 0.0f) * CAMERA_SPEED;
-	if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS) {
-		p->camera->pos = glm::vec3(0.5f, 2.f, -5.0f);
-		p->camera->pitch = 0.0f;
-		p->camera->yaw = 0.0f;
-	}
+	camera->moveCamera(forward, glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS);
+	if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
+		camera->restoreCamera();
 }

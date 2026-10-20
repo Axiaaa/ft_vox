@@ -11,3 +11,7 @@ debug
 
 # Shader files
 *.spv
+
+
+#vscode
+.vscode/

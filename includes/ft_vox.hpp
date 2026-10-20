@@ -6,28 +6,13 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/14 14:54:07 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/20 11:42:21 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef GLFW_INCLUDE_VULKAN
 # define GLFW_INCLUDE_VULKAN
 # include <GLFW/glfw3.h>
-#endif
-
-#ifndef GLM_FORCE_RADIANS
-# define GLM_FORCE_RADIANS
-#endif
-
-#ifndef GLM_FORCE_DEPTH_ZERO_TO_ONE
-# define GLM_FORCE_DEPTH_ZERO_TO_ONE
-#endif
-
-#ifndef GLM_ENABLE_EXPERIMENTAL
-# define GLM_ENABLE_EXPERIMENTAL
-# include "glm/glm.hpp"
-# include "glm/gtc/matrix_transform.hpp"
-# include "glm/gtx/hash.hpp"
 #endif
 
 #ifndef FT_VOX_HPP
@@ -48,38 +33,31 @@
 # include <set>
 # include <unordered_map>
 # include <tuple>
+# include <memory>
 
+struct Vertex;
+
+# include "Vulkan.hpp"
+# include "Camera.hpp"
+
+# define PROJECT_NAME "Ft_vox"
 # define WIDTH 800
 # define HEIGHT 600
 # define MAX_FRAMES_IN_FLIGHT 2
-# define FOV 60
-# define NEAR 0.1f
-# define FAR 100.f
-# define CAMERA_SPEED 0.001f
 
-typedef struct s_camera
-{
-	glm::vec3	pos;
-	glm::vec3	dir;
-	glm::vec3	up;
-	float		yaw;
-	float		pitch;
-} t_camera;
-
-typedef struct s_param
-{
-	t_camera *camera;
-}t_param;
+const std::string MODEL_PATH = "viking_room.obj";
+const std::string TEXTURE_PATH = "assets/textures/container.jpeg";
+extern bool			framebufferResized;
 
 void	mouse_callback(GLFWwindow *window, double xpos, double ypos);
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, int mods);
-void	handle_events(t_param *p, GLFWwindow *window);
+void	handle_events(Camera* camera, GLFWwindow *window);
 
-
-struct Vertex {// TODO: Temporary
-	glm::vec3 pos;
-	glm::vec3 color;
-	glm::vec2 texCoord;
+struct	Vertex
+{
+	glm::vec3	pos;
+	glm::vec3	color;
+	glm::vec2	texCoord;
 
 	static VkVertexInputBindingDescription getBindingDescription() {
 		VkVertexInputBindingDescription bindingDescription{};
@@ -116,5 +94,37 @@ struct Vertex {// TODO: Temporary
 	}
 };
 
+namespace std {
+	template<> struct hash<Vertex> {
+		size_t operator()(Vertex const& vertex) const {
+			return ((hash<glm::vec3>()(vertex.pos) ^ (hash<glm::vec3>()(vertex.color) << 1)) >> 1) ^ (hash<glm::vec2>()(vertex.texCoord) << 1);
+		}
+	};
+}
+
+std::vector<char> readFile(const std::string& filename);
+
+class	ft_vox
+{
+	private:
+		GLFWwindow*	_window;
+		VulkanApp*	_vkApp;
+		double		_lastTime;
+		double		_fpsTime;
+		int			_frameCount;
+		double		_deltaTime;
+
+		void	initWindow();
+		void	mainLoop();
+		void	initVulkan();
+		
+		static void	framebufferResizeCallback(GLFWwindow* window, int width, int height);
+
+	public:
+		ft_vox();
+		~ft_vox();
+
+		void run();
+};
 
 #endif

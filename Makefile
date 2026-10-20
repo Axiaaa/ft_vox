@@ -6,7 +6,7 @@
 #    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/10/14 14:57:44 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/10/16 13:32:29 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
@@ -17,9 +17,26 @@ DIR_OBJS_DEBUG		=	.objects_debug
 DIR_INCS			=	includes
 DIR_LIBS			=	librairies
 DIR_SHADERS			=	shaders
-LST_SRCS			=	main.cpp	\
-						Voxel.cpp	\
-						events.cpp
+LST_SRCS			=	main.cpp					\
+						Vulkan/VulkanApp.cpp		\
+						Vulkan/buffer.cpp			\
+						Vulkan/command.cpp			\
+						Vulkan/descriptor.cpp		\
+						Vulkan/device.cpp			\
+						Vulkan/image.cpp			\
+						Vulkan/instance.cpp			\
+						Vulkan/pipeline.cpp			\
+						Vulkan/ressources.cpp		\
+						Vulkan/surface.cpp			\
+						Vulkan/swapchain.cpp		\
+						Vulkan/sync.cpp				\
+						Vulkan/texture.cpp			\
+						Vulkan/voxel.cpp			\
+						Ft_vox.cpp					\
+						Camera.cpp					\
+						Voxel.cpp					\
+						events.cpp					\
+						utils.cpp
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)
 LST_DEPS			=	$(LST_OBJS:.o=.d)
 LST_LIBS			=	VulkanSDK	\
@@ -84,12 +101,12 @@ debug: $(OBJS_DEBUG)
 -include $(DEPS_RELEASE) $(DEPS_DEBUG)
 
 $(DIR_OBJS_RELEASE)/%.o: $(DIR_SRCS)/%.cpp Makefile
-	mkdir -p $(DIR_OBJS_RELEASE) $(DIRS_RELEASE)
+	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_RELEASE) $(CDEP) $(INCS) -c $< -o $@
 
 $(DIR_OBJS_DEBUG)/%.o: $(DIR_SRCS)/%.cpp Makefile
-	mkdir -p $(DIR_OBJS_DEBUG) $(DIRS_DEBUG)
+	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_DEBUG) $(CDEP) $(INCS) -c $< -o $@
 
