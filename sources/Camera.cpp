@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Camera.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/16 11:59:05 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/19 10:24:20 by lcamerly         ###   ########.fr       */
+/*   Updated: 2026/10/20 11:34:36 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,5 +108,5 @@ void	Camera::moveCamera(glm::vec3 forward, bool turbo)
 
 	this->_dir = mat_yaw * mat_pitch * glm::vec4(DEFAULT_DIR, 1);
 	if (glm::length(forward))
-		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * (turbo ? MAX_SPEED : SPEED) * (_deltatime * 1500.f);
+		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * static_cast<float>(turbo ? MAX_SPEED : SPEED) * _deltatime;
 }

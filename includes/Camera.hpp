@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Camera.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/16 11:59:22 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/19 10:23:03 by lcamerly         ###   ########.fr       */
+/*   Updated: 2026/10/20 11:37:19 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,10 +18,10 @@
 # define FOV 80
 # define NEAR 0.1f
 # define FAR 1000.f
-# define SPEED 0.001f// TODO: Must be 1 cube per second
+# define SPEED 1
 # define MAX_SPEED 20 * SPEED
 # define SENSITIVITY 0.003f
-# define DEFAULT_POS glm::vec3(0.5f, -2.f, -5.0f)// [ ] Should be (0, 0, 0)
+# define DEFAULT_POS glm::vec3(0, -4.2f, 0)
 # define DEFAULT_DIR glm::vec3(0.0f, 0.0f, 1.0f)
 # define DEFAULT_UP glm::vec3(0.0f, -1.0f, 0.0f)
 # define EPSILON 0.00001f
