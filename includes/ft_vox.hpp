@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_vox.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/19 10:32:10 by lcamerly         ###   ########.fr       */
+/*   Updated: 2026/10/20 11:42:21 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,8 +36,6 @@
 # include <memory>
 
 struct Vertex;
-struct s_param;
-typedef struct s_param t_param;
 
 # include "Vulkan.hpp"
 # include "Camera.hpp"
@@ -50,11 +48,6 @@ typedef struct s_param t_param;
 const std::string MODEL_PATH = "viking_room.obj";
 const std::string TEXTURE_PATH = "assets/textures/container.jpeg";
 extern bool			framebufferResized;
-
-typedef struct	s_param
-{
-	Camera	camera;
-}				t_param;
 
 void	mouse_callback(GLFWwindow *window, double xpos, double ypos);
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, int mods);
@@ -120,13 +113,13 @@ class	ft_vox
 		double		_fpsTime;
 		int			_frameCount;
 		double		_deltaTime;
-		
-		void initWindow();
-		void mainLoop();
-		void initVulkan();
+
+		void	initWindow();
+		void	mainLoop();
+		void	initVulkan();
 		
 		static void	framebufferResizeCallback(GLFWwindow* window, int width, int height);
-	
+
 	public:
 		ft_vox();
 		~ft_vox();
