@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Voxel.cpp                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 14:35:18 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/14 15:48:45 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/25 08:04:29 by lcamerly         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,10 @@ Voxel::Voxel(glm::vec3 pos) : pos(pos)
 	texture_mapping = {T_A, T_C, T_B, T_A, T_D, T_C}; // Texture coordinates for each face
 	for (auto& face : faces)
 		for (size_t i = 0; i < face.size(); ++i)
-			this->vertices.push_back({face[i] + pos, color, texture_mapping[i]});
+		{
+			Vertex v = {face[i] + pos, color, texture_mapping[i], i % 2};
+			this->vertices.push_back(v);
+		}
 }
 
 

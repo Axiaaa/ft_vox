@@ -79,6 +79,8 @@ class VulkanApp
 		VkDeviceMemory					depthImageMemory;
 		VkImageView						depthImageView;
 		
+
+		uint32_t						_layerCount;
 		VkImage							textureImage;
 		VkDeviceMemory					textureImageMemory;
 		VkImageView						textureImageView;
