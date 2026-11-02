@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_vox.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/20 11:42:21 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/10/25 07:57:48 by lcamerly         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,11 @@ struct Vertex;
 # define MAX_FRAMES_IN_FLIGHT 2
 
 const std::string MODEL_PATH = "viking_room.obj";
-const std::string TEXTURE_PATH = "assets/textures/container.jpeg";
+const std::vector<std::string> TEXTURE_PATHS = {
+    "assets/textures/basalt_side.png",
+    "assets/textures/beacon.png",
+};
+
 extern bool			framebufferResized;
 
 void	mouse_callback(GLFWwindow *window, double xpos, double ypos);
@@ -58,6 +62,7 @@ struct	Vertex
 	glm::vec3	pos;
 	glm::vec3	color;
 	glm::vec2	texCoord;
+	uint32_t	texIndex;
 
 	static VkVertexInputBindingDescription getBindingDescription() {
 		VkVertexInputBindingDescription bindingDescription{};
@@ -68,8 +73,8 @@ struct	Vertex
 		return bindingDescription;
 	}
 
-	static std::array<VkVertexInputAttributeDescription, 3> getAttributeDescriptions() {
-		std::array<VkVertexInputAttributeDescription, 3> attributeDescriptions{};
+	static std::array<VkVertexInputAttributeDescription, 4> getAttributeDescriptions() {
+		std::array<VkVertexInputAttributeDescription, 4> attributeDescriptions{};
 
 		attributeDescriptions[0].binding = 0;
 		attributeDescriptions[0].location = 0;
@@ -86,11 +91,16 @@ struct	Vertex
 		attributeDescriptions[2].format = VK_FORMAT_R32G32_SFLOAT;
 		attributeDescriptions[2].offset = offsetof(Vertex, texCoord);
 
+		attributeDescriptions[3].binding = 0;
+		attributeDescriptions[3].location = 3;
+		attributeDescriptions[3].format = VK_FORMAT_R32_UINT;
+		attributeDescriptions[3].offset = offsetof(Vertex, texIndex);
+
 		return attributeDescriptions;
 	}
 
 	bool operator==(const Vertex& other) const {
-		return pos == other.pos && color == other.color && texCoord == other.texCoord;
+		return pos == other.pos && color == other.color && texCoord == other.texCoord && texIndex == other.texIndex;
 	}
 };
 
