@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:34:11 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/02 19:55:48 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 18:10:07 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,15 +17,17 @@
 # include <optional>
 
 # define CHUNK_SIZE 32
-# define CHUNK_HEIGHT 256
+# define CHUNK_HEIGHT 10
 
 class Chunk
 {
 	public:
-		Chunk() {};
-		~Chunk() {};
+		Chunk(glm::vec2 coords);
+		~Chunk();
 
-		void generate(); //Populate the chunk with voxels
+		glm::vec2		coords;
+
+		// void generate(); //Populate the chunk with voxels
 		unsigned char	isVoxelVisible(int x, int y, int z, int face);
 		std::vector<std::vector<std::vector<Voxel*>>> voxels;
 };

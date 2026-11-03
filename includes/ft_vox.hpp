@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/03 12:19:06 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 16:49:20 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,12 +47,33 @@ struct Vertex;
 
 const std::string MODEL_PATH = "viking_room.obj";
 const std::vector<std::string> TEXTURE_PATHS = {
-	"assets/textures/basalt_side.png",
-	"assets/textures/basalt_side.png",
+	"assets/textures/dirt.png",
+	"assets/textures/grass_block_side.png",
 	"assets/textures/basalt_side.png",
 	"assets/textures/carved_pumpkin.png",
-	"assets/textures/basalt_side.png",
-	"assets/textures/basalt_side.png",
+};
+
+typedef enum e_faces
+{
+	FRONT,
+	RIGHT,
+	BACK,
+	LEFT,
+	TOP,
+	BOTTOM
+}	t_faces;
+
+typedef enum e_voxel_type
+{
+	VOXEL_DIRT,
+	VOXEL_GRASS,
+	VOXEL_BASALT,
+}	t_voxel_type;
+
+const std::vector<std::vector<unsigned char>>	voxelsTextures = {
+	{0, 0, 0, 0, 0, 0}, // Dirt
+	{1, 1, 1, 1, 0, 0}, // Grass
+	{2, 2, 2, 2, 2, 2}, // Basalt
 };
 
 extern bool			framebufferResized;
