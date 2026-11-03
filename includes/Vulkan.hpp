@@ -165,7 +165,7 @@ class VulkanApp
 
 		//voxel.cpp -> Code métier donc hors de la classe vulkan
 		void	loadVoxels();
-		void	loadVoxel(glm::vec3 pos, std::unordered_map<Vertex, uint32_t>& uniqueVertices);
+		// void	loadVoxel(glm::vec3 pos, std::unordered_map<Vertex, uint32_t>& uniqueVertices);
 
 
 		//buffers.cpp

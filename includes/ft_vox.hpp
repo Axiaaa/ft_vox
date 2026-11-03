@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_vox.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/25 07:57:48 by lcamerly         ###   ########.fr       */
+/*   Updated: 2026/11/03 12:19:06 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,8 +47,12 @@ struct Vertex;
 
 const std::string MODEL_PATH = "viking_room.obj";
 const std::vector<std::string> TEXTURE_PATHS = {
-    "assets/textures/basalt_side.png",
-    "assets/textures/beacon.png",
+	"assets/textures/basalt_side.png",
+	"assets/textures/basalt_side.png",
+	"assets/textures/basalt_side.png",
+	"assets/textures/basalt_side.png",
+	"assets/textures/beacon.png",
+	"assets/textures/basalt_side.png",
 };
 
 extern bool			framebufferResized;

@@ -6,7 +6,7 @@
 #    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/10/16 13:32:29 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/11/02 19:04:12 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
@@ -31,12 +31,12 @@ LST_SRCS			=	main.cpp					\
 						Vulkan/swapchain.cpp		\
 						Vulkan/sync.cpp				\
 						Vulkan/texture.cpp			\
-						Vulkan/voxel.cpp			\
 						Ft_vox.cpp					\
 						Camera.cpp					\
 						Voxel.cpp					\
 						events.cpp					\
-						utils.cpp
+						utils.cpp					\
+						Chunk.cpp
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)
 LST_DEPS			=	$(LST_OBJS:.o=.d)
 LST_LIBS			=	VulkanSDK	\

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Voxel.cpp                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 14:35:18 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/25 08:04:29 by lcamerly         ###   ########.fr       */
+/*   Updated: 2026/11/03 12:19:34 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,17 +41,18 @@ Voxel::Voxel(glm::vec3 pos) : pos(pos)
 		{G, D, H, G, C, D}  // Bottom face
 	};
 	texture_mapping = {T_A, T_C, T_B, T_A, T_D, T_C}; // Texture coordinates for each face
-	for (auto& face : faces)
-		for (size_t i = 0; i < face.size(); ++i)
-		{
-			Vertex v = {face[i] + pos, color, texture_mapping[i], i % 2};
-			this->vertices.push_back(v);
-		}
+	for (unsigned char face = 0; face < 6; ++face)
+	{
+		std::vector<Vertex>	face_vertices;
+		for (size_t i = 0; i < 6; ++i)
+			face_vertices.push_back({faces[face][i] + pos, color, texture_mapping[i], face});
+		this->vertices.push_back(face_vertices);
+	}
 }
 
 
 // Getters
-std::vector<Vertex>	Voxel::getVertices(void) const
+std::vector<std::vector<Vertex>>	Voxel::getVertices(void) const
 {
 	return (this->vertices);
 }
