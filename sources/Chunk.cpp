@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/03 18:03:04 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 18:06:46 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,21 +74,21 @@ void	VulkanApp::loadVoxels()
 		{
 			// if (c_x % 2 == c_y % 2)
 			// 	continue;
-			Chunk* chunk = new Chunk({c_x, c_y});
+			Chunk chunk({c_x, c_y});
 			// vector_y.push_back();
 			for (int x = 0; x < CHUNK_SIZE; x++)
 				for (int y = 0; y < CHUNK_HEIGHT; y++)
 					for (int z = 0; z < CHUNK_SIZE; z++)
 					{
-						Voxel* voxel = chunk->voxels[x][y][z];
+						Voxel* voxel = chunk.voxels[x][y][z];
 						if (voxel)
 							for (int f = 0; f < 6; f++)
-								if (chunk->isVoxelVisible(x, y, z, f))
+								if (chunk.isVoxelVisible(x, y, z, f))
 								{
 									std::vector<Vertex> face = voxel->getVertices()[f];
 									for (Vertex v : face)
 									{
-										v.pos += glm::vec3(chunk->coords.x * CHUNK_SIZE, 0, chunk->coords.y * CHUNK_SIZE);
+										v.pos += glm::vec3(chunk.coords.x * CHUNK_SIZE, 0, chunk.coords.y * CHUNK_SIZE);
 										if (uniqueVertices.count(v) == 0)
 										{
 											uniqueVertices[v] = static_cast<uint32_t>(this->vertices.size());
