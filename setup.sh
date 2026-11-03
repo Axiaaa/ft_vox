@@ -1,3 +1,5 @@
+#!/bin/bash
+
 export LIBS_DIR="librairies"
 mkdir -p $LIBS_DIR
 
