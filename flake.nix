@@ -15,7 +15,6 @@
         pkgs = import nixpkgs {inherit system;};
       in {
         devShells.default = pkgs.mkShell {
-          formatter.x86_64-linux = nixpkgs.legacyPackages.${system}.nixfmt-tree;
           packages = [
             pkgs.glslang
             pkgs.gnumake
