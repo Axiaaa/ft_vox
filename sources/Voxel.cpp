@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 14:35:18 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/02 18:32:52 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 12:19:34 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ Voxel::Voxel(glm::vec3 pos) : pos(pos)
 	{
 		std::vector<Vertex>	face_vertices;
 		for (size_t i = 0; i < 6; ++i)
-			face_vertices.push_back({faces[face][i] + pos, color, texture_mapping[i], i % 2});
+			face_vertices.push_back({faces[face][i] + pos, color, texture_mapping[i], face});
 		this->vertices.push_back(face_vertices);
 	}
 }

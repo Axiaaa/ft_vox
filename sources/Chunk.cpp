@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/02 20:01:53 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 13:37:52 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,18 +20,18 @@ void	Chunk::generate(void)
 	for (int x = 0; x < CHUNK_SIZE; x++)
 	{
 		std::vector<std::vector<Voxel*>>	vector_x;
-		for (int z = 0; z < CHUNK_SIZE; z++)
+		for (int y = 0; y < CHUNK_HEIGHT; y++)
 		{
-			std::vector<Voxel*>	vector_z;
+			std::vector<Voxel*>	vector_y;
 			int nb = random() % 3 + 1;
-			for (int y = 0; y > -nb; y--)
+			for (int z = 0; z < CHUNK_SIZE - nb; z++)
+				vector_y.push_back(nullptr);
+			for (int z = CHUNK_SIZE - nb; z < CHUNK_SIZE; z++)
 			{
-				vector_z.push_back(new Voxel({x, y, z}));
+				vector_y.push_back(new Voxel({x, y, z}));
 				count++;
 			}
-			for (int y = -nb; y > -CHUNK_HEIGHT; y--)
-				vector_z.push_back(nullptr);
-			vector_x.push_back(vector_z);
+			vector_x.push_back(vector_y);
 		}
 		this->voxels.push_back(vector_x);
 	}
@@ -40,11 +40,24 @@ void	Chunk::generate(void)
 
 unsigned char	Chunk::isVoxelVisible(int x, int y, int z, int face)
 {
+	switch (face)
+	{
+		case 0: // Front
+			return (z == 0 || !this->voxels[x][y][z - 1]);
+		case 1: // Right
+			return (x == CHUNK_SIZE - 1 || !this->voxels[x + 1][y][z]);
+		case 2: // Back
+			return (z == CHUNK_SIZE - 1 || !this->voxels[x][y][z + 1]);
+		case 3: // Left
+			return (x == 0 || !this->voxels[x - 1][y][z]);
+		case 4: // Top
+			return (y == 0 || !this->voxels[x][y - 1][z]);
+		case 5: // Bottom
+			return (y == CHUNK_HEIGHT - 1 || !this->voxels[x][y + 1][z]);
+		default:
+			break;
+	}
 	return (1);
-	(void)x;
-	(void)y;
-	(void)z;
-	(void)face;
 }
 
 void	VulkanApp::loadVoxels()
@@ -53,18 +66,21 @@ void	VulkanApp::loadVoxels()
 	Chunk chunk[2];
 
 	size_t count = 0;
-	std::cout << "Loading voxels..." << std::endl;
-	for (int c; c < 2; c++)
+	for (int c = 0; c < 2; c++)
 	{
 		chunk[c].generate();
 		for (int x = 0; x < CHUNK_SIZE; x++)
 			for (int y = 0; y < CHUNK_HEIGHT; y++)
-				for (int z = 0; z < CHUNK_SIZE; z--)
+				for (int z = 0; z < CHUNK_SIZE; z++)
 				{
-					if (chunk[c].voxels[x][y][z])
+					Voxel* voxel = chunk[c].voxels[x][y][z];
+					if (voxel)
+					{
 						for (int f = 0; f < 6; f++)
 							if (chunk[c].isVoxelVisible(x, y, z, f))
-								for (auto v : chunk[c].voxels[x][y][z]->getVertices()[f])
+							{
+								std::vector<Vertex> face = voxel->getVertices()[f];
+								for (Vertex v : face)
 								{
 									if (uniqueVertices.count(v) == 0)
 									{
@@ -73,6 +89,8 @@ void	VulkanApp::loadVoxels()
 									}
 									this->indices.push_back(uniqueVertices[v]);
 								}
+							}
+					}
 				}
 	}
 }
