@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:34:11 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/03 17:06:19 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 18:00:09 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@
 # include <optional>
 
 # define CHUNK_SIZE 32
-# define CHUNK_HEIGHT 256
+# define CHUNK_HEIGHT 10
 
 class Chunk
 {

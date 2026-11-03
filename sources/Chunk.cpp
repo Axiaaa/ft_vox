@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/03 17:27:01 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 18:03:04 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ Chunk::Chunk(glm::vec2 coords): coords(coords)
 		}
 		this->voxels.push_back(vector_x);
 	}
-	std::cout << "Vertices: " << count * 36 << " Blocks:" << count << std::endl;
+	// std::cout << "Vertices: " << count * 36 << " Blocks:" << count << std::endl;
 }
 
 unsigned char	Chunk::isVoxelVisible(int x, int y, int z, int face)
@@ -67,10 +67,10 @@ void	VulkanApp::loadVoxels()
 	// std::vector<std::vector<Chunk*>> chunks;
 
 
-	for (int c_y = 0; c_y < 3; c_y++)
+	for (int c_y = 0; c_y < 12; c_y++)
 	{
 		// std::vector<Chunk*> vector_y;
-		for (int c_x = 0; c_x < 3; c_x++)
+		for (int c_x = 0; c_x < 12; c_x++)
 		{
 			// if (c_x % 2 == c_y % 2)
 			// 	continue;
