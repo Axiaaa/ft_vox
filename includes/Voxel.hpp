@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 14:35:34 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/02 18:04:25 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 16:41:17 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ class Voxel
 		std::vector<std::vector<Vertex>>	vertices;
 
 	public:
-		Voxel(glm::vec3 pos);
+		Voxel(glm::vec3 pos, t_voxel_type type);
 		~Voxel(void) {};
 
 		std::vector<std::vector<Vertex>>	getVertices(void) const;

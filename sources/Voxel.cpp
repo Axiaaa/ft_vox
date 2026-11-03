@@ -6,14 +6,14 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 14:35:18 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/03 12:19:34 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 16:42:07 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Voxel.hpp"
 
 // Constructor
-Voxel::Voxel(glm::vec3 pos) : pos(pos)
+Voxel::Voxel(glm::vec3 pos, t_voxel_type type): pos(pos)
 {
 	glm::vec3								color({0, 0, 0});
 	glm::vec3								A({0, 0, 0});
@@ -45,7 +45,7 @@ Voxel::Voxel(glm::vec3 pos) : pos(pos)
 	{
 		std::vector<Vertex>	face_vertices;
 		for (size_t i = 0; i < 6; ++i)
-			face_vertices.push_back({faces[face][i] + pos, color, texture_mapping[i], face});
+			face_vertices.push_back({faces[face][i] + pos, color, texture_mapping[i], voxelsTextures[type][face]});
 		this->vertices.push_back(face_vertices);
 	}
 }
