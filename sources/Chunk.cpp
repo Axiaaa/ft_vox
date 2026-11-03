@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/03 18:06:46 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 18:11:41 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,15 @@ Chunk::Chunk(glm::vec2 coords): coords(coords)
 	// std::cout << "Vertices: " << count * 36 << " Blocks:" << count << std::endl;
 }
 
+Chunk::~Chunk()
+{
+	for (int x = 0; x < CHUNK_SIZE; x++)
+		for (int y = 0; y < CHUNK_HEIGHT; y++)
+			for (int z = 0; z < CHUNK_SIZE; z++)
+				if (this->voxels[x][y][z])
+					delete this->voxels[x][y][z];
+}
+
 unsigned char	Chunk::isVoxelVisible(int x, int y, int z, int face)
 {
 	switch (face)
@@ -64,18 +73,15 @@ unsigned char	Chunk::isVoxelVisible(int x, int y, int z, int face)
 void	VulkanApp::loadVoxels()
 {
 	std::unordered_map<Vertex, uint32_t> uniqueVertices{};
-	// std::vector<std::vector<Chunk*>> chunks;
 
 
 	for (int c_y = 0; c_y < 12; c_y++)
 	{
-		// std::vector<Chunk*> vector_y;
 		for (int c_x = 0; c_x < 12; c_x++)
 		{
 			// if (c_x % 2 == c_y % 2)
 			// 	continue;
 			Chunk chunk({c_x, c_y});
-			// vector_y.push_back();
 			for (int x = 0; x < CHUNK_SIZE; x++)
 				for (int y = 0; y < CHUNK_HEIGHT; y++)
 					for (int z = 0; z < CHUNK_SIZE; z++)
@@ -99,6 +105,5 @@ void	VulkanApp::loadVoxels()
 								}
 					}
 		}
-		// chunks.push_back(vector_y);
 	}
 }

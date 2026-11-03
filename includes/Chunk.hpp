@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:34:11 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/03 18:00:09 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/11/03 18:10:07 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ class Chunk
 {
 	public:
 		Chunk(glm::vec2 coords);
-		~Chunk() {};
+		~Chunk();
 
 		glm::vec2		coords;
 
