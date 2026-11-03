@@ -50,8 +50,8 @@ const std::vector<std::string> TEXTURE_PATHS = {
 	"assets/textures/basalt_side.png",
 	"assets/textures/basalt_side.png",
 	"assets/textures/basalt_side.png",
+	"assets/textures/carved_pumpkin.png",
 	"assets/textures/basalt_side.png",
-	"assets/textures/beacon.png",
 	"assets/textures/basalt_side.png",
 };
 
