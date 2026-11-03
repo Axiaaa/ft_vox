@@ -54,7 +54,7 @@ INCS				=	$(addprefix -I./, $(LST_INCS))
 LIBS				=	$(addprefix $(DIR_LIB)/, $(LST_LIB))
 DIRS_RELEASE		=	$(addprefix $(DIR_OBJS_RELEASE)/, $(LST_DIRS))
 DIRS_DEBUG			=	$(addprefix $(DIR_OBJS_DEBUG)/, $(LST_DIRS))
-SHELL				=	/bin/bash
+SHELL				=	/bin/sh
 CC					=	g++
 CXXFLAGS_COMMON		=	-std=c++23 #-W# -Wall -Wextra -Werror# -Wshadow -Wold-style-cast -Wcast-qual -Wconversion -Wsign-conversion -Wstrict-aliasing
 CXXFLAGS_RELEASE	=	$(CXXFLAGS_COMMON) -O2 -DNDEBUG
