@@ -20,6 +20,7 @@ VulkanApp::VulkanApp(GLFWwindow *w): window(w), currentFrame(0), physicalDevice(
 	createTextureImage();
 	createTextureImageView();
 	createTextureSampler();
+	std::cout << "COUCOU" << std::endl;
 	loadVoxels();
 	createVertexBuffer();
 	createIndexBuffer();
