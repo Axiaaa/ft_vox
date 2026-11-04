@@ -24,7 +24,7 @@
 # define DEFAULT_POS glm::vec3(0, -4.2f, 0)
 # define DEFAULT_DIR glm::vec3(0.0f, 0.0f, 1.0f)
 # define DEFAULT_UP glm::vec3(0.0f, -1.0f, 0.0f)
-# define EPSILON 0.00001f
+# define EPSILON 0.001f
 
 class Camera
 {
