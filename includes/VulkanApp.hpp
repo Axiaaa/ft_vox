@@ -3,6 +3,11 @@
 
 # include "Camera.hpp"
 # include "glm_inc.hpp"
+# include "Vertex.hpp"
+
+#include <GLFW/glfw3.h>
+# include <optional>
+# include <vulkan/vulkan_core.h>
 
 const std::vector<const char*> validationLayers = {
 	"VK_LAYER_KHRONOS_validation"
@@ -51,34 +56,34 @@ class VulkanApp
 		VkInstance						instance;
 		VkDebugUtilsMessengerEXT		debugMessenger;
 		VkSurfaceKHR					surface;
-		
+
 		VkPhysicalDevice				physicalDevice;
 		VkSampleCountFlagBits			msaaSamples;
 		VkDevice						device;
-		
+
 		VkQueue							graphicsQueue;
 		VkQueue							presentQueue;
-		
+
 		VkSwapchainKHR					swapChain;
 		VkFormat						swapChainImageFormat;
 		VkExtent2D						swapChainExtent;
-		
+
 		VkRenderPass					renderPass;
 		VkDescriptorPool				descriptorPool;
 		VkDescriptorSetLayout			descriptorSetLayout;
 		VkPipelineLayout				pipelineLayout;
 		VkPipeline						graphicsPipeline;
-		
+
 		VkCommandPool					commandPool;
 
 		VkImage							colorImage;
 		VkDeviceMemory					colorImageMemory;
 		VkImageView						colorImageView;
-		
+
 		VkImage							depthImage;
 		VkDeviceMemory					depthImageMemory;
 		VkImageView						depthImageView;
-		
+
 
 		uint32_t						_layerCount;
 		VkImage							textureImage;
@@ -89,7 +94,7 @@ class VulkanApp
 		VkDeviceMemory					vertexBufferMemory;
 		VkBuffer						indexBuffer;
 		VkDeviceMemory					indexBufferMemory;
-		
+
 		std::vector<Vertex>				vertices;
 		std::vector<uint32_t>			indices;
 
@@ -180,7 +185,7 @@ class VulkanApp
 		void createDescriptorSetLayout();
 		void createDescriptorPool();
 		void createDescriptorSets();
-		
+
 		//sync.cpp
 		void createSyncObjects();
 

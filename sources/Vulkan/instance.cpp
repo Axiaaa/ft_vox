@@ -32,7 +32,7 @@ static std::vector<const char*>			getRequiredExtensions(void)
 	const char**	glfwExtensions;
 
 	glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
-	
+
 	std::vector<const char*> extensions(glfwExtensions, glfwExtensions + glfwExtensionCount);
 
 	if (enableValidationLayers)
@@ -117,4 +117,3 @@ void									VulkanApp::DestroyDebugUtilsMessengerEXT(VkInstance instance, VkDeb
 		func(instance, debugMessenger, pAllocator);
 	}
 }
-

@@ -1,4 +1,6 @@
 #include "ft_vox.hpp"
+#include "Chunk.hpp"
+#include "World.hpp"
 
 ft_vox::ft_vox(): _frameCount(0), _deltaTime(0.f) , _lastTime(0.f)
 {
@@ -15,6 +17,9 @@ void ft_vox::mainLoop() {
 	Camera*	camera = new Camera();
 	glfwSetWindowUserPointer(_window, camera);
 	_fpsTime = glfwGetTime();
+	World world;
+	Chunk a = Chunk(glm::vec2(0,0));
+	world._chunks().push_back(a);
 	while (!glfwWindowShouldClose(_window)) {
 		handle_events(camera, _window);
 		glfwPollEvents();
