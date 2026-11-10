@@ -1,3 +1,4 @@
+#include "Chunk.hpp"
 #include "ft_vox.hpp"
 
 VulkanApp::VulkanApp() {};
@@ -80,4 +81,11 @@ void	VulkanApp::freeWorld(World *world)
 		vkDestroyBuffer(device, it.second->getVkIndicesBuffer(), nullptr);
 		vkFreeMemory(device, it.second->getVkChunkIndicesBufferMemory(), nullptr);
 	}
+}
+
+void VulkanApp::scheduleChunkDestroy(Chunk* c) {
+    deleteQueue.push_back({c->getVkVertexBuffer(), c->getVkIndicesBuffer(),
+                         c->getVkChunkVertexBufferMemory(), c->getVkChunkIndicesBufferMemory(),
+                         MAX_FRAMES_IN_FLIGHT + 1});
+    c->releaseVkHandles();
 }

@@ -128,6 +128,8 @@ void    VulkanApp::drawFrame(Camera* camera, World *world)
 {
 	vkWaitForFences(device, 1, &inFlightFences[currentFrame], VK_TRUE, UINT64_MAX);
 
+	collectDeleteQueue();
+
 	uint32_t imageIndex;
 	VkResult result = vkAcquireNextImageKHR(device, swapChain, UINT64_MAX, imageAvailableSemaphores[currentFrame], VK_NULL_HANDLE, &imageIndex);
 
@@ -187,4 +189,19 @@ void    VulkanApp::drawFrame(Camera* camera, World *world)
 	}
 
 	currentFrame = (currentFrame + 1) % MAX_FRAMES_IN_FLIGHT;
+}
+
+void VulkanApp::collectDeleteQueue()
+{
+    for (auto it = deleteQueue.begin(); it != deleteQueue.end();) {
+        if (--it->framesLeft == 0) {
+            vkDestroyBuffer(device, it->vertexBuf, nullptr);
+            vkFreeMemory(device, it->vertexMem, nullptr);
+            vkDestroyBuffer(device, it->indexBuf, nullptr);
+            vkFreeMemory(device, it->indexMem, nullptr);
+            it = deleteQueue.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }

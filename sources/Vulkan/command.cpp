@@ -1,5 +1,4 @@
 #include "ft_vox.hpp"
-#include <iostream>
 
 VkCommandBuffer VulkanApp::beginSingleTimeCommands()
 {

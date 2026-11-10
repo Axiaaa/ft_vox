@@ -49,7 +49,7 @@ void	VulkanApp::pickPhysicalDevice()
 
 	VkPhysicalDeviceProperties props;
 	vkGetPhysicalDeviceProperties(physicalDevice, &props);
-	
+
 	std::cout << "GPU used     : " << props.deviceName << "\n"
 			<< "Type         : " << gpuTypeToString(props.deviceType) << "\n"
 			<< "Vulkan API   : " << VK_VERSION_MAJOR(props.apiVersion) << "."

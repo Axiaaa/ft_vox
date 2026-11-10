@@ -5,7 +5,6 @@
   };
 
   outputs = {
-    self,
     nixpkgs,
     flake-utils,
     ...
@@ -27,11 +26,11 @@
             pkgs.libxrandr
             pkgs.libxi
             pkgs.libXxf86vm
+            pkgs.valgrind
+	    pkgs.bear
           ];
           shellHook = ''
-            			alias compile="glslang -V shaders/shader.frag -o shaders/frag.spv && glslang -V shaders/shader.vert -o shaders/vert.spv"
-
-            			export LIBS_DIR="librairies"
+            	            			export LIBS_DIR="librairies"
             			mkdir -p $LIBS_DIR
 
             # GLM
@@ -70,11 +69,10 @@
             							export STB_IMAGE_NAME="stb_image.h"
             							curl -L https://raw.githubusercontent.com/nothings/stb/refs/heads/master/$STB_IMAGE_NAME -o $LIBS_DIR/$STB_IMAGE_NAME
 
-            # Tiny obj loader
-            							export TINY_OBJ_LOADER_NAME="tiny_obj_loader.h"
-            							curl -L https://raw.githubusercontent.com/tinyobjloader/tinyobjloader/master/$TINY_OBJ_LOADER_NAME -o $LIBS_DIR/$TINY_OBJ_LOADER_NAME
-            							fish
-          '';
+													export VK_DRIVER_FILES=/run/opengl-driver/share/vulkan/icd.d/radeon_icd.x86_64.json
+													alias compile="glslang -V shaders/shader.frag -o shaders/frag.spv && glslang -V shaders/shader.vert -o shaders/vert.spv"
+													fish
+													'';
         };
       }
     );

@@ -3,6 +3,7 @@
 
 # include "Camera.hpp"
 # include "World.hpp"
+#include "glm/fwd.hpp"
 # include "glm_inc.hpp"
 # include "Vertex.hpp"
 
@@ -46,10 +47,18 @@ struct UniformBufferObject {
 	alignas(16) glm::mat4 proj;
 };
 
+struct PendingDelete {
+    VkBuffer vertexBuf, indexBuf;
+    VkDeviceMemory vertexMem, indexMem;
+    uint32_t framesLeft;
+};
+
+
 class VulkanApp
 {
 	private:
 		GLFWwindow						*window;
+		std::vector<PendingDelete>		deleteQueue;
 
 		uint32_t						currentFrame;
 		uint32_t						mipLevels;
@@ -186,6 +195,8 @@ class VulkanApp
 		void createSyncObjects();
 
 
+		void collectDeleteQueue();
+
 	public:
 		VulkanApp(GLFWwindow *w);
 		VulkanApp();
@@ -194,6 +205,8 @@ class VulkanApp
 		void freeWorld(World *world);
 		void	drawFrame(Camera* camera, World *world);
 		void	vkCreateChunkBuffers(Chunk* chunk);
+		void scheduleChunkDestroy(Chunk* c);
+		void	deleteOldChunks(glm::ivec2 pos, std::unordered_map<glm::ivec2, Chunk *> chunks);
 		void	vkWait();
 };
 

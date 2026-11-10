@@ -3,8 +3,12 @@
 
 # include <unordered_map>
 # include <stdexcept>
+#include <deque>
 
 # include "Chunk.hpp"
+#include "glm/fwd.hpp"
+
+# define RENDER_DISTANCE 10
 
 class World {
 
@@ -22,10 +26,70 @@ class World {
 		void	addChunk(Chunk* c) {
 			_chunks[c->coords] = c;
 		};
-		
-		std::unordered_map<glm::ivec2, Chunk*> getAllChunks(void) const { return this->_chunks; };
-		std::unordered_map<glm::ivec2, Chunk*> getAllVisibleChunks(void) const { return this->_chunks; }; //TODO ADD LOGIC 
+
+		void	removeChunk(Chunk* c) {
+			_chunks.erase(c->coords);
+		};
+
+		std::unordered_map<glm::ivec2, Chunk*>& getAllChunks(void) { return this->_chunks; };
+		std::unordered_map<glm::ivec2, Chunk*> getAllVisibleChunks(void) const { return this->_chunks; }; //TODO ADD LOGIC
+
+		std::deque<Chunk*> updateVisibleChunks(glm::ivec2 relative_pos)
+		{
+			glm::vec2								coord_max;
+			glm::vec2								coord_min;
+			glm::vec2								coord;
+			std::deque<Chunk*>						new_chucks;
+
+			coord_min = {relative_pos.x - RENDER_DISTANCE, 	\
+						relative_pos.y - RENDER_DISTANCE};
+			coord_max = {relative_pos.x + RENDER_DISTANCE, 	\
+						relative_pos.y + RENDER_DISTANCE};
+			for (int y = coord_min.y; y <= coord_max.y; y++)
+				for (int x = coord_min.x; x <= coord_max.x; x++)
+				{
+					coord = {x, y};
+					if (is_in_render_box(coord, relative_pos))
+					{
+						if (!_chunks[coord]) {
+							_chunks[coord] = new Chunk(coord);
+							new_chucks.push_back(_chunks[coord]);
+						}
+						// else
+						// 	getExistingChunk(chunk, mesh_vertices, mesh_indices);
+						// addChunkToMesh(uniqueVertices, mesh_vertices, mesh_indices);
+						// current_chunks_coords.push_back(coord);
+					}
+				}
+			return new_chucks;
+		}
+
+
+		static glm::vec2		get_relative_position(glm::vec3 camera_pos)
+		{
+			glm::vec2	relative_pos({(int)(camera_pos.x / CHUNK_SIZE), (int)(camera_pos.z / CHUNK_SIZE)});
+
+			if (camera_pos.x < 0)
+				relative_pos.x--;
+			if (camera_pos.z < 0)
+				relative_pos.y--;
+			return (relative_pos);
+		}
+
+		static unsigned char	is_in_render_box(glm::vec2 coord, 	\
+				glm::vec2 cam_pos_relative_to_chunks)
+		{
+			return (distance2(coord, cam_pos_relative_to_chunks) 	\
+					<= RENDER_DISTANCE * RENDER_DISTANCE);
+		}
+
+		static unsigned char	distance2(glm::vec2 a, glm::vec2 b)
+		{
+			glm::vec2	dir = a - b;
+
+			return (dir.x * dir.x + dir.y * dir.y);
+		}
+
 };
 
 # endif
- 

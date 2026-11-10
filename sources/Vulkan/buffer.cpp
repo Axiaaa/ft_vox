@@ -108,7 +108,7 @@ void VulkanApp::createUniformBuffers()
 // 	vkFreeMemory(device, stagingBufferMemory, nullptr);
 // }
 
-// void VulkanApp::createIndexBuffer() {	
+// void VulkanApp::createIndexBuffer() {
 // 	VkDeviceSize bufferSize = sizeof(indices[0]) * indices.size();
 
 // 	VkBuffer stagingBuffer;

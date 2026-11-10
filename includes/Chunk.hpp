@@ -52,7 +52,7 @@ class Chunk: ChunkMesh
 		glm::ivec2		coords;
 
 		inline int idx(int x, int y, int z) { return x + z * CHUNK_X + y * CHUNK_X * CHUNK_Z; }
-		
+
 		VkBuffer&			getVkIndicesBuffer() { return _vkIndicesBuffer; }
 		VkBuffer&			getVkVertexBuffer() { return _vkVertexBuffer; }
 		VkDeviceMemory&		getVkChunkVertexBufferMemory() { return _vkChunkVertexBufferMemory; }
@@ -64,6 +64,7 @@ class Chunk: ChunkMesh
 		void			createUniqueVertices(void); //Populate the chunk with voxels
 		unsigned char	isVoxelVisible(int x, int y, int z, int face);
 		void			freeVoxels(void);
+		void 			releaseVkHandles();
 		void			store_unique_vertices(std::unordered_map<Vertex, uint32_t>& uniqueVertices, std::vector<Vertex>& face);
 		// std::vector<std::vector<std::vector<Voxel*>>> voxels;
 };

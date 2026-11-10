@@ -1,0 +1,12 @@
+{
+   mesa_radv_cond
+   Memcheck:Cond
+   ...
+   obj:*/libvulkan_radeon.so
+}
+{
+   vulkan_loader_cond
+   Memcheck:Cond
+   ...
+   obj:*/libvulkan.so.*
+}

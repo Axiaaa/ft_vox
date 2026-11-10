@@ -12,7 +12,6 @@
 
 # include "Chunk.hpp"
 # include "ft_vox.hpp"
-#include "iostream"
 
 Chunk::Chunk(glm::ivec2 coords): coords(coords)
 {
@@ -29,25 +28,25 @@ Chunk::Chunk(glm::ivec2 coords): coords(coords)
 		}
 	}
 	this->createUniqueVertices();
+	this->freeVoxels();
 }
 
 Chunk::~Chunk()
-{
-	for (int x = 0; x < CHUNK_SIZE; x++)
-		for (int y = 0; y < CHUNK_HEIGHT; y++)
-			for (int z = 0; z < CHUNK_SIZE; z++)
-				if (this->_voxels[{x, y, z}])
-					delete this->_voxels[{x, y, z}];
-}
+{}
 
+void Chunk::releaseVkHandles()
+{
+	_vkChunkIndicesBufferMemory = VK_NULL_HANDLE;
+	_vkChunkVertexBufferMemory = VK_NULL_HANDLE;
+	_vkIndicesBuffer = VK_NULL_HANDLE;
+	_vkVertexBuffer = VK_NULL_HANDLE;
+}
 
 void Chunk::createUniqueVertices(void)
 {
 	std::unordered_map<Vertex, uint32_t>	uniqueVertices;
 	Voxel*									voxel;
 
-	this->_vertices.clear();
-	this->_indices.clear();
 	for (int x = 0; x < CHUNK_SIZE; x++)
 		for (int y = 0; y < CHUNK_HEIGHT; y++)
 			for (int z = 0; z < CHUNK_SIZE; z++)

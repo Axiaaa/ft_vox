@@ -1,4 +1,5 @@
 #include "ft_vox.hpp"
+#include <algorithm>
 
 SwapChainSupportDetails VulkanApp::querySwapChainSupport(VkPhysicalDevice device)
 {

@@ -1,6 +1,7 @@
 #include "ft_vox.hpp"
 #include "Chunk.hpp"
 #include "World.hpp"
+#include "glm/fwd.hpp"
 
 ft_vox::ft_vox(): _frameCount(0), _deltaTime(0.f) , _lastTime(0.f)
 {
@@ -18,14 +19,7 @@ void ft_vox::mainLoop() {
 	glfwSetWindowUserPointer(_window, camera);
 	_fpsTime = glfwGetTime();
 	World world;
-	for (int i = 0; i < 12; i++) {
-			for (int j = 0; j < 12; j++) {
-				Chunk *a = new Chunk(glm::ivec2(i,j));
-				world.addChunk(a);
-				createChunkVkBuffers(a);
-			}
-	}
-	
+	glm::vec2 relative_pos;
 	while (!glfwWindowShouldClose(_window)) {
 		handle_events(camera, _window);
 		glfwPollEvents();
@@ -36,6 +30,11 @@ void ft_vox::mainLoop() {
 		camera->setDeltaTime(dt);
 
 		_frameCount++;
+
+		relative_pos = World::get_relative_position(camera->getPos());
+		std::deque<Chunk *> new_chunks = world.updateVisibleChunks(relative_pos);
+		for (Chunk* it : new_chunks)
+			this->_vkApp->vkCreateChunkBuffers(it);
 
 		double elapsed = currentTime - _fpsTime;
 		if (elapsed >= 1.0) {
@@ -51,6 +50,16 @@ void ft_vox::mainLoop() {
 			_fpsTime = currentTime;
 		}
 		this->_vkApp->drawFrame(camera, &world);
+
+		std::vector<Chunk*> toRemove;
+		for (auto [coords, chunk] : world.getAllChunks())
+			if (!World::is_in_render_box(coords, relative_pos))
+				toRemove.push_back(chunk);
+		for (auto c : toRemove)
+		{
+			this->_vkApp->scheduleChunkDestroy(c);
+    		world.removeChunk(c);
+		}
 	}
 	this->_vkApp->vkWait();
 	this->_vkApp->freeWorld(&world);
@@ -95,11 +104,4 @@ void ft_vox::run() {
 	initWindow();
 	initVulkan();
 	mainLoop();
-}
-
-
-
-void ft_vox::createChunkVkBuffers(Chunk* chunk) 
-{
-	this->_vkApp->vkCreateChunkBuffers(chunk);
 }
