@@ -1,15 +1,29 @@
 # ifndef WORLD_HPP
 # define WORLD_HPP
 
+# include <unordered_map>
+# include <stdexcept>
 
-#include "Chunk.hpp"
-#include <vector>
+# include "Chunk.hpp"
 
 class World {
 
+	private:
+		std::unordered_map<glm::ivec2, Chunk*> _chunks;
+
 	public:
-		std::vector<Chunk> _chunks();
+		Chunk*	getChunk(glm::ivec2 coords) const {
+				auto it = _chunks.find(coords);
+				if (it != _chunks.end())
+					return it->second;
+				throw std::runtime_error("The chunk you ask to get isn't in World::_chunk ! ");
+		};
+
+		void	addChunk(Chunk* c) {
+			_chunks[c->coords] = c;
+		};
 
 };
 
 # endif
+ 

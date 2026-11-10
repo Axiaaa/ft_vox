@@ -124,7 +124,7 @@ void VulkanApp::createGraphicsPipeline()
 	vkDestroyShaderModule(device, vertShaderModule, nullptr);
 }
 
-void    VulkanApp::drawFrame(Camera* camera)
+void    VulkanApp::drawFrame(Camera* camera, World *world)
 {
 	vkWaitForFences(device, 1, &inFlightFences[currentFrame], VK_TRUE, UINT64_MAX);
 

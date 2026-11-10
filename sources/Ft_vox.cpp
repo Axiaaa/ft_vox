@@ -19,7 +19,7 @@ void ft_vox::mainLoop() {
 	_fpsTime = glfwGetTime();
 	World world;
 	Chunk a = Chunk(glm::vec2(0,0));
-	world._chunks().push_back(a);
+	world.addChunk(&a);
 	while (!glfwWindowShouldClose(_window)) {
 		handle_events(camera, _window);
 		glfwPollEvents();
@@ -44,7 +44,7 @@ void ft_vox::mainLoop() {
 			_frameCount = 0;
 			_fpsTime = currentTime;
 		}
-		this->_vkApp->drawFrame(camera);
+		this->_vkApp->drawFrame(camera, &world);
 	}
 	this->_vkApp->vkWait();
 	delete camera;

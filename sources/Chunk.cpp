@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 # include "Chunk.hpp"
+# include "ft_vox.hpp"
 
 Chunk::Chunk(glm::vec2 coords): coords(coords)
 {

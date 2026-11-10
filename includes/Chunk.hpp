@@ -15,9 +15,9 @@
 
 # include "Vertex.hpp"
 # include "Voxel.hpp"
-#include "glm/fwd.hpp"
+# include "glm/fwd.hpp"
 # include <cstdint>
-#include <vector>
+# include <vector>
 
 # define CHUNK_SIZE 32
 # define CHUNK_HEIGHT 10

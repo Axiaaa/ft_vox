@@ -2,6 +2,7 @@
 # define VULKAN_HPP
 
 # include "Camera.hpp"
+# include "World.hpp"
 # include "glm_inc.hpp"
 # include "Vertex.hpp"
 
@@ -195,7 +196,7 @@ class VulkanApp
 		VulkanApp();
 		~VulkanApp();
 
-		void	drawFrame(Camera* camera);
+		void	drawFrame(Camera* camera, World *world);
 		void	vkWait();
 };
 

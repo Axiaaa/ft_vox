@@ -13,13 +13,37 @@
 #ifndef VOXEL_HPP
 # define VOXEL_HPP
 
-# include "ft_vox.hpp"
+#include "Vertex.hpp"
+
+typedef enum e_faces
+{
+	FRONT,
+	RIGHT,
+	BACK,
+	LEFT,
+	TOP,
+	BOTTOM
+}	t_faces;
+
+
+
+const std::vector<std::vector<unsigned char>>	voxelsTextures = {
+	{0, 0, 0, 0, 0, 0}, // Dirt
+	{1, 1, 1, 1, 0, 0}, // Grass
+	{2, 2, 2, 2, 2, 2}, // Basalt
+};
+
+typedef enum e_voxel_type
+{
+	VOXEL_DIRT,
+	VOXEL_GRASS,
+	VOXEL_BASALT,
+}	t_voxel_type;
 
 class Voxel
 {
 	private:
 		glm::vec3			pos;
-		// Texture[3]			textures;
 		std::vector<std::vector<Vertex>>	vertices;
 
 	public:

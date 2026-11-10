@@ -18,22 +18,10 @@
 #ifndef FT_VOX_HPP
 # define FT_VOX_HPP
 
-# include <iostream>
-# include <fstream>
-# include <stdexcept>
-# include <algorithm>
-# include <chrono>
 # include <vector>
 # include <cstring>
 # include <cstdlib>
-# include <cstdint>
-# include <limits>
-# include <array>
-# include <optional>
-# include <set>
-# include <unordered_map>
-# include <tuple>
-# include <memory>
+
 
 # include "VulkanApp.hpp"
 # include "Camera.hpp"
@@ -49,29 +37,6 @@ const std::vector<std::string> TEXTURE_PATHS = {
 	"assets/textures/grass_block_side.png",
 	"assets/textures/basalt_side.png",
 	"assets/textures/carved_pumpkin.png",
-};
-
-typedef enum e_faces
-{
-	FRONT,
-	RIGHT,
-	BACK,
-	LEFT,
-	TOP,
-	BOTTOM
-}	t_faces;
-
-typedef enum e_voxel_type
-{
-	VOXEL_DIRT,
-	VOXEL_GRASS,
-	VOXEL_BASALT,
-}	t_voxel_type;
-
-const std::vector<std::vector<unsigned char>>	voxelsTextures = {
-	{0, 0, 0, 0, 0, 0}, // Dirt
-	{1, 1, 1, 1, 0, 0}, // Grass
-	{2, 2, 2, 2, 2, 2}, // Basalt
 };
 
 extern bool			framebufferResized;
