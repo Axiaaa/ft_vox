@@ -63,6 +63,9 @@ class	ft_vox
 		void	mainLoop();
 		void	initVulkan();
 
+		void	createChunkVkBuffers(Chunk* chunk);
+		void	freeWorld(World *world);
+
 		static void	framebufferResizeCallback(GLFWwindow* window, int width, int height);
 
 	public:

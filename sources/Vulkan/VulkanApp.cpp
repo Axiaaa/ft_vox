@@ -20,9 +20,6 @@ VulkanApp::VulkanApp(GLFWwindow *w): window(w), currentFrame(0), physicalDevice(
 	createTextureImage();
 	createTextureImageView();
 	createTextureSampler();
-	loadVoxels();
-	createVertexBuffer();
-	createIndexBuffer();
 	createUniformBuffers();
 	createDescriptorPool();
 	createDescriptorSets();
@@ -53,12 +50,6 @@ VulkanApp::~VulkanApp()
 
 	vkDestroyDescriptorSetLayout(device, descriptorSetLayout, nullptr);
 
-	vkDestroyBuffer(device, indexBuffer, nullptr);
-	vkFreeMemory(device, indexBufferMemory, nullptr);
-
-	vkDestroyBuffer(device, vertexBuffer, nullptr);
-	vkFreeMemory(device, vertexBufferMemory, nullptr);
-
 	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
 		vkDestroySemaphore(device, imageAvailableSemaphores[i], nullptr);
 		vkDestroyFence(device, inFlightFences[i], nullptr);
@@ -77,4 +68,16 @@ VulkanApp::~VulkanApp()
 
 	vkDestroySurfaceKHR(instance, surface, nullptr);
 	vkDestroyInstance(instance, nullptr);
+}
+
+void	VulkanApp::freeWorld(World *world)
+{
+	for (auto it : world->getAllChunks())
+	{
+		vkDestroyBuffer(device, it.second->getVkVertexBuffer(), nullptr);
+		vkFreeMemory(device, it.second->getVkChunkVertexBufferMemory(), nullptr);
+
+		vkDestroyBuffer(device, it.second->getVkIndicesBuffer(), nullptr);
+		vkFreeMemory(device, it.second->getVkChunkIndicesBufferMemory(), nullptr);
+	}
 }

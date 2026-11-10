@@ -17,6 +17,7 @@
 # include "Voxel.hpp"
 # include "glm/fwd.hpp"
 # include <cstdint>
+#include <unordered_map>
 # include <vector>
 
 # define CHUNK_SIZE 32
@@ -34,24 +35,33 @@ class ChunkMesh {
 
 		std::vector<uint32_t>								_indices;
 		std::vector<Vertex>									_vertices;
-		std::vector<Voxel*>									_voxels;
+		std::unordered_map<glm::ivec3, Voxel*>				_voxels;
+		VkBuffer 											_vkVertexBuffer = VK_NULL_HANDLE;
+		VkBuffer 											_vkIndicesBuffer = VK_NULL_HANDLE;
+		VkDeviceMemory										_vkChunkVertexBufferMemory = VK_NULL_HANDLE;
+		VkDeviceMemory										_vkChunkIndicesBufferMemory = VK_NULL_HANDLE;
 
-		inline int idx(int x, int y, int z) { return x + z * CHUNK_X + y * CHUNK_X * CHUNK_Z; }
-
-	public:
-		const std::vector<Vertex>&   getVertices() const { return _vertices; }
-		const std::vector<uint32_t>& getIndices()  const { return _indices; }
 };
 
 class Chunk: ChunkMesh
 {
 	public:
-		Chunk(glm::vec2 coords);
+		Chunk(glm::ivec2 coords);
 		~Chunk();
 
 		glm::ivec2		coords;
 
-		void			populate(void); //Populate the chunk with voxels
+		inline int idx(int x, int y, int z) { return x + z * CHUNK_X + y * CHUNK_X * CHUNK_Z; }
+		
+		VkBuffer&			getVkIndicesBuffer() { return _vkIndicesBuffer; }
+		VkBuffer&			getVkVertexBuffer() { return _vkVertexBuffer; }
+		VkDeviceMemory&		getVkChunkVertexBufferMemory() { return _vkChunkVertexBufferMemory; }
+		VkDeviceMemory&		getVkChunkIndicesBufferMemory() { return _vkChunkIndicesBufferMemory; }
+
+		const std::vector<Vertex>&			getVertices() const { return _vertices; }
+		const std::vector<uint32_t>&		getIndices()  const { return _indices; }
+
+		void			createUniqueVertices(void); //Populate the chunk with voxels
 		unsigned char	isVoxelVisible(int x, int y, int z, int face);
 		void			freeVoxels(void);
 		void			store_unique_vertices(std::unordered_map<Vertex, uint32_t>& uniqueVertices, std::vector<Vertex>& face);

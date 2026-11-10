@@ -22,7 +22,9 @@ class World {
 		void	addChunk(Chunk* c) {
 			_chunks[c->coords] = c;
 		};
-
+		
+		std::unordered_map<glm::ivec2, Chunk*> getAllChunks(void) const { return this->_chunks; };
+		std::unordered_map<glm::ivec2, Chunk*> getAllVisibleChunks(void) const { return this->_chunks; }; //TODO ADD LOGIC 
 };
 
 # endif

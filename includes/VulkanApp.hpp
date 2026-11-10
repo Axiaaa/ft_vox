@@ -91,10 +91,6 @@ class VulkanApp
 		VkDeviceMemory					textureImageMemory;
 		VkImageView						textureImageView;
 		VkSampler						textureSampler;
-		VkBuffer						vertexBuffer;
-		VkDeviceMemory					vertexBufferMemory;
-		VkBuffer						indexBuffer;
-		VkDeviceMemory					indexBufferMemory;
 
 		std::vector<Vertex>				vertices;
 		std::vector<uint32_t>			indices;
@@ -154,7 +150,7 @@ class VulkanApp
 		void createCommandBuffers();
 		VkCommandBuffer beginSingleTimeCommands();
 		void endSingleTimeCommands(VkCommandBuffer commandBuffer);
-		void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex);
+		void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex, World *world);
 
 		//ressources.cpp
 		void createColorResources();
@@ -170,13 +166,12 @@ class VulkanApp
 		void generateMipmaps(VkImage image, VkFormat imageFormat, int32_t texWidth, int32_t texHeight, uint32_t mipLevels);
 
 		//voxel.cpp -> Code métier donc hors de la classe vulkan
-		void	loadVoxels();
 		// void	loadVoxel(glm::vec3 pos, std::unordered_map<Vertex, uint32_t>& uniqueVertices);
 
 
 		//buffers.cpp
-		void createVertexBuffer();
-		void createIndexBuffer();
+		// void createVertexBuffer();
+		// void createIndexBuffer();
 		void createUniformBuffers();
 		void updateUniformBuffer(uint32_t currentImage, Camera* camera);
 		void copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size);
@@ -196,7 +191,9 @@ class VulkanApp
 		VulkanApp();
 		~VulkanApp();
 
+		void freeWorld(World *world);
 		void	drawFrame(Camera* camera, World *world);
+		void	vkCreateChunkBuffers(Chunk* chunk);
 		void	vkWait();
 };
 

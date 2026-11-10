@@ -18,8 +18,14 @@ void ft_vox::mainLoop() {
 	glfwSetWindowUserPointer(_window, camera);
 	_fpsTime = glfwGetTime();
 	World world;
-	Chunk a = Chunk(glm::vec2(0,0));
-	world.addChunk(&a);
+	for (int i = 0; i < 12; i++) {
+			for (int j = 0; j < 12; j++) {
+				Chunk *a = new Chunk(glm::ivec2(i,j));
+				world.addChunk(a);
+				createChunkVkBuffers(a);
+			}
+	}
+	
 	while (!glfwWindowShouldClose(_window)) {
 		handle_events(camera, _window);
 		glfwPollEvents();
@@ -47,6 +53,7 @@ void ft_vox::mainLoop() {
 		this->_vkApp->drawFrame(camera, &world);
 	}
 	this->_vkApp->vkWait();
+	this->_vkApp->freeWorld(&world);
 	delete camera;
 }
 
@@ -88,4 +95,11 @@ void ft_vox::run() {
 	initWindow();
 	initVulkan();
 	mainLoop();
+}
+
+
+
+void ft_vox::createChunkVkBuffers(Chunk* chunk) 
+{
+	this->_vkApp->vkCreateChunkBuffers(chunk);
 }
