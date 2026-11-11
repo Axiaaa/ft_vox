@@ -19,9 +19,6 @@
 # define FT_VOX_HPP
 
 # include <vector>
-# include <cstring>
-# include <cstdlib>
-
 
 # include "VulkanApp.hpp"
 # include "Camera.hpp"
@@ -65,6 +62,8 @@ class	ft_vox
 
 		void	createChunkVkBuffers(Chunk* chunk);
 		void	freeWorld(World *world);
+
+		void	ChunkUpdate(Camera& camera, World& world);
 
 		static void	framebufferResizeCallback(GLFWwindow* window, int width, int height);
 

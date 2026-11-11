@@ -31,10 +31,7 @@ void ft_vox::mainLoop() {
 
 		_frameCount++;
 
-		relative_pos = World::get_relative_position(camera->getPos());
-		std::deque<Chunk *> new_chunks = world.updateVisibleChunks(relative_pos);
-		for (Chunk* it : new_chunks)
-			this->_vkApp->vkCreateChunkBuffers(it);
+		ChunkUpdate(*camera, world);
 
 		double elapsed = currentTime - _fpsTime;
 		if (elapsed >= 1.0) {
@@ -104,4 +101,12 @@ void ft_vox::run() {
 	initWindow();
 	initVulkan();
 	mainLoop();
+}
+
+void ft_vox::ChunkUpdate(Camera& camera, World& world)
+{
+	glm::ivec2 relative_pos = World::get_relative_position(camera.getPos());
+	std::deque<Chunk *> new_chunks = world.updateVisibleChunks(relative_pos);
+	for (Chunk* it : new_chunks)
+			this->_vkApp->vkCreateChunkBuffers(it);
 }

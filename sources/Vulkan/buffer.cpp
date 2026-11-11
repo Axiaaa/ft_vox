@@ -1,6 +1,6 @@
 #include "ft_vox.hpp"
 #include <chrono>
-
+#include "string.h"
 
 void VulkanApp::updateUniformBuffer(uint32_t currentImage, Camera* camera)
 {

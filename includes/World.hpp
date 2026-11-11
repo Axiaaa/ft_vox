@@ -3,17 +3,19 @@
 
 # include <unordered_map>
 # include <stdexcept>
-#include <deque>
-
+# include <deque>
+# include "ChunkGenThreadPool.hpp"
 # include "Chunk.hpp"
-#include "glm/fwd.hpp"
+# include "glm/fwd.hpp"
 
 # define RENDER_DISTANCE 10
 
 class World {
 
 	private:
-		std::unordered_map<glm::ivec2, Chunk*> _chunks;
+		std::mutex                        		_readyMutex;
+		std::unordered_map<glm::ivec2, Chunk*>	_chunks;
+		ChunkGenThreadPool						_chunkGenThreadPool;
 
 	public:
 		Chunk*	getChunk(glm::ivec2 coords) const {
@@ -52,18 +54,21 @@ class World {
 					if (is_in_render_box(coord, relative_pos))
 					{
 						if (!_chunks[coord]) {
-							_chunks[coord] = new Chunk(coord);
-							new_chucks.push_back(_chunks[coord]);
+							this->_chunkGenThreadPool.enqueue({ new_chucks.push_back(new Chunk(coord)) });
 						}
-						// else
-						// 	getExistingChunk(chunk, mesh_vertices, mesh_indices);
-						// addChunkToMesh(uniqueVertices, mesh_vertices, mesh_indices);
-						// current_chunks_coords.push_back(coord);
 					}
 				}
 			return new_chucks;
 		}
 
+	  // for (int i = 0; i < 5; ++i) {
+	  //       pool.enqueue([i] {
+	  //           cout << "Task " << i << " is running on thread "
+	  //                << this_thread::get_id() << endl;
+	  //           this_thread::sleep_for(
+	  //               chrono::milliseconds(100));
+	  //       });
+	  //   }
 
 		static glm::vec2		get_relative_position(glm::vec3 camera_pos)
 		{
