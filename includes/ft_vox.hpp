@@ -63,7 +63,7 @@ class	ft_vox
 		void	createChunkVkBuffers(Chunk* chunk);
 		void	freeWorld(World *world);
 
-		void	ChunkUpdate(Camera& camera, World& world);
+		void	ChunkUpdate(glm::ivec2 relative_pos, World& world);
 
 		static void	framebufferResizeCallback(GLFWwindow* window, int width, int height);
 

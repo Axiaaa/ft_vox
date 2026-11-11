@@ -32,6 +32,16 @@ public:
         }
     }
 
+    bool busy() {
+        bool poolbusy;
+        {
+            std::unique_lock<std::mutex> lock(_queue_mutex);
+            poolbusy = !_tasks.empty();
+        }
+        return poolbusy;
+    }
+
+
     ~ChunkGenThreadPool()
     {
         { std::lock_guard<std::mutex> lock(_queue_mutex); _stop = true; }
@@ -41,7 +51,10 @@ public:
 
     void enqueue(std::function<void()> task)
     {
-        { std::lock_guard<std::mutex> lock(_queue_mutex); _tasks.emplace(std::move(task)); }
+        {
+        	std::lock_guard<std::mutex> lock(_queue_mutex);
+         	_tasks.emplace(std::move(task));\
+        }
         _cv.notify_one();
     }
 

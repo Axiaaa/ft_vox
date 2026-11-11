@@ -29,6 +29,7 @@ Chunk::Chunk(glm::ivec2 coords): coords(coords)
 	}
 	this->createUniqueVertices();
 	this->freeVoxels();
+	_voxels.clear();
 }
 
 Chunk::~Chunk()

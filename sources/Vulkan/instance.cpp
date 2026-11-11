@@ -1,6 +1,7 @@
 #include "ft_vox.hpp"
 #include <ostream>
 #include <iostream>
+#include <cstring>
 
 static bool								checkValidationLayerSupport(void)
 {

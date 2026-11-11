@@ -202,10 +202,10 @@ class VulkanApp
 		VulkanApp();
 		~VulkanApp();
 
-		void freeWorld(World *world);
+		void	freeWorld(World *world);
 		void	drawFrame(Camera* camera, World *world);
 		void	vkCreateChunkBuffers(Chunk* chunk);
-		void scheduleChunkDestroy(Chunk* c);
+		void	scheduleChunkDestroy(Chunk* c);
 		void	deleteOldChunks(glm::ivec2 pos, std::unordered_map<glm::ivec2, Chunk *> chunks);
 		void	vkWait();
 };

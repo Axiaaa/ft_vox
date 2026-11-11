@@ -50,7 +50,7 @@ class Voxel
 		Voxel(glm::vec3 pos, t_voxel_type type);
 		~Voxel(void) {};
 
-		std::vector<std::vector<Vertex>>	getVertices(void) const;
+		std::vector<std::vector<Vertex>>&	getVertices(void);
 };
 
 #endif

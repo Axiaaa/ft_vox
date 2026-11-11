@@ -21,7 +21,7 @@
 # include <vector>
 
 # define CHUNK_SIZE 32
-# define CHUNK_HEIGHT 256
+# define CHUNK_HEIGHT 100
 
 constexpr int CHUNK_X = 16;
 constexpr int CHUNK_Y = 256;

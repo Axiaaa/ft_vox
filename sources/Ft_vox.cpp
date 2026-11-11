@@ -1,7 +1,9 @@
 #include "ft_vox.hpp"
 #include "Chunk.hpp"
+#include "VulkanApp.hpp"
 #include "World.hpp"
 #include "glm/fwd.hpp"
+#include <vulkan/vulkan_core.h>
 
 ft_vox::ft_vox(): _frameCount(0), _deltaTime(0.f) , _lastTime(0.f)
 {
@@ -30,8 +32,8 @@ void ft_vox::mainLoop() {
 		camera->setDeltaTime(dt);
 
 		_frameCount++;
-
-		ChunkUpdate(*camera, world);
+	 	relative_pos = World::get_relative_position(camera->getPos());
+		ChunkUpdate(relative_pos, world);
 
 		double elapsed = currentTime - _fpsTime;
 		if (elapsed >= 1.0) {
@@ -103,10 +105,10 @@ void ft_vox::run() {
 	mainLoop();
 }
 
-void ft_vox::ChunkUpdate(Camera& camera, World& world)
+void ft_vox::ChunkUpdate(glm::ivec2 relative_pos, World& world)
 {
-	glm::ivec2 relative_pos = World::get_relative_position(camera.getPos());
-	std::deque<Chunk *> new_chunks = world.updateVisibleChunks(relative_pos);
+
+	std::vector<Chunk*> new_chunks = world.updateVisibleChunks(relative_pos);
 	for (Chunk* it : new_chunks)
 			this->_vkApp->vkCreateChunkBuffers(it);
 }

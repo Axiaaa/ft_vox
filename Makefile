@@ -36,7 +36,8 @@ LST_SRCS			=	main.cpp					\
 						Voxel.cpp					\
 						events.cpp					\
 						utils.cpp					\
-						Chunk.cpp
+						Chunk.cpp					\
+						World.cpp
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)
 LST_DEPS			=	$(LST_OBJS:.o=.d)
 LST_LIBS			=	VulkanSDK	\
