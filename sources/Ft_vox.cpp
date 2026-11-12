@@ -21,7 +21,7 @@ void ft_vox::mainLoop() {
 	glfwSetWindowUserPointer(_window, camera);
 	_fpsTime = glfwGetTime();
 	World world;
-	glm::vec2 relative_pos;
+	glm::vec2 relative_pos, last_pos;
 	while (!glfwWindowShouldClose(_window)) {
 		handle_events(camera, _window);
 		glfwPollEvents();
@@ -50,15 +50,18 @@ void ft_vox::mainLoop() {
 		}
 		this->_vkApp->drawFrame(camera, &world);
 
-		std::vector<Chunk*> toRemove;
-		for (auto [coords, chunk] : world.getAllChunks())
-			if (!World::is_in_render_box(coords, relative_pos))
-				toRemove.push_back(chunk);
-		for (auto c : toRemove)
-		{
-			this->_vkApp->scheduleChunkDestroy(c);
-    		world.removeChunk(c);
+		if (last_pos != relative_pos) {
+			std::vector<Chunk*> toRemove;
+			for (auto [coords, chunk] : world.getAllChunks())
+				if (!World::is_in_render_box(coords, relative_pos))
+					toRemove.push_back(chunk);
+			for (auto c : toRemove)
+			{
+				this->_vkApp->scheduleChunkDestroy(c);
+	    		world.removeChunk(c);
+			}
 		}
+		last_pos = relative_pos;
 	}
 	this->_vkApp->vkWait();
 	this->_vkApp->freeWorld(&world);

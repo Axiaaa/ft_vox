@@ -13,6 +13,7 @@
 #ifndef CHUNK_HPP
 # define CHUNK_HPP
 
+#include "Camera.hpp"
 # include "Vertex.hpp"
 # include "Voxel.hpp"
 # include "glm/fwd.hpp"
@@ -22,11 +23,6 @@
 
 # define CHUNK_SIZE 32
 # define CHUNK_HEIGHT 100
-
-constexpr int CHUNK_X = 16;
-constexpr int CHUNK_Y = 256;
-constexpr int CHUNK_Z = 16;
-
 
 class ChunkMesh {
 
@@ -49,9 +45,8 @@ class Chunk: ChunkMesh
 		Chunk(glm::ivec2 coords);
 		~Chunk();
 
+		AABB			aabb;
 		glm::ivec2		coords;
-
-		inline int idx(int x, int y, int z) { return x + z * CHUNK_X + y * CHUNK_X * CHUNK_Z; }
 
 		VkBuffer&			getVkIndicesBuffer() { return _vkIndicesBuffer; }
 		VkBuffer&			getVkVertexBuffer() { return _vkVertexBuffer; }

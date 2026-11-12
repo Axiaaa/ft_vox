@@ -1,4 +1,5 @@
 #include "ft_vox.hpp"
+#include <pthread.h>
 
 void VulkanApp::createGraphicsPipeline()
 {
@@ -145,7 +146,7 @@ void    VulkanApp::drawFrame(Camera* camera, World *world)
 	vkResetFences(device, 1, &inFlightFences[currentFrame]);
 
 	vkResetCommandBuffer(commandBuffers[currentFrame], /*VkCommandBufferResetFlagBits*/ 0);
-	recordCommandBuffer(commandBuffers[currentFrame], imageIndex, world);
+	recordCommandBuffer(commandBuffers[currentFrame], imageIndex, world, camera);
 
 	VkSubmitInfo submitInfo{};
 	submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;

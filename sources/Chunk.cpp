@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 # include "Chunk.hpp"
+#include "Camera.hpp"
 # include "ft_vox.hpp"
 
 Chunk::Chunk(glm::ivec2 coords): coords(coords)
@@ -27,6 +28,11 @@ Chunk::Chunk(glm::ivec2 coords): coords(coords)
 						(t_voxel_type)(random() % 3)));
 		}
 	}
+
+	const glm::vec3 min{ coords.x * CHUNK_SIZE, 0.f, coords.y * CHUNK_SIZE };
+	const glm::vec3 max = min + glm::vec3{ CHUNK_SIZE, CHUNK_HEIGHT, CHUNK_SIZE };
+	this->aabb = AABB(min, max);
+
 	this->createUniqueVertices();
 	this->freeVoxels();
 	_voxels.clear();

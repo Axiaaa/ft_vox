@@ -12,8 +12,8 @@ void VulkanApp::updateUniformBuffer(uint32_t currentImage, Camera* camera)
 	UniformBufferObject ubo{};
 
 	ubo.model = glm::rotate(glm::mat4(1.0f), 0.f, glm::vec3(0.0f, 1.f, 0.f));
-	ubo.view = glm::lookAt(camera->getPos(), camera->getPos() + camera->getDir(), camera->getUp());
-	ubo.proj = glm::perspective(glm::radians(static_cast<float>(FOV)), swapChainExtent.width / (float) swapChainExtent.height, NEAR, FAR);
+	ubo.view = camera->getViewMatrix();
+	ubo.proj = camera->getProjMatrix(swapChainExtent);
 	ubo.proj[1][1] *= -1;
 
 

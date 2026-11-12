@@ -53,7 +53,6 @@ struct PendingDelete {
     uint32_t framesLeft;
 };
 
-
 class VulkanApp
 {
 	private:
@@ -159,7 +158,7 @@ class VulkanApp
 		void createCommandBuffers();
 		VkCommandBuffer beginSingleTimeCommands();
 		void endSingleTimeCommands(VkCommandBuffer commandBuffer);
-		void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex, World *world);
+		void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex, World *world, Camera* camera);
 
 		//ressources.cpp
 		void createColorResources();
