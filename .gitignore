@@ -9,9 +9,15 @@ debug
 .objects
 .objects_debug
 
+
 # Shader files
 *.spv
 
+# Useless config
+imgui.ini
+
+#Clandg cache
+.cache
 
 #vscode
 .vscode/

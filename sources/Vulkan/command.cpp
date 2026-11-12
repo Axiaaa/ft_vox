@@ -1,5 +1,8 @@
 #include "Camera.hpp"
+#include "VoxGui.hpp"
 #include "ft_vox.hpp"
+#include "imgui.h"
+#include "imgui_impl_vulkan.h"
 
 VkCommandBuffer VulkanApp::beginSingleTimeCommands()
 {
@@ -75,6 +78,8 @@ void	VulkanApp::recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imag
 		vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 		vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, graphicsPipeline);
 		vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout, 0, 1, &descriptorSets[currentFrame], 0, nullptr);
+
+
 		VkDeviceSize offsets[] = {0};
 		for (auto it : world->getAllVisibleChunks(camera, swapChainExtent)) {
 			VkBuffer vertexBuffer = (*it).getVkVertexBuffer();
@@ -82,6 +87,7 @@ void	VulkanApp::recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imag
 			vkCmdBindIndexBuffer(commandBuffer, (*it).getVkIndicesBuffer(), 0, VK_INDEX_TYPE_UINT32);
 			vkCmdDrawIndexed(commandBuffer, static_cast<uint32_t>((*it).getIndices().size()), 1, 0, 0, 0);
 		}
+		if (VoxGui::ShouldDraw) { ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), commandBuffer); }
 	vkCmdEndRenderPass(commandBuffer);
 
 	if (vkEndCommandBuffer(commandBuffer) != VK_SUCCESS) {

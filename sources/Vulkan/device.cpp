@@ -1,3 +1,4 @@
+#include "VoxGui.hpp"
 # include "ft_vox.hpp"
 # include <set>
 # include "iostream"
@@ -58,6 +59,7 @@ void	VulkanApp::pickPhysicalDevice()
 			<< "MSAA samples : " << msaaSamples << std::endl;
 
 	msaaSamples = getMaxUsableSampleCount();   // after the final choice
+	VoxGui::msaaSamples = msaaSamples;
 }
 
 

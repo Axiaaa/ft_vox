@@ -1,5 +1,7 @@
 #include "Chunk.hpp"
 #include "ft_vox.hpp"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_vulkan.h"
 
 VulkanApp::VulkanApp() {};
 VulkanApp::VulkanApp(GLFWwindow *w): window(w), currentFrame(0), physicalDevice(VK_NULL_HANDLE), msaaSamples(VK_SAMPLE_COUNT_1_BIT), _layerCount(TEXTURE_PATHS.size())
@@ -30,6 +32,9 @@ VulkanApp::VulkanApp(GLFWwindow *w): window(w), currentFrame(0), physicalDevice(
 
 VulkanApp::~VulkanApp()
 {
+	ImGui_ImplVulkan_Shutdown();
+	ImGui_ImplGlfw_Shutdown();
+	ImGui::DestroyContext();
 	cleanupSwapChain();
 
 	vkDestroyPipeline(device, graphicsPipeline, nullptr);

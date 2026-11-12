@@ -1,9 +1,11 @@
 #include "ft_vox.hpp"
 #include "Chunk.hpp"
 #include "VulkanApp.hpp"
+#include "VoxGui.hpp"
 #include "World.hpp"
 #include "glm/fwd.hpp"
-#include <vulkan/vulkan_core.h>
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_vulkan.h"
 
 ft_vox::ft_vox(): _frameCount(0), _deltaTime(0.f) , _lastTime(0.f)
 {
@@ -22,6 +24,10 @@ void ft_vox::mainLoop() {
 	_fpsTime = glfwGetTime();
 	World world;
 	glm::vec2 relative_pos, last_pos;
+
+	bool show_demo_window = true;
+    bool show_another_window = false;
+    ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 	while (!glfwWindowShouldClose(_window)) {
 		handle_events(camera, _window);
 		glfwPollEvents();
@@ -31,7 +37,16 @@ void ft_vox::mainLoop() {
 		_lastTime = currentTime;
 		camera->setDeltaTime(dt);
 
-		_frameCount++;
+		if (VoxGui::ShouldDraw) {
+	  		ImGui_ImplVulkan_NewFrame();
+	        ImGui_ImplGlfw_NewFrame();
+	        ImGui::NewFrame();
+	        if (show_demo_window)
+	            ImGui::ShowDemoWindow(&show_demo_window);
+	        ImGui::Render();
+		}
+
+        _frameCount++;
 	 	relative_pos = World::get_relative_position(camera->getPos());
 		ChunkUpdate(relative_pos, world);
 
@@ -76,6 +91,7 @@ void ft_vox::initWindow() {
 	glfwInit();
 
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+	VoxGui::main_scale = ImGui_ImplGlfw_GetContentScaleForMonitor(glfwGetPrimaryMonitor());
 	int count = 0;
 	auto monitor = glfwGetMonitors(&count);
 	if (!monitor) throw std::runtime_error("GLFW wasn't able to find a monitor");
@@ -89,6 +105,7 @@ void ft_vox::initWindow() {
 
 
 	_window = glfwCreateWindow(mode->width, mode->height, "Ft_vox", nullptr, nullptr);
+
 	glfwSetFramebufferSizeCallback(_window, framebufferResizeCallback);
 	glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glfwSetCursorPosCallback(_window, mouse_callback);
@@ -101,10 +118,50 @@ void ft_vox::initVulkan()
 	_vkApp = new VulkanApp(this->_window);
 }
 
+void ft_vox::initImGui()
+{
+	IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO(); (void)io;
+    io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
+
+    // Setup Dear ImGui style
+    ImGuiStyle& style = ImGui::GetStyle();
+    ImGui::StyleColorsDark();
+    //ImGui::StyleColorsLight();
+    //style.FontSizeBase = 16.0f;           // Default to 13.0f when unspecified, which allows crisp legacy font for non-4K screens.
+    style.FrameRounding = 3.0f;
+    style.GrabRounding = 3.0f;
+
+    // Setup scaling
+    style.ScaleAllSizes(VoxGui::main_scale);        // Bake a fixed style scale. (until we have a solution for dynamic style scaling, changing this requires resetting Style + calling this again)
+    style.FontScaleDpi = VoxGui::main_scale;        // Set initial font scale. (in docking branch: using io.ConfigDpiScaleFonts=true automatically overrides this for every window depending on the current monitor)
+
+    // Setup Platform/Renderer backends
+    ImGui_ImplGlfw_InitForVulkan(this->_window, true);
+    ImGui_ImplVulkan_InitInfo init_info = {};
+    init_info.ApiVersion = VK_API_VERSION_1_4;              // Pass in your value of VkApplicationInfo::apiVersion, otherwise will default to header version.
+    init_info.Instance       = VoxGui::Instance;
+    init_info.PhysicalDevice = VoxGui::PhysicalDevice;
+    init_info.Device         = VoxGui::Device;
+    init_info.QueueFamily    = VoxGui::QueueFamily;
+    init_info.Queue          = VoxGui::Queue;
+    init_info.MinImageCount  = 2;
+    init_info.ImageCount     = VoxGui::MinImageCount;   // your swapChainImages.size()
+    init_info.DescriptorPoolSize = 8;        // lets ImGui create its own pool (recent imgui versions)
+    init_info.PipelineInfoMain.RenderPass  = VoxGui::RenderPass;   // VulkanApp's render pass
+    init_info.PipelineInfoMain.Subpass     = 0;
+    init_info.PipelineInfoMain.MSAASamples = VoxGui::msaaSamples;  // must match your pass
+    init_info.CheckVkResultFn = VoxGui::check_vk_result;
+    ImGui_ImplVulkan_Init(&init_info);
+}
 
 void ft_vox::run() {
 	initWindow();
 	initVulkan();
+	initImGui();
 	mainLoop();
 }
 

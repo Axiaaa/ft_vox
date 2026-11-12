@@ -18,6 +18,7 @@
 #ifndef FT_VOX_HPP
 # define FT_VOX_HPP
 
+
 # include <vector>
 
 # include "VulkanApp.hpp"
@@ -56,9 +57,11 @@ class	ft_vox
 		int			_frameCount;
 		double		_deltaTime;
 
+
 		void	initWindow();
 		void	mainLoop();
 		void	initVulkan();
+		void	initImGui();
 
 		void	createChunkVkBuffers(Chunk* chunk);
 		void	freeWorld(World *world);

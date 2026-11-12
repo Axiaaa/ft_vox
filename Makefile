@@ -14,30 +14,40 @@ NAME				=	ft_vox
 DIR_SRCS			=	sources
 DIR_OBJS_RELEASE	=	.objects
 DIR_OBJS_DEBUG		=	.objects_debug
-DIR_INCS			=	includes
+DIR_INCS			=	includes \
+						librairies/imgui \
+						librairies/imgui/backends
 DIR_LIBS			=	librairies
 DIR_SHADERS			=	shaders
-LST_SRCS			=	main.cpp					\
-						Vulkan/VulkanApp.cpp		\
-						Vulkan/buffer.cpp			\
-						Vulkan/command.cpp			\
-						Vulkan/descriptor.cpp		\
-						Vulkan/device.cpp			\
-						Vulkan/image.cpp			\
-						Vulkan/instance.cpp			\
-						Vulkan/pipeline.cpp			\
-						Vulkan/ressources.cpp		\
-						Vulkan/surface.cpp			\
-						Vulkan/swapchain.cpp		\
-						Vulkan/sync.cpp				\
-						Vulkan/texture.cpp			\
-						Ft_vox.cpp					\
-						Camera.cpp					\
-						Voxel.cpp					\
-						events.cpp					\
-						utils.cpp					\
-						Chunk.cpp					\
-						World.cpp
+LST_SRCS			=	main.cpp						\
+						Vulkan/VulkanApp.cpp			\
+						Vulkan/buffer.cpp				\
+						Vulkan/command.cpp				\
+						Vulkan/descriptor.cpp			\
+						Vulkan/device.cpp				\
+						Vulkan/image.cpp				\
+						Vulkan/instance.cpp				\
+						Vulkan/pipeline.cpp				\
+						Vulkan/ressources.cpp			\
+						Vulkan/surface.cpp				\
+						Vulkan/swapchain.cpp			\
+						Vulkan/sync.cpp					\
+						Vulkan/texture.cpp				\
+						Ft_vox.cpp						\
+						Camera.cpp						\
+						Voxel.cpp						\
+						events.cpp						\
+						utils.cpp						\
+						Chunk.cpp						\
+						World.cpp						\
+						librairies/imgui/imgui.cpp 			\
+						librairies/imgui/imgui_demo.cpp 	\
+						librairies/imgui/imgui_draw.cpp 	\
+						librairies/imgui/imgui_tables.cpp	\
+						librairies/imgui/imgui_widgets.cpp	\
+						librairies/imgui/backends/imgui_impl_glfw.cpp 	\
+						librairies/imgui/backends/imgui_impl_vulkan.cpp
+
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)
 LST_DEPS			=	$(LST_OBJS:.o=.d)
 LST_LIBS			=	VulkanSDK	\
@@ -45,7 +55,7 @@ LST_LIBS			=	VulkanSDK	\
 LST_INCS			=	$(DIR_INCS)
 LST_INCS			+=	$(DIR_LIBS)
 LST_INCS			+=	$(addprefix $(DIR_LIBS)/, $(LST_LIBS))
-LST_DIRS			=
+
 SRCS				=	$(addprefix $(DIR_SRCS)/, $(LST_SRCS))
 OBJS_RELEASE		=	$(addprefix $(DIR_OBJS_RELEASE)/, $(LST_OBJS))
 OBJS_DEBUG			=	$(addprefix $(DIR_OBJS_DEBUG)/, $(LST_OBJS))
@@ -105,6 +115,16 @@ $(DIR_OBJS_RELEASE)/%.o: $(DIR_SRCS)/%.cpp Makefile
 	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_RELEASE) $(CDEP) $(INCS) -c $< -o $@
+
+$(DIR_OBJS_RELEASE)/$(DIR_LIBS)/%.o: $(DIR_LIBS)/%.cpp Makefile
+	mkdir -p $(dir $@)
+	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
+	$(CC) $(CXXFLAGS_RELEASE) $(CDEP) $(INCS) -c $< -o $@
+
+$(DIR_OBJS_DEBUG)/$(DIR_LIBS)/%.o: $(DIR_LIBS)/%.cpp Makefile
+	mkdir -p $(dir $@)
+	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
+	$(CC) $(CXXFLAGS_DEBUG) $(CDEP) $(INCS) -c $< -o $@
 
 $(DIR_OBJS_DEBUG)/%.o: $(DIR_SRCS)/%.cpp Makefile
 	mkdir -p $(dir $@)
