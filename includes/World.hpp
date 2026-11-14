@@ -33,6 +33,7 @@ class World {
 		const std::vector<Chunk*>& getAllVisibleChunks(Camera* camera, VkExtent2D extent); // TODO ADD LOGIC
 
         static glm::vec2 get_relative_position(glm::vec3 camera_pos);
+		std::vector<glm::ivec2> getCoordsInSpiralOrder(glm::ivec2 center);
 		static int is_in_render_box(glm::vec2 coord, glm::vec2 cam_pos_relative_to_chunks);
 		static int distance2(glm::vec2 a, glm::vec2 b);
 };

@@ -1,8 +1,36 @@
 #include "World.hpp"
 #include "Camera.hpp"
 #include "Chunk.hpp"
+#include "glm/fwd.hpp"
 #include <GL/gl.h>
+#include <sys/types.h>
 #include <vulkan/vulkan_core.h>
+
+std::vector<glm::ivec2> World::getCoordsInSpiralOrder(glm::ivec2 center)
+{
+    const int side  = 2 * RENDER_DISTANCE + 1;
+    const int total = side * side;
+
+    std::vector<glm::ivec2> coords;
+    coords.reserve(total);
+
+    int x = 0, y = 0;
+    int dx = 0, dy = -1;
+
+    for (int i = 0; i < total; ++i)
+    {
+        coords.emplace_back(center.x + x, center.y + y);
+        if (x == y || (x < 0 && x == -y) || (x > 0 && x == 1 - y))
+        {
+            int tmp = dx;
+            dx = -dy;
+            dy = tmp;
+        }
+        x += dx;
+        y += dy;
+    }
+    return coords;
+}
 
 std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center)
 {
@@ -16,10 +44,9 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center)
     for (Chunk* c : done)
         _chunks[c->coords] = c;
 
-    for (int y = center.y - RENDER_DISTANCE; y <= center.y + RENDER_DISTANCE; y++)
-    	for (int x = center.x - RENDER_DISTANCE; x <= center.x + RENDER_DISTANCE; x++)
+    auto coords = getCoordsInSpiralOrder(center);
+    for (auto coord: coords)
         {
-            glm::ivec2 coord(x, y);
             if (!is_in_render_box(coord, center)) continue;
             if (_chunks.find(coord) != _chunks.end()) continue;
 
@@ -60,6 +87,7 @@ int World::distance2(glm::vec2 a, glm::vec2 b) {
 
   return (dir.x * dir.x + dir.y * dir.y);
 }
+
 void World::removeChunk(Chunk *c) {
   _chunks.erase(c->coords);
   delete c;
