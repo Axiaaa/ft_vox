@@ -40,7 +40,6 @@ std::vector<glm::vec2> texture_mapping = {T_A, T_C, T_B, T_A, T_D, T_C}; // Text
 // Constructor
 Voxel::Voxel(glm::vec3 pos, t_voxel_type type): pos(pos)
 {
-
 	for (unsigned char face = 0; face < 6; ++face)
 	{
 		std::vector<Vertex>	face_vertices;

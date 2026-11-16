@@ -142,7 +142,7 @@ void ft_vox::initImGui()
     // Setup Platform/Renderer backends
     ImGui_ImplGlfw_InitForVulkan(this->_window, true);
     ImGui_ImplVulkan_InitInfo init_info = {};
-    init_info.ApiVersion = VK_API_VERSION_1_4;              // Pass in your value of VkApplicationInfo::apiVersion, otherwise will default to header version.
+    // init_info.ApiVersion = VK_API_VERSION_1_4;              // Pass in your value of VkApplicationInfo::apiVersion, otherwise will default to header version.
     init_info.Instance       = VoxGui::Instance;
     init_info.PhysicalDevice = VoxGui::PhysicalDevice;
     init_info.Device         = VoxGui::Device;

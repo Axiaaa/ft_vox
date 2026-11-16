@@ -43,7 +43,7 @@ typedef enum e_voxel_type
 class Voxel
 {
 	private:
-		glm::vec3			pos;
+		glm::vec3							pos;
 		std::vector<std::vector<Vertex>>	vertices;
 
 	public:

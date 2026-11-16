@@ -2,8 +2,6 @@
 #include "Camera.hpp"
 #include "Chunk.hpp"
 #include "glm/fwd.hpp"
-#include <GL/gl.h>
-#include <sys/types.h>
 #include <vulkan/vulkan_core.h>
 
 std::vector<glm::ivec2> World::getCoordsInSpiralOrder(glm::ivec2 center)
@@ -41,13 +39,20 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center)
         for (Chunk* c : done)
             _chunkInProgress.erase(c->coords);
     }
-    for (Chunk* c : done)
-        _chunks[c->coords] = c;
+    for (auto it = done.begin(); it != done.end(); ) {
+        if (is_in_render_box((*it)->coords, center)) {
+            _chunks[(*it)->coords] = *it;
+            ++it;
+        } else {
+            delete *it;
+            it = done.erase(it);   // it now points to the next element
+        }
+    }
 
     auto coords = getCoordsInSpiralOrder(center);
     for (auto coord: coords)
         {
-            if (!is_in_render_box(coord, center)) continue;
+            if (!is_in_render_box(coord, center)){ continue; };
             if (_chunks.find(coord) != _chunks.end()) continue;
 
             bool claimed;

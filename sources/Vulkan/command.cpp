@@ -79,7 +79,6 @@ void	VulkanApp::recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imag
 		vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, graphicsPipeline);
 		vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout, 0, 1, &descriptorSets[currentFrame], 0, nullptr);
 
-
 		VkDeviceSize offsets[] = {0};
 		for (auto it : world->getAllVisibleChunks(camera, swapChainExtent)) {
 			VkBuffer vertexBuffer = (*it).getVkVertexBuffer();

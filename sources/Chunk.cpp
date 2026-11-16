@@ -11,21 +11,21 @@
 /* ************************************************************************** */
 
 # include "Chunk.hpp"
-#include "Camera.hpp"
+# include "Camera.hpp"
 # include "ft_vox.hpp"
+#include <vulkan/vulkan_core.h>
 
 Chunk::Chunk(glm::ivec2 coords): coords(coords)
 {
-	std::vector<std::vector<Voxel*>>	vector_x;
-	std::vector<Voxel*>					vector_y;
-
+	std::unordered_map<Vertex, uint32_t>	uniqueVertices;
 	for (int x = 0; x < CHUNK_SIZE; x++)
 	{
-		for (int y = 0; y < CHUNK_HEIGHT; y++)
+		for (int y = 0; y < 256; y++)
 		{
-			for (int z = 0; z < CHUNK_SIZE; z++)
-				_voxels[{x, y, z}] = (new Voxel({x, y, z}, 	\
-						(t_voxel_type)(random() % 3)));
+			for (int z = 0; z < CHUNK_SIZE; z++) {
+				uint8_t current_voxel = getVoxel(x, y, z);
+					
+			}
 		}
 	}
 
@@ -33,8 +33,6 @@ Chunk::Chunk(glm::ivec2 coords): coords(coords)
 	const glm::vec3 max = min + glm::vec3{ CHUNK_SIZE, CHUNK_HEIGHT, CHUNK_SIZE };
 	this->aabb = AABB(min, max);
 
-	this->createUniqueVertices();
-	this->freeVoxels();
 	_voxels.clear();
 }
 

@@ -45,6 +45,7 @@ class Chunk: ChunkMesh
 		Chunk(glm::ivec2 coords);
 		~Chunk();
 
+		std::array<uint8_t, CHUNK_SIZE*256*CHUNK_SIZE> _blocks;
 		AABB			aabb;
 		glm::ivec2		coords;
 
@@ -62,6 +63,17 @@ class Chunk: ChunkMesh
 		void 			releaseVkHandles();
 		void			store_unique_vertices(std::unordered_map<Vertex, uint32_t>& uniqueVertices, std::vector<Vertex>& face);
 		// std::vector<std::vector<std::vector<Voxel*>>> voxels;
+
+		const uint8_t& getVoxel(u_int8_t x, u_int8_t y, u_int8_t z) const 
+		{ 
+			return _blocks[x + (y * CHUNK_SIZE) + (z * CHUNK_SIZE * CHUNK_HEIGHT)]; 
+		}
+
+		const uint8_t& getVoxel(u_int8_t x, u_int8_t y, u_int8_t z) 
+		{ 
+			return _blocks[x + (y * CHUNK_SIZE) + (z * CHUNK_SIZE * CHUNK_HEIGHT)]; 
+		}
+
 };
 
 #endif
