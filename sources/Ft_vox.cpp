@@ -167,8 +167,9 @@ void ft_vox::run() {
 
 void ft_vox::ChunkUpdate(glm::ivec2 relative_pos, World& world)
 {
-
 	std::vector<Chunk*> new_chunks = world.updateVisibleChunks(relative_pos);
 	for (Chunk* it : new_chunks)
-			this->_vkApp->vkCreateChunkBuffers(it);
+	{
+		this->_vkApp->vkCreateChunkBuffers(it);
+	}
 }

@@ -12,28 +12,51 @@
 
 # include "Chunk.hpp"
 # include "Camera.hpp"
+#include "Vertex.hpp"
 # include "ft_vox.hpp"
 #include <vulkan/vulkan_core.h>
 
-Chunk::Chunk(glm::ivec2 coords): coords(coords)
+
+
+Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
-	std::unordered_map<Vertex, uint32_t>	uniqueVertices;
+	for (int z = 0; z < CHUNK_SIZE; z++)
+	for (int y = 0; y < 150; y++)
 	for (int x = 0; x < CHUNK_SIZE; x++)
-	{
-		for (int y = 0; y < 256; y++)
+		_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = 2;
+}
+
+void Chunk::meshing()
+{
+	for (int z = 0; z < CHUNK_SIZE; z++)
+		for (int y = 0; y < CHUNK_HEIGHT; y++)
+			for (int x = 0; x < CHUNK_SIZE; x++)
 		{
-			for (int z = 0; z < CHUNK_SIZE; z++) {
-				uint8_t current_voxel = getVoxel(x, y, z);
-					
+			uint8_t voxel = getVoxel(x, y, z);
+			if (voxel == AIR) { continue; } //air
+			uint8_t mask = getVisibleFaces(x, y, z);
+			if (!mask) continue;
+
+			glm::vec3 pos(x + coords.x * CHUNK_SIZE, y, z + coords.y * CHUNK_SIZE);
+
+			for (int f = 0; f < 6; f++) {
+				if (!(mask & (1 << f))) continue;
+				uint32_t base = static_cast<uint32_t>(_vertices.size());
+				for (int i = 0; i < 4; i++)
+					{
+						Vertex v{};
+						v.pos      = faceCorners[f][i] + pos;
+						v.texCoord = faceUVs[i];
+						v.texIndex = voxelsTextures[voxel][f];
+						_vertices.push_back(v);
+					}
+				for (int k = 0; k < 6; k++)
+					_indices.push_back(base + quadIdx[k]);
 			}
 		}
-	}
-
 	const glm::vec3 min{ coords.x * CHUNK_SIZE, 0.f, coords.y * CHUNK_SIZE };
 	const glm::vec3 max = min + glm::vec3{ CHUNK_SIZE, CHUNK_HEIGHT, CHUNK_SIZE };
 	this->aabb = AABB(min, max);
-
-	_voxels.clear();
 }
 
 Chunk::~Chunk()
@@ -47,68 +70,15 @@ void Chunk::releaseVkHandles()
 	_vkVertexBuffer = VK_NULL_HANDLE;
 }
 
-void Chunk::createUniqueVertices(void)
+uint8_t Chunk::getVisibleFaces(int x, int y, int z) const
 {
-	std::unordered_map<Vertex, uint32_t>	uniqueVertices;
-	Voxel*									voxel;
+	uint8_t mask = 0;
 
-	for (int x = 0; x < CHUNK_SIZE; x++)
-		for (int y = 0; y < CHUNK_HEIGHT; y++)
-			for (int z = 0; z < CHUNK_SIZE; z++)
-			{
-				voxel = this->_voxels[{x, y, z}];
-				if (voxel)
-					for (int f = 0; f < 6; f++)
-						if (this->isVoxelVisible(x, y, z, f))
-							store_unique_vertices(uniqueVertices, voxel->getVertices()[f]);
-			}
-}
-
-
-void	Chunk::store_unique_vertices(					\
-		std::unordered_map<Vertex, uint32_t>& uniqueVertices, 	\
-		std::vector<Vertex>& face)
-{
-	for (Vertex v : face)
-	{
-		v.pos += glm::vec3(this->coords.x * CHUNK_SIZE, 0, 	\
-				this->coords.y * CHUNK_SIZE);
-		if (uniqueVertices.count(v) == 0)
-		{
-			uniqueVertices[v] = static_cast<uint32_t>(this->_vertices.size());
-			this->_vertices.push_back(v);
-		}
-		this->_indices.push_back(uniqueVertices[v]);
-	}
-}
-
-void			Chunk::freeVoxels(void)
-{
-	for (int x = 0; x < CHUNK_SIZE; x++)
-		for (int y = 0; y < CHUNK_HEIGHT; y++)
-			for (int z = 0; z < CHUNK_SIZE; z++)
-				if (this->_voxels[{x, y, z}])
-					delete this->_voxels[{x, y, z}];
-}
-
-unsigned char	Chunk::isVoxelVisible(int x, int y, int z, int face)
-{
-	switch (face)
-	{
-		case FRONT:
-			return (z == 0 || !this->_voxels[{x, y, z - 1}]);
-		case RIGHT:
-			return (x == CHUNK_SIZE - 1 || !this->_voxels[{x + 1, y, z}]);
-		case BACK:
-			return (z == CHUNK_SIZE - 1 || !this->_voxels[{x, y, z + 1}]);
-		case LEFT:
-			return (x == 0 || !this->_voxels[{x - 1, y, z}]);
-		case TOP:
-			return (y == 0 || !this->_voxels[{x, y - 1, z}]);
-		case BOTTOM:
-			return (y == CHUNK_HEIGHT - 1 || !this->_voxels[{x, y + 1, z}]);
-		default:
-			break;
-	}
-	return (1);
+	if (z == 0                || !getVoxel(x, y, z - 1)) mask |= (1 << FRONT);
+	if (x == CHUNK_SIZE - 1   || !getVoxel(x + 1, y, z)) mask |= (1 << RIGHT);
+	if (z == CHUNK_SIZE - 1   || !getVoxel(x, y, z + 1)) mask |= (1 << BACK);
+	if (x == 0                || !getVoxel(x - 1, y, z)) mask |= (1 << LEFT);
+	if (y == CHUNK_HEIGHT - 1 || !getVoxel(x, y + 1, z)) mask |= (1 << TOP);
+	if (y == 0                || !getVoxel(x, y - 1, z)) mask |= (1 << BOTTOM);
+	return (mask);
 }

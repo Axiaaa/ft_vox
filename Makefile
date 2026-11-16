@@ -35,7 +35,6 @@ LST_SRCS			=	main.cpp						\
 						Vulkan/texture.cpp				\
 						Ft_vox.cpp						\
 						Camera.cpp						\
-						Voxel.cpp						\
 						events.cpp						\
 						utils.cpp						\
 						Chunk.cpp						\

@@ -63,12 +63,14 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center)
             if (claimed)
                 _chunkGenThreadPool.enqueue([this, coord] {
                     Chunk* c = new Chunk(coord);
+                    c->meshing();
                     std::lock_guard<std::mutex> lock(_chunksMutex);
                     _ready.push_back(c);
                 });
         }
     return done;
 }
+
 
 glm::vec2 World::get_relative_position(glm::vec3 camera_pos) {
   glm::vec2 relative_pos(

@@ -155,8 +155,11 @@ void VulkanApp::createFramebuffers() {
 
 void VulkanApp::vkCreateChunkBuffers(Chunk* chunk)
 {
+
 	auto chunkVertices = chunk->getVertices();
 	auto chunkIndices = chunk->getIndices();
+	if (chunkIndices.size() == 0 ||chunkVertices.size()  == 0)
+		throw std::runtime_error("vkCreateChunkBuffers: Buffer size is 0 somewhere");
 
 	VkDeviceSize bufferSize = sizeof(chunkVertices[0]) * chunkVertices.size();
 
