@@ -9,7 +9,7 @@
 # include "glm/fwd.hpp"
 # include <unordered_set>
 
-# define RENDER_DISTANCE 10
+# define RENDER_DISTANCE 3
 
 class World {
 

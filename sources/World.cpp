@@ -63,7 +63,7 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center)
             if (claimed)
                 _chunkGenThreadPool.enqueue([this, coord] {
                     Chunk* c = new Chunk(coord);
-                    c->meshing();
+                    c->greedyMeshing();
                     std::lock_guard<std::mutex> lock(_chunksMutex);
                     _ready.push_back(c);
                 });

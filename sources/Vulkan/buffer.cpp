@@ -158,6 +158,8 @@ void VulkanApp::vkCreateChunkBuffers(Chunk* chunk)
 
 	auto chunkVertices = chunk->getVertices();
 	auto chunkIndices = chunk->getIndices();
+	//std::cout << "Vertices count for chunk " << chunk->coords.x << " " << chunk->coords.y <<  ": " << chunkVertices.size() << std::endl;
+	//std::cout << "Indices count for chunk " << chunk->coords.x << " " << chunk->coords.y <<  ": " << chunkIndices.size() << std::endl;
 	if (chunkIndices.size() == 0 ||chunkVertices.size()  == 0)
 		throw std::runtime_error("vkCreateChunkBuffers: Buffer size is 0 somewhere");
 

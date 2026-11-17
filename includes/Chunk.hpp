@@ -33,7 +33,7 @@ class ChunkMesh {
 		VkBuffer 											_vkIndicesBuffer = VK_NULL_HANDLE;
 		VkDeviceMemory										_vkChunkVertexBufferMemory = VK_NULL_HANDLE;
 		VkDeviceMemory										_vkChunkIndicesBufferMemory = VK_NULL_HANDLE;
-
+		
 };
 
 class Chunk: ChunkMesh
@@ -47,6 +47,7 @@ class Chunk: ChunkMesh
 		glm::ivec2										coords;
 
 		void meshing();
+		void greedyMeshing();
 		VkBuffer&			getVkIndicesBuffer() { return _vkIndicesBuffer; }
 		VkBuffer&			getVkVertexBuffer() { return _vkVertexBuffer; }
 		VkDeviceMemory&		getVkChunkVertexBufferMemory() { return _vkChunkVertexBufferMemory; }

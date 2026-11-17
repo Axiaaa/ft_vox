@@ -4,6 +4,22 @@
 # include "glm_inc.hpp"
 # include <vulkan/vulkan_core.h>
 
+struct FaceConfig
+{
+    int sliceAxis;
+    int widthAxis;
+    int heightAxis;
+};
+
+static constexpr FaceConfig faceConfigs[6] =
+{
+    { 2, 0, 1 }, // FRONT  (Z, X, Y)
+    { 0, 2, 1 }, // RIGHT  (X, Z, Y)
+    { 2, 0, 1 }, // BACK   (Z, X, Y)
+    { 0, 2, 1 }, // LEFT   (X, Z, Y)
+    { 1, 0, 2 }, // TOP    (Y, X, Z)
+    { 1, 0, 2 }  // BOTTOM (Y, X, Z)
+};
 
 typedef enum e_faces
 {

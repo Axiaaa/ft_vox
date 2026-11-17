@@ -54,7 +54,11 @@ LST_LIBS			=	VulkanSDK	\
 LST_INCS			=	$(DIR_INCS)
 LST_INCS			+=	$(DIR_LIBS)
 LST_INCS			+=	$(addprefix $(DIR_LIBS)/, $(LST_LIBS))
-
+LST_SHADERS			=	vert.spv	\
+						frag.spv
+SHADERS				=	$(addprefix $(DIR_SHADERS)/, $(LST_SHADERS))
+DIR_VULKAN_SDK		=	$(DIR_LIBS)/VulkanSDK
+GLSLC				=	$(DIR_VULKAN_SDK)/x86_64/bin/glslc
 SRCS				=	$(addprefix $(DIR_SRCS)/, $(LST_SRCS))
 OBJS_RELEASE		=	$(addprefix $(DIR_OBJS_RELEASE)/, $(LST_OBJS))
 OBJS_DEBUG			=	$(addprefix $(DIR_OBJS_DEBUG)/, $(LST_OBJS))
@@ -110,25 +114,30 @@ debug: $(OBJS_DEBUG)
 
 -include $(DEPS_RELEASE) $(DEPS_DEBUG)
 
-$(DIR_OBJS_RELEASE)/%.o: $(DIR_SRCS)/%.cpp Makefile
+$(DIR_OBJS_RELEASE)/%.o: $(DIR_SRCS)/%.cpp $(SHADERS) Makefile
 	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_RELEASE) $(CDEP) $(INCS) -c $< -o $@
 
-$(DIR_OBJS_RELEASE)/$(DIR_LIBS)/%.o: $(DIR_LIBS)/%.cpp Makefile
+$(DIR_OBJS_RELEASE)/$(DIR_LIBS)/%.o: $(DIR_LIBS)/%.cpp $(SHADERS) Makefile
 	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_RELEASE) $(CDEP) $(INCS) -c $< -o $@
 
-$(DIR_OBJS_DEBUG)/$(DIR_LIBS)/%.o: $(DIR_LIBS)/%.cpp Makefile
+$(DIR_OBJS_DEBUG)/$(DIR_LIBS)/%.o: $(DIR_LIBS)/%.cpp $(SHADERS) Makefile
 	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_DEBUG) $(CDEP) $(INCS) -c $< -o $@
 
-$(DIR_OBJS_DEBUG)/%.o: $(DIR_SRCS)/%.cpp Makefile
+$(DIR_OBJS_DEBUG)/%.o: $(DIR_SRCS)/%.cpp $(SHADERS) Makefile
 	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_DEBUG) $(CDEP) $(INCS) -c $< -o $@
+
+$(DIR_SHADERS)/%.spv: $(DIR_SHADERS)/shader.%
+	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
+	$(GLSLC) $< -o $@
+
 
 clean:
 	@rm -rf $(DIR_OBJS_RELEASE) $(DIR_OBJS_DEBUG)
