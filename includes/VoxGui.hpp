@@ -2,7 +2,11 @@
 #define VOX_IM_GUI_HPP
 
 
+#include "glm/ext/vector_float3.hpp"
+#include "imgui.h"
+#include "imgui_internal.h"
 # include "vulkan/vulkan_core.h"
+#include <cstddef>
 #include <iostream>
 
 
@@ -12,33 +16,62 @@ class VoxGui
     	VoxGui() {}
 
 	public:
-    	VoxGui(const VoxGui&) = delete;
-	    VoxGui& operator=(const VoxGui&) = delete;
+          VoxGui(VoxGui &&) = delete;
+          VoxGui &operator=(VoxGui &&) = delete;
+          VoxGui(const VoxGui &) = delete;
+          VoxGui &operator=(const VoxGui &) = delete;
 
-		inline static VkAllocationCallbacks*   Allocator = nullptr;
-		inline static VkInstance               Instance = VK_NULL_HANDLE;
-		inline static VkPhysicalDevice         PhysicalDevice = VK_NULL_HANDLE;
-		inline static VkDevice                 Device = VK_NULL_HANDLE;
-		inline static uint32_t                 QueueFamily = (uint32_t)-1;
-		inline static VkQueue                  Queue = VK_NULL_HANDLE;
-		inline static VkPipelineCache          PipelineCache = VK_NULL_HANDLE;
-		inline static VkDescriptorPool         DescriptorPool = VK_NULL_HANDLE;
-		inline static uint32_t                 MinImageCount = 2;
-		inline static bool                     SwapChainRebuild = false;
-		inline static float					   main_scale = 0.f;
-		inline static VkRenderPass				RenderPass = VK_NULL_HANDLE;
-		inline static VkSampleCountFlagBits		msaaSamples = VK_SAMPLE_COUNT_1_BIT;
-		inline static bool						ShouldDraw = false;
+          inline static VkAllocationCallbacks *Allocator = nullptr;
+          inline static VkInstance Instance = VK_NULL_HANDLE;
+          inline static VkPhysicalDevice PhysicalDevice = VK_NULL_HANDLE;
+          inline static VkDevice Device = VK_NULL_HANDLE;
+          inline static uint32_t QueueFamily = (uint32_t)-1;
+          inline static VkQueue Queue = VK_NULL_HANDLE;
+          inline static VkPipelineCache PipelineCache = VK_NULL_HANDLE;
+          inline static VkDescriptorPool DescriptorPool = VK_NULL_HANDLE;
+          inline static uint32_t MinImageCount = 2;
+          inline static bool SwapChainRebuild = false;
+          inline static float main_scale = 0.f;
+          inline static VkRenderPass RenderPass = VK_NULL_HANDLE;
+          inline static VkSampleCountFlagBits msaaSamples = VK_SAMPLE_COUNT_1_BIT;
+          inline static bool ShouldDraw = false;
 
-		static void check_vk_result(VkResult err)
+          inline static float fpsCount = 0.f;
+          inline static float latency = 0.f;
+          inline static size_t vertices = 0;
+          inline static glm::vec3 pos = {};
+
+          inline static float			posToTP[3];
+          inline static bool		shouldTp = false;
+
+          static void check_vk_result(VkResult err) {
+            if (err == VK_SUCCESS)
+              return;
+            std::cerr << "[vulkan] Error: VkResult =" << err << std::endl;
+            if (err < 0)
+              throw("Vulkan Error");
+          }
+
+		static void gui()
 		{
-			    if (err == VK_SUCCESS)
-			        return;
-			    std::cerr << "[vulkan] Error: VkResult =" << err << std::endl;
-			    if (err < 0)
-			        throw("Vulkan Error");
-		}
+            ImGui::Begin("VoxGui");
+            ImGui::Text("FPS: %.f", fpsCount);
+            ImGui::Text("Average frametime: %3f", latency);
+            ImGui::Text("Draw Vertices: %zu", vertices);
+            ImGui::End();
 
+            ImGui::Begin("Coordinates");   // Pass a pointer to our bool variable (the window will have a closing button that will clear the bool when clicked)
+            ImGui::Text("X %.2f", pos.x);
+            ImGui::Text("Y %.2f", pos.y);
+            ImGui::Text("Z %.2f", pos.z);
+            ImGui::Text("\n\n\n");
+
+            ImGui::Text("Enter coordinates");
+            ImGui::InputFloat3("", posToTP, "%.1f");
+            if (ImGui::Button("TP !"))
+            	shouldTp = true;
+            ImGui::End();
+        }
 };
 
 #endif

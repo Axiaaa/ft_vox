@@ -24,12 +24,10 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 	for (int y = 0; y < 256; y++)
 	for (int x = 0; x < CHUNK_SIZE; x++)
 	{
-		if (y < 150)
+		if (y < 250)
 			_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = 2;
 		else
 			_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = 0;
-		if (y == 148 && x == 6 && z == 5)
-			_blocks[x + (y) * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = 0;
 	}
 }
 
@@ -69,81 +67,94 @@ void Chunk::meshing()
 
 void Chunk::greedyMeshing()
 {
-	std::array<uint8_t, CHUNK_SIZE * CHUNK_SIZE> arr_meshing{};
-	bool active = false;
-	for (int y = 0; y < CHUNK_HEIGHT; y++) {
-		arr_meshing.fill(AIR);
-		active = false;
-		for (int z = 0; z < CHUNK_SIZE; z++) {
-			for (int x = 0; x < CHUNK_SIZE; x++) 
-			{
-				uint8_t voxel = getVoxel(x, y, z);
-				if (voxel == AIR) { continue; } //air
-				uint8_t mask = getVisibleFaces(x, y, z);
-				if (!mask) continue;
+    const int size[3] = { CHUNK_SIZE, CHUNK_HEIGHT, CHUNK_SIZE };
+    auto axesFor = [](int face, int& d, int& u, int& v) {
+        switch (face) {
+            case TOP: case BOTTOM: d = 1; u = 0; v = 2; break; // slice in XZ
+            case LEFT: case RIGHT: d = 0; u = 2; v = 1; break; // slice in ZY
+            default:               d = 2; u = 0; v = 1; break; // FRONT/BACK: XY
+        }
+    };
 
-				// if (!(mask & (1 << TOP))) continue;
-				arr_meshing[x + z * CHUNK_SIZE] = voxel;
-				active = true;
-			}
-		}
-		if (active) {
-			for (int z = 0; z < CHUNK_SIZE; z++) {
-				for (int x = 0; x < CHUNK_SIZE; x++) {
-					e_voxel_type temp_type = (e_voxel_type)arr_meshing[x + z * CHUNK_SIZE];
-					if (temp_type == 0) //Air
-						continue;
-					int w = 1, h = 1;
-					while (w + x < CHUNK_SIZE && arr_meshing[(x + w) + z * CHUNK_SIZE] == temp_type)
-						w++;
-					while (h + z < CHUNK_SIZE)
-					{
-						bool isLineValid = true;
-						for (int i = 0; i < w; i++) {
-							e_voxel_type current_type = (e_voxel_type)arr_meshing[(x + i) + (z + h) * CHUNK_SIZE];
-							if (temp_type != current_type) {
-								isLineValid = false;
-							}
-							if (!isLineValid)
-								break;
-						}
-						if (!isLineValid)
-							break;
-						h++;
-					}
-					for (int j = 0; j < h;  j++)
-						for (int i = 0; i < w; i++)
-							arr_meshing[(x + i) + (z + j) * CHUNK_SIZE] = 0;
-					uint32_t base = static_cast<uint32_t>(_vertices.size());
-					glm::vec3 pos(x + coords.x * CHUNK_SIZE, y, z + coords.y * CHUNK_SIZE);
-					glm::vec3 tmp[4];
-					int tata = 0;
-					for (auto b : faceCorners[TOP])
-					{
-						tmp[tata] = {b.x * w, b.y, b.z * h};
-						tata++;
-					}
-					for (int i = 0; i < 4; i++)
-					{
-						Vertex v{};
-						v.pos      = tmp[i] + pos;
-						v.texCoord =  glm::vec2(
-						faceUVs[i].x * w,
-						faceUVs[i].y * h
-					);
-						v.texIndex = voxelsTextures[temp_type][TOP];
-						_vertices.push_back(v);
-					}
-					for (int k = 0; k < 6; k++)
-						_indices.push_back(base + quadIdx[k]);
-					}
-			}
-		}
-	}
-	const glm::vec3 min{ coords.x * CHUNK_SIZE, 0.f, coords.y * CHUNK_SIZE };
-	const glm::vec3 max = min + glm::vec3{ CHUNK_SIZE, CHUNK_HEIGHT, CHUNK_SIZE };
-	this->aabb = AABB(min, max);
+    std::vector<uint8_t> mask;
+
+    for (int face = 0; face < 6; face++)
+    {
+        int d, u, v;
+        axesFor(face, d, u, v);
+        const int U = size[u], V = size[v], D = size[d];
+        mask.assign(U * V, AIR);
+
+        for (int s = 0; s < D; s++)
+        {
+            bool active = false;
+            std::fill(mask.begin(), mask.end(), AIR);
+            for (int j = 0; j < V; j++)
+                for (int i = 0; i < U; i++)
+                {
+                    int p[3];
+                    p[d] = s; p[u] = i; p[v] = j;
+                    uint8_t voxel = getVoxel(p[0], p[1], p[2]);
+                    if (voxel == AIR) continue;
+                    if (!(getVisibleFaces(p[0], p[1], p[2]) & (1 << face))) continue;
+                    mask[i + j * U] = voxel;
+                    active = true;
+                }
+            if (!active) continue;
+
+            for (int j = 0; j < V; j++)
+                for (int i = 0; i < U; i++)
+                {
+                    uint8_t type = mask[i + j * U];
+                    if (type == AIR) continue;
+
+                    int w = 1, h = 1;
+                    while (i + w < U && mask[(i + w) + j * U] == type) w++;
+                    while (j + h < V)
+                    {
+                        bool ok = true;
+                        for (int k = 0; k < w; k++)
+                            if (mask[(i + k) + (j + h) * U] != type) { ok = false; break; }
+                        if (!ok) break;
+                        h++;
+                    }
+                    for (int b = 0; b < h; b++)
+                        for (int a = 0; a < w; a++)
+                            mask[(i + a) + (j + b) * U] = AIR;
+
+                    float origin[3];
+                    origin[d] = (float)s; origin[u] = (float)i; origin[v] = (float)j;
+                    origin[0] += coords.x * CHUNK_SIZE;
+                    origin[2] += coords.y * CHUNK_SIZE;
+
+                    uint32_t base = (uint32_t)_vertices.size();
+                    for (int c = 0; c < 4; c++)
+                    {
+                        glm::vec3 corner = faceCorners[face][c];
+                        float cc[3] = { corner.x, corner.y, corner.z };
+
+                        float uvU = cc[u];
+                        float uvV = cc[v];
+                        cc[u] *= w;
+                        cc[v] *= h;
+
+                        Vertex vert{};
+                        vert.pos = glm::vec3(cc[0] + origin[0], cc[1] + origin[1], cc[2] + origin[2]);
+                        vert.texCoord = glm::vec2(uvU * w, uvV * h);
+                        vert.texIndex = voxelsTextures[type][face];
+                        _vertices.push_back(vert);
+                    }
+                    for (int k = 0; k < 6; k++)
+                        _indices.push_back(base + quadIdx[k]);
+                }
+        }
+    }
+
+    const glm::vec3 min{ coords.x * CHUNK_SIZE, 0.f, coords.y * CHUNK_SIZE };
+    const glm::vec3 max = min + glm::vec3{ CHUNK_SIZE, CHUNK_HEIGHT, CHUNK_SIZE };
+    this->aabb = AABB(min, max);
 }
+
 
 Chunk::~Chunk()
 {}
