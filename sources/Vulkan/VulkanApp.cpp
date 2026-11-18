@@ -76,7 +76,7 @@ VulkanApp::~VulkanApp()
 	vkDestroyInstance(instance, nullptr);
 }
 
-void	VulkanApp::freeWorld(World *world)
+void	VulkanApp::freeVkWorld(World *world)
 {
 	for (auto it : world->getAllChunks())
 	{

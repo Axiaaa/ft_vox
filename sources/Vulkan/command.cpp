@@ -81,13 +81,15 @@ void	VulkanApp::recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imag
 
 		VkDeviceSize offsets[] = {0};
 		size_t verticesNbr = 0;
-		for (auto it : world->getAllVisibleChunks(camera, swapChainExtent)) {
+		auto visibleChunks = world->getAllVisibleChunks(camera, swapChainExtent);
+		for (auto it : visibleChunks) {
 			verticesNbr += (*it).getVertices().size();
 			VkBuffer vertexBuffer = (*it).getVkVertexBuffer();
 			vkCmdBindVertexBuffers(commandBuffer, 0, 1, &vertexBuffer, offsets);
 			vkCmdBindIndexBuffer(commandBuffer, (*it).getVkIndicesBuffer(), 0, VK_INDEX_TYPE_UINT32);
 			vkCmdDrawIndexed(commandBuffer, static_cast<uint32_t>((*it).getIndices().size()), 1, 0, 0, 0);
 		}
+		VoxGui::visibleChunksNbr = visibleChunks.size();
 		VoxGui::vertices = verticesNbr;
 		if (VoxGui::ShouldDraw) { ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), commandBuffer); }
 	vkCmdEndRenderPass(commandBuffer);

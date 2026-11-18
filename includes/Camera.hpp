@@ -104,10 +104,11 @@ class Camera
 		float		_yaw;
 		float		_pitch;
 		float		_deltatime;
+		float		_fov;
 
 	public:
 		// Constructor
-		Camera(void): _pos(DEFAULT_POS), _dir(DEFAULT_DIR), _right(glm::normalize(glm::cross(_dir, _up))), _up(DEFAULT_UP), _yaw(0), _pitch(0) {};
+		Camera(void): _pos(DEFAULT_POS), _fov(FOV), _dir(DEFAULT_DIR), _right(glm::normalize(glm::cross(_dir, _up))), _up(DEFAULT_UP), _yaw(0), _pitch(0) {};
 
 		// Destructor
 		~Camera(void) {};
@@ -119,6 +120,7 @@ class Camera
 		float		getYaw(void) const;
 		float		getPitch(void) const;
 		float		getDeltaTime(void) const;
+		float		getFov(void) const;
 
 		// Setters
 		void		setPos(glm::vec3 pos);
@@ -127,6 +129,7 @@ class Camera
 		void		setYaw(float yaw);
 		void		setPitch(float pitch);
 		void		setDeltaTime(float deltatime);
+		void		setFov(float fov);
 
 		// Methods
 		void		updateCameraVectors(double xoffset, double yoffset);
@@ -164,7 +167,7 @@ class Camera
 
 		glm::mat4 getProjMatrix(VkExtent2D extent) const
 		{
-			glm::mat4 proj = glm::perspective(glm::radians(static_cast<float>(FOV)),
+			glm::mat4 proj = glm::perspective(glm::radians(_fov),
 			                                    extent.width / (float)extent.height,
 			                                    NEAR, FAR);
 			return proj;

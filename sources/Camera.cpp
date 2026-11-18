@@ -38,11 +38,16 @@ float	Camera::getPitch(void) const
 {
 	return (this->_pitch);
 }
+
 float	Camera::getDeltaTime(void) const
 {
 	 return (this->_deltatime);
 }
 
+float	Camera::getFov(void) const
+{
+	 return (this->_fov);
+}
 
 // Setters
 
@@ -74,6 +79,11 @@ void	Camera::setPitch(float pitch)
 void	Camera::setDeltaTime(float deltatime)
 {
 	this->_deltatime = deltatime;
+}
+
+void	Camera::setFov(float fov)
+{
+	this->_fov = fov;
 }
 
 // Methods

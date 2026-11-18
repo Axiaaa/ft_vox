@@ -72,7 +72,7 @@ SHELL				=	/bin/sh
 CC					=	g++
 CXXFLAGS_COMMON		=	-std=c++23  #-W# -Wall -Wextra -Werror# -Wshadow -Wold-style-cast -Wcast-qual -Wconversion -Wsign-conversion -Wstrict-aliasing
 CXXFLAGS_RELEASE	=	$(CXXFLAGS_COMMON) -g0 -DNDEBUG
-CXXFLAGS_DEBUG		=	$(CXXFLAGS_COMMON) -g3 -O0 -fsanitize=address
+CXXFLAGS_DEBUG		=	$(CXXFLAGS_COMMON) -g3 -O0 -fsanitize=address -DNDEBUG
 LDFLAGS_COMMON		=
 LDFLAGS_RELEASE		=	$(LDFLAGS_COMMON)
 LDFLAGS_DEBUG		=	$(LDFLAGS_COMMON) -fsanitize=address

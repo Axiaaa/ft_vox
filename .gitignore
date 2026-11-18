@@ -13,8 +13,6 @@ debug
 # Shader files
 *.spv
 
-# Useless config
-imgui.ini
 
 #Clandg cache
 .cache

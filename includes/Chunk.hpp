@@ -60,6 +60,8 @@ class Chunk: ChunkMesh
 		void 					releaseVkHandles();
 		// std::vector<std::vector<std::vector<Voxel*>>> voxels;
 
+		bool isBufferCreated = false;
+
 		const uint8_t& getVoxel(int x, int y, int z) const
 		{
 			return _blocks[x + (y * CHUNK_SIZE) + (z * CHUNK_SIZE * CHUNK_HEIGHT)];

@@ -3,10 +3,11 @@
 #include "Chunk.hpp"
 #include "glm/fwd.hpp"
 #include <vulkan/vulkan_core.h>
+#include <VulkanApp.hpp>
 
 std::vector<glm::ivec2> World::getCoordsInSpiralOrder(glm::ivec2 center)
 {
-    const int side  = 2 * RENDER_DISTANCE + 1;
+    const int side  = 2 * _renderDistance + 1;
     const int total = side * side;
 
     std::vector<glm::ivec2> coords;
@@ -30,11 +31,11 @@ std::vector<glm::ivec2> World::getCoordsInSpiralOrder(glm::ivec2 center)
     return coords;
 }
 
-std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center)
+std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkApp)
 {
     std::vector<Chunk*> done;
     {
-        std::lock_guard<std::mutex> lock(_chunksMutex);
+        std::lock_guard<std::mutex> lock(_genChunksMutex);
         std::swap(done, _ready);
         for (Chunk* c : done)
             _chunkInProgress.erase(c->coords);
@@ -42,6 +43,7 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center)
     for (auto it = done.begin(); it != done.end(); ) {
         if (is_in_render_box((*it)->coords, center)) {
             _chunks[(*it)->coords] = *it;
+             vkApp->vkCreateChunkBuffers(*it);
             ++it;
         } else {
             delete *it;
@@ -51,23 +53,23 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center)
 
     auto coords = getCoordsInSpiralOrder(center);
     for (auto coord: coords)
+    {   
+        if (!is_in_render_box(coord, center)){ continue; };
+        if (_chunks.find(coord) != _chunks.end()) continue;
+        
+        bool claimed;
         {
-            if (!is_in_render_box(coord, center)){ continue; };
-            if (_chunks.find(coord) != _chunks.end()) continue;
-
-            bool claimed;
-            {
-                std::lock_guard<std::mutex> lock(_chunksMutex);
-                claimed = _chunkInProgress.insert(coord).second;
-            }
-            if (claimed)
-                _chunkGenThreadPool.enqueue([this, coord] {
-                    Chunk* c = new Chunk(coord);
-                    c->greedyMeshing();
-                    std::lock_guard<std::mutex> lock(_chunksMutex);
-                    _ready.push_back(c);
-                });
+            std::lock_guard<std::mutex> lock(_genChunksMutex);
+            claimed = _chunkInProgress.insert(coord).second;
         }
+        if (claimed)
+            _chunkGenThreadPool.enqueue([this, coord, vkApp] {
+                Chunk* c = new Chunk(coord);
+                c->greedyMeshing();
+                std::lock_guard<std::mutex> lock(_genChunksMutex);
+                _ready.push_back(c);
+            });
+    }
     return done;
 }
 
@@ -86,7 +88,7 @@ glm::vec2 World::get_relative_position(glm::vec3 camera_pos) {
 int World::is_in_render_box(glm::vec2 coord,
                             glm::vec2 cam_pos_relative_to_chunks) {
   return (distance2(coord, cam_pos_relative_to_chunks) <=
-          RENDER_DISTANCE * RENDER_DISTANCE);
+          _renderDistance * _renderDistance);
 }
 
 int World::distance2(glm::vec2 a, glm::vec2 b) {
@@ -121,4 +123,51 @@ const std::vector<Chunk*>& World::getAllVisibleChunks(Camera* camera, VkExtent2D
             _visibleChunks.push_back(chunk);
 
     return _visibleChunks;
+}
+
+
+void World::unrenderChunks(VulkanApp *vkapp, glm::vec2 relative_pos)
+{
+    std::vector<Chunk*> toRemove;
+    for (auto [coords, chunk] : this->_chunks)
+        if (!is_in_render_box(coords, relative_pos))
+            toRemove.push_back(chunk);
+    for (auto c : toRemove)
+    {
+        _chunkGenThreadPool.enqueue([this, vkapp, c] {
+            vkapp->scheduleChunkDestroy(c);
+            removeChunk(c);
+        });
+    }
+}
+
+void World::updateRenderDistance(int r, VulkanApp* vkApp, glm::vec2 relative_pos)
+{
+    _chunkGenThreadPool.restart();
+    for (Chunk* c : _ready)
+        delete c;
+    _ready.clear();
+    _chunkInProgress.clear();
+    std::vector<Chunk*> toRemove;
+    for (auto [coords, chunk] : _chunks)
+    {
+        if (!is_in_render_box(coords, relative_pos))
+            toRemove.push_back(chunk);
+    }
+    for (auto c : toRemove) {
+        vkApp->scheduleChunkDestroy(c);
+        removeChunk(c);
+    }
+    _renderDistance = r;
+}
+
+World::~World()
+{
+    _chunkGenThreadPool.stop();
+    for (Chunk* c : _ready)
+        delete c;
+    _ready.clear();
+    for (auto& [coords, chunk] : _chunks) 
+        delete chunk;
+    _chunks.clear();
 }

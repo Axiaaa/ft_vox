@@ -19,30 +19,33 @@ ft_vox::~ft_vox()
 }
 
 void ft_vox::mainLoop() {
-	Camera*	camera = new Camera();
-	glfwSetWindowUserPointer(_window, camera);
 	_fpsTime = glfwGetTime();
 	World world;
 	glm::vec2 relative_pos, last_pos;
 
 	bool show_demo_window = false;
-    bool show_another_window = false;
-    ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 	while (!glfwWindowShouldClose(_window)) {
-		handle_events(camera, _window);
+		handle_events(_camera, _window);
 		glfwPollEvents();
 
 		double currentTime = glfwGetTime();
 		double dt = currentTime - _lastTime;
 		_lastTime = currentTime;
-		camera->setDeltaTime(dt);
+		_camera->setDeltaTime(dt);
+
+	 	relative_pos = World::get_relative_position(_camera->getPos());
 
 		if (VoxGui::ShouldDraw) {
-			VoxGui::pos = camera->getPos();
+			VoxGui::pos = _camera->getPos();
 			if (VoxGui::shouldTp)
 			{
-				camera->setPos({VoxGui::posToTP[0], VoxGui::posToTP[1], VoxGui::posToTP[2]});
+				_camera->setPos({VoxGui::posToTP[0], VoxGui::posToTP[1], VoxGui::posToTP[2]});
 				VoxGui::shouldTp = !VoxGui::shouldTp;
+			}
+			if (VoxGui::shouldUpdateRenderDistance)
+			{
+				world.updateRenderDistance(VoxGui::renderDistance, _vkApp, relative_pos);
+				VoxGui::shouldUpdateRenderDistance = !VoxGui::shouldUpdateRenderDistance;
 			}
 	  		ImGui_ImplVulkan_NewFrame();
 	        ImGui_ImplGlfw_NewFrame();
@@ -54,8 +57,7 @@ void ft_vox::mainLoop() {
 		}
 
         _frameCount++;
-	 	relative_pos = World::get_relative_position(camera->getPos());
-		ChunkUpdate(relative_pos, world);
+		world.updateVisibleChunks(relative_pos, _vkApp);
 
 		double elapsed = currentTime - _fpsTime;
 		if (elapsed >= 1.0) {
@@ -65,24 +67,23 @@ void ft_vox::mainLoop() {
 			_frameCount = 0;
 			_fpsTime = currentTime;
 		}
-		this->_vkApp->drawFrame(camera, &world);
+		this->_vkApp->drawFrame(_camera, &world);
 
 		if (last_pos != relative_pos) {
 			std::vector<Chunk*> toRemove;
 			for (auto [coords, chunk] : world.getAllChunks())
-				if (!World::is_in_render_box(coords, relative_pos))
+				if (!world.is_in_render_box(coords, relative_pos))
 					toRemove.push_back(chunk);
 			for (auto c : toRemove)
 			{
 				this->_vkApp->scheduleChunkDestroy(c);
-	    		world.removeChunk(c);
+				world.removeChunk(c);
 			}
 		}
 		last_pos = relative_pos;
 	}
 	this->_vkApp->vkWait();
-	this->_vkApp->freeWorld(&world);
-	delete camera;
+	this->_vkApp->freeVkWorld(&world);
 }
 
 void ft_vox::framebufferResizeCallback(GLFWwindow* window, int width, int height) {
@@ -105,13 +106,14 @@ void ft_vox::initWindow() {
 	glfwWindowHint(GLFW_BLUE_BITS, mode->blueBits);
 	glfwWindowHint(GLFW_REFRESH_RATE, mode->refreshRate);
 
-
 	_window = glfwCreateWindow(mode->width, mode->height, "ft_vox", nullptr, nullptr);
 
+	glfwSetWindowUserPointer(_window, _camera);
 	glfwSetFramebufferSizeCallback(_window, framebufferResizeCallback);
 	glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glfwSetCursorPosCallback(_window, mouse_callback);
 	glfwSetKeyCallback(_window, key_callback);
+	glfwSetScrollCallback(_window, handle_scroll);
 }
 
 //Useless for now but might be used later to catch initialized stuff from Vulkan
@@ -157,17 +159,10 @@ void ft_vox::initImGui()
 }
 
 void ft_vox::run() {
+	this->_camera = new Camera;
 	initWindow();
 	initVulkan();
 	initImGui();
 	mainLoop();
 }
 
-void ft_vox::ChunkUpdate(glm::ivec2 relative_pos, World& world)
-{
-	std::vector<Chunk*> new_chunks = world.updateVisibleChunks(relative_pos);
-	for (Chunk* it : new_chunks)
-	{
-		this->_vkApp->vkCreateChunkBuffers(it);
-	}
-}

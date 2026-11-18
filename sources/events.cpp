@@ -28,7 +28,7 @@ void	mouse_callback(GLFWwindow *window, double xpos, double ypos)
 	static bool		firstMouse = true;
 	double			xoffset;
 	double			yoffset;
-	Camera*		camera;
+	Camera*			camera;
 
 	camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
 	if (firstMouse)
@@ -58,6 +58,20 @@ void	key_callback(GLFWwindow *window, int key, int scancode, int action, \
 		should_capture_mouse = !should_capture_mouse;
 		glfwSetInputMode(window, GLFW_CURSOR, should_capture_mouse ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
 	}
+}
+
+void handle_scroll(GLFWwindow *window, double xoffset, double yoffset)
+{
+    (void)xoffset;
+    Camera *cam = (Camera *)glfwGetWindowUserPointer(window);
+    if (!cam) return;
+
+	float fov = cam->getFov();
+    cam->setFov(fov -= yoffset);   // -= so scrolling up zooms in
+    if (cam->getFov() < 1.0f)
+        cam->setFov(1.0f);
+    if (cam->getFov() > 179.0f)
+        cam->setFov(1.79f);
 }
 
 void	handle_events(Camera* camera, GLFWwindow *window)

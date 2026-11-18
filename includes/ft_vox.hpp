@@ -42,7 +42,7 @@ extern bool			framebufferResized;
 void	mouse_callback(GLFWwindow *window, double xpos, double ypos);
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, int mods);
 void	handle_events(Camera* camera, GLFWwindow *window);
-
+void	handle_scroll(GLFWwindow *window, double xoffset, double yoffset);
 
 
 std::vector<char> readFile(const std::string& filename);
@@ -51,6 +51,7 @@ class	ft_vox
 {
 	private:
 		GLFWwindow*	_window;
+		Camera*		_camera;
 		VulkanApp*	_vkApp;
 		double		_lastTime;
 		double		_fpsTime;
@@ -63,10 +64,7 @@ class	ft_vox
 		void	initVulkan();
 		void	initImGui();
 
-		void	createChunkVkBuffers(Chunk* chunk);
-		void	freeWorld(World *world);
-
-		void	ChunkUpdate(glm::ivec2 relative_pos, World& world);
+		void ChunkUpdate(glm::ivec2 relative_pos, World& world, Camera* cam);
 
 		static void	framebufferResizeCallback(GLFWwindow* window, int width, int height);
 

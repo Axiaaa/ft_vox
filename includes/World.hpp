@@ -9,32 +9,42 @@
 # include "glm/fwd.hpp"
 # include <unordered_set>
 
+
+class VulkanApp;
+
 # define RENDER_DISTANCE 15
+
 
 class World {
 
 	private:
-		std::mutex                        		_chunksMutex;
+		std::mutex                        		_genChunksMutex;
+		std::mutex                        		_deleteChunkMutex;
 		std::vector<Chunk*> 					_ready;
 		std::unordered_set<glm::ivec2>			_chunkInProgress;
 		std::unordered_map<glm::ivec2, Chunk*>	_chunks; //finished
 		std::vector<Chunk*>						 _visibleChunks;
-		ChunkGenThreadPool						_chunkGenThreadPool;
+
+		int											_renderDistance;
+		ChunkGenThreadPool							_chunkGenThreadPool;
+
 
 	public:
-		World(): _chunkGenThreadPool(ChunkGenThreadPool())
-		{}
+		World(): _chunkGenThreadPool(ChunkGenThreadPool()), _renderDistance(RENDER_DISTANCE) {}
+		~World();
 
-		std::vector<Chunk*> updateVisibleChunks(glm::ivec2 center);
+		std::vector<Chunk*> updateVisibleChunks(glm::ivec2 center, VulkanApp* vkApp);
 		Chunk *getChunk(glm::ivec2 coords) const;
 		void addChunk(Chunk *c);
 		void removeChunk(Chunk *c);
+		void updateRenderDistance(int r, VulkanApp *vkapp, glm::vec2 relative_pos);
+		void unrenderChunks(VulkanApp *vkapp, glm::vec2 relative_pos);
 		std::unordered_map<glm::ivec2, Chunk*>& getAllChunks(void) { return this->_chunks; };
 		const std::vector<Chunk*>& getAllVisibleChunks(Camera* camera, VkExtent2D extent); // TODO ADD LOGIC
 
         static glm::vec2 get_relative_position(glm::vec3 camera_pos);
 		std::vector<glm::ivec2> getCoordsInSpiralOrder(glm::ivec2 center);
-		static int is_in_render_box(glm::vec2 coord, glm::vec2 cam_pos_relative_to_chunks);
+		int is_in_render_box(glm::vec2 coord, glm::vec2 cam_pos_relative_to_chunks);
 		static int distance2(glm::vec2 a, glm::vec2 b);
 };
 

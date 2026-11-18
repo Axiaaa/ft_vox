@@ -88,46 +88,6 @@ void VulkanApp::createUniformBuffers()
 	}
 }
 
-// void VulkanApp::createVertexBuffer() {
-// 	VkDeviceSize bufferSize = sizeof(vertices[0]) * vertices.size();
-
-// 	VkBuffer stagingBuffer;
-// 	VkDeviceMemory stagingBufferMemory;
-// 	createBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory);
-
-// 	void* data;
-// 	vkMapMemory(device, stagingBufferMemory, 0, bufferSize, 0, &data);
-// 		memcpy(data, vertices.data(), (size_t) bufferSize);
-// 	vkUnmapMemory(device, stagingBufferMemory);
-
-// 	createBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, vertexBuffer, vertexBufferMemory);
-
-// 	copyBuffer(stagingBuffer, vertexBuffer, bufferSize);
-
-// 	vkDestroyBuffer(device, stagingBuffer, nullptr);
-// 	vkFreeMemory(device, stagingBufferMemory, nullptr);
-// }
-
-// void VulkanApp::createIndexBuffer() {
-// 	VkDeviceSize bufferSize = sizeof(indices[0]) * indices.size();
-
-// 	VkBuffer stagingBuffer;
-// 	VkDeviceMemory stagingBufferMemory;
-// 	createBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory);
-
-// 	void* data;
-// 	vkMapMemory(device, stagingBufferMemory, 0, bufferSize, 0, &data);
-// 		memcpy(data, indices.data(), (size_t) bufferSize);
-// 	vkUnmapMemory(device, stagingBufferMemory);
-
-// 	createBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, indexBuffer, indexBufferMemory);
-
-// 	copyBuffer(stagingBuffer, indexBuffer, bufferSize);
-
-// 	vkDestroyBuffer(device, stagingBuffer, nullptr);
-// 	vkFreeMemory(device, stagingBufferMemory, nullptr);
-// }
-
 void VulkanApp::createFramebuffers() {
 	swapChainFramebuffers.resize(swapChainImageViews.size());
 
@@ -158,8 +118,6 @@ void VulkanApp::vkCreateChunkBuffers(Chunk* chunk)
 
 	auto chunkVertices = chunk->getVertices();
 	auto chunkIndices = chunk->getIndices();
-	//std::cout << "Vertices count for chunk " << chunk->coords.x << " " << chunk->coords.y <<  ": " << chunkVertices.size() << std::endl;
-	//std::cout << "Indices count for chunk " << chunk->coords.x << " " << chunk->coords.y <<  ": " << chunkIndices.size() << std::endl;
 	if (chunkIndices.size() == 0 ||chunkVertices.size()  == 0)
 		throw std::runtime_error("vkCreateChunkBuffers: Buffer size is 0 somewhere");
 
@@ -169,9 +127,9 @@ void VulkanApp::vkCreateChunkBuffers(Chunk* chunk)
 	VkDeviceMemory stagingBufferMemory;
 	createBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory);
 
-	void* data;
-	vkMapMemory(device, stagingBufferMemory, 0, bufferSize, 0, &data);
-		memcpy(data, chunkVertices.data(), (size_t) bufferSize);
+	void* vertex_data;
+	vkMapMemory(device, stagingBufferMemory, 0, bufferSize, 0, &vertex_data);
+		memcpy(vertex_data, chunkVertices.data(), (size_t) bufferSize);
 	vkUnmapMemory(device, stagingBufferMemory);
 
 	createBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, chunk->getVkVertexBuffer(), chunk->getVkChunkVertexBufferMemory());
@@ -183,19 +141,19 @@ void VulkanApp::vkCreateChunkBuffers(Chunk* chunk)
 
 	bufferSize = sizeof(chunkIndices[0]) * chunkIndices.size();
 
-	VkBuffer stagingBuffer2;
-	VkDeviceMemory stagingBufferMemory2;
-	createBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer2, stagingBufferMemory2);
+	VkBuffer stagingBufferIndices;
+	VkDeviceMemory stagingBufferIndicesMemory;
+	createBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBufferIndices, stagingBufferIndicesMemory);
 
-	void* data2;
-	vkMapMemory(device, stagingBufferMemory2, 0, bufferSize, 0, &data2);
-		memcpy(data2, chunkIndices.data(), (size_t) bufferSize);
-	vkUnmapMemory(device, stagingBufferMemory2);
+	void* indiceData;
+	vkMapMemory(device, stagingBufferIndicesMemory, 0, bufferSize, 0, &indiceData);
+		memcpy(indiceData, chunkIndices.data(), (size_t) bufferSize);
+	vkUnmapMemory(device, stagingBufferIndicesMemory);
 
 	createBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, chunk->getVkIndicesBuffer(), chunk->getVkChunkIndicesBufferMemory());
 
-	copyBuffer(stagingBuffer2, chunk->getVkIndicesBuffer(), bufferSize);
+	copyBuffer(stagingBufferIndices, chunk->getVkIndicesBuffer(), bufferSize);
 
-	vkDestroyBuffer(device, stagingBuffer2, nullptr);
-	vkFreeMemory(device, stagingBufferMemory2, nullptr);
+	vkDestroyBuffer(device, stagingBufferIndices, nullptr);
+	vkFreeMemory(device, stagingBufferIndicesMemory, nullptr);
 }

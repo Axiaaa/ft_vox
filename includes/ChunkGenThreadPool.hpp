@@ -12,7 +12,10 @@ using namespace std;
 // Class that represents a simple thread pool
 class ChunkGenThreadPool {
 public:
-    ChunkGenThreadPool(size_t n = std::thread::hardware_concurrency())
+    ChunkGenThreadPool() { start(_size); };
+    ChunkGenThreadPool(size_t n) { start(n); };
+
+    void start(int n)
     {
         for (size_t i = 0; i < n; ++i) {
             _threads.emplace_back([this] {
@@ -21,7 +24,7 @@ public:
                     {
                         std::unique_lock<std::mutex> lock(_queue_mutex);
                         _cv.wait(lock, [this] { return !_tasks.empty() || _stop; });
-                        if (_stop && _tasks.empty())
+                        if (_stop)
                             return;
                         task = std::move(_tasks.front());
                         _tasks.pop();
@@ -41,12 +44,38 @@ public:
         return poolbusy;
     }
 
+    void restart()
+    {
+        {
+            std::lock_guard<std::mutex> lock(_queue_mutex);
+            std::queue<std::function<void()>> empty;
+            std::swap(_tasks, empty);
+            _stop = true;
+        }
+        _cv.notify_all();
+        for (auto& t : _threads) t.join();
+        _threads.clear();
+        _stop = false;
+        start(_size);
+    }
+
+    void stop()
+    {
+        {
+            std::lock_guard<std::mutex> lock(_queue_mutex);
+            std::queue<std::function<void()>> empty;
+            std::swap(_tasks, empty);
+            _stop = true;
+        }
+        _cv.notify_all();
+        for (auto& t : _threads)
+            if (t.joinable()) t.join();
+        _threads.clear();
+    }
 
     ~ChunkGenThreadPool()
     {
-        { std::lock_guard<std::mutex> lock(_queue_mutex); _stop = true; }
-        _cv.notify_all();
-        for (auto& t : _threads) t.join();
+        stop();
     }
 
     void enqueue(std::function<void()> task)
@@ -64,4 +93,5 @@ private:
     std::mutex                         _queue_mutex;
     std::condition_variable            _cv;
     bool                               _stop = false;
+    int                                _size = std::thread::hardware_concurrency();
 };

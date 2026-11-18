@@ -2,13 +2,12 @@
 #define VOX_IM_GUI_HPP
 
 
-#include "glm/ext/vector_float3.hpp"
-#include "imgui.h"
-#include "imgui_internal.h"
+# include "glm/ext/vector_float3.hpp"
+# include "imgui.h"
 # include "vulkan/vulkan_core.h"
-#include <cstddef>
-#include <iostream>
-
+# include <cstddef>
+# include <iostream>
+# include "World.hpp"
 
 class VoxGui
 {
@@ -44,6 +43,13 @@ class VoxGui
           inline static float			posToTP[3];
           inline static bool		shouldTp = false;
 
+          inline static std::string      gpuName;
+          inline static std::string      vkApiVersion;
+
+          inline static int         renderDistance = RENDER_DISTANCE;
+          inline static bool        shouldUpdateRenderDistance = false;
+          inline static int         visibleChunksNbr = 0;
+
           static void check_vk_result(VkResult err) {
             if (err == VK_SUCCESS)
               return;
@@ -54,12 +60,18 @@ class VoxGui
 
 		static void gui()
 		{
+            //Debug
             ImGui::Begin("VoxGui");
             ImGui::Text("FPS: %.f", fpsCount);
             ImGui::Text("Average frametime: %3f", latency);
-            ImGui::Text("Draw Vertices: %zu", vertices);
+            ImGui::Text("Drawn Vertices: %zu", vertices);
+            ImGui::NewLine();
+
+            ImGui::Text("GPU: %s", gpuName.c_str());
+            ImGui::Text("Vulkan API: %s", vkApiVersion.c_str());
             ImGui::End();
 
+            //Coordinates
             ImGui::Begin("Coordinates");   // Pass a pointer to our bool variable (the window will have a closing button that will clear the bool when clicked)
             ImGui::Text("X %.2f", pos.x);
             ImGui::Text("Y %.2f", pos.y);
@@ -70,6 +82,14 @@ class VoxGui
             ImGui::InputFloat3("", posToTP, "%.1f");
             if (ImGui::Button("TP !"))
             	shouldTp = true;
+            ImGui::End();
+
+
+            //Render Distance
+            ImGui::Begin("Chunks");
+            ImGui::Text("Visible chunks: %d", visibleChunksNbr);
+            if (ImGui::SliderInt("Render Distance", &renderDistance, 1, 75))
+              shouldUpdateRenderDistance = true;
             ImGui::End();
         }
 };

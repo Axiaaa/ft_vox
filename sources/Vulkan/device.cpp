@@ -1,6 +1,7 @@
 #include "VoxGui.hpp"
 # include "ft_vox.hpp"
 # include <set>
+#include <sstream>
 # include "iostream"
 
 static const char* gpuTypeToString(VkPhysicalDeviceType type)
@@ -51,14 +52,11 @@ void	VulkanApp::pickPhysicalDevice()
 	VkPhysicalDeviceProperties props;
 	vkGetPhysicalDeviceProperties(physicalDevice, &props);
 
-	std::cout << "GPU used     : " << props.deviceName << "\n"
-			<< "Type         : " << gpuTypeToString(props.deviceType) << "\n"
-			<< "Vulkan API   : " << VK_VERSION_MAJOR(props.apiVersion) << "."
-								<< VK_VERSION_MINOR(props.apiVersion) << "."
-								<< VK_VERSION_PATCH(props.apiVersion) << "\n"
-			<< "MSAA samples : " << msaaSamples << std::endl;
-
-	msaaSamples = getMaxUsableSampleCount();   // after the final choice
+	VoxGui::gpuName = string(props.deviceName);
+	std::stringstream apiversion;
+	apiversion << VK_VERSION_MAJOR(props.apiVersion)  << "." << VK_VERSION_MINOR(props.apiVersion) << "." << VK_VERSION_PATCH(props.apiVersion);
+	VoxGui::vkApiVersion = apiversion.str();
+	msaaSamples = getMaxUsableSampleCount();
 	VoxGui::msaaSamples = msaaSamples;
 }
 
