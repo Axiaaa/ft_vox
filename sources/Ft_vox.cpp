@@ -14,6 +14,7 @@ ft_vox::ft_vox(): _frameCount(0), _deltaTime(0.f) , _lastTime(0.f)
 ft_vox::~ft_vox()
 {
 	delete _vkApp;
+	delete _camera;
 	glfwDestroyWindow(_window);
 	glfwTerminate();
 }
