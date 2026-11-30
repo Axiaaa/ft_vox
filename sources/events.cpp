@@ -71,7 +71,7 @@ void handle_scroll(GLFWwindow *window, double xoffset, double yoffset)
     if (cam->getFov() < 1.0f)
         cam->setFov(1.0f);
     if (cam->getFov() > 179.0f)
-        cam->setFov(1.79f);
+        cam->setFov(179.0f);
 }
 
 void	handle_events(Camera* camera, GLFWwindow *window)
