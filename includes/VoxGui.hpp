@@ -88,7 +88,7 @@ class VoxGui
             //Render Distance
             ImGui::Begin("Chunks");
             ImGui::Text("Visible chunks: %d", visibleChunksNbr);
-            if (ImGui::SliderInt("Render Distance", &renderDistance, 1, 75))
+            if (ImGui::SliderInt("Render Distance", &renderDistance, 2, 75))
               shouldUpdateRenderDistance = true;
             ImGui::End();
         }

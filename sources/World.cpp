@@ -2,33 +2,34 @@
 #include "Camera.hpp"
 #include "Chunk.hpp"
 #include "glm/fwd.hpp"
+#include <unistd.h>
 #include <vulkan/vulkan_core.h>
 #include <VulkanApp.hpp>
+#include <map>
 
 std::vector<glm::ivec2> World::getCoordsInSpiralOrder(glm::ivec2 center)
 {
     const int side  = 2 * _renderDistance + 1;
     const int total = side * side;
+    std::map<int, std::vector<glm::ivec2>> coords;
 
-    std::vector<glm::ivec2> coords;
-    coords.reserve(total);
-
-    int x = 0, y = 0;
-    int dx = 0, dy = -1;
-
-    for (int i = 0; i < total; ++i)
+    for (int i = 0; i <= _renderDistance; i++)
+    for (int j = 0; j <= _renderDistance; j++)
     {
-        coords.emplace_back(center.x + x, center.y + y);
-        if (x == y || (x < 0 && x == -y) || (x > 0 && x == 1 - y))
-        {
-            int tmp = dx;
-            dx = -dy;
-            dy = tmp;
-        }
-        x += dx;
-        y += dy;
-    }
-    return coords;
+		int distance = i*i + j*j;
+		coords[distance].push_back(glm::ivec2(center.x + i, center.y + j));
+		if (j) 
+			coords[distance].push_back(glm::ivec2(center.x + i, center.y - j));
+		if (i) 
+			coords[distance].push_back(glm::ivec2(center.x - i, center.y + j));
+		if (i && j) 
+			coords[distance].push_back(glm::ivec2(center.x - i, center.y - j));
+	}
+	std::vector<glm::ivec2> final(total);
+	for (auto [d, coord_vec]: coords)
+		for (auto coord: coord_vec)
+			final.push_back(coord);
+	return final;
 }
 
 std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkApp)
@@ -56,7 +57,6 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
     {   
         if (!is_in_render_box(coord, center)){ continue; };
         if (_chunks.find(coord) != _chunks.end()) continue;
-        
         bool claimed;
         {
             std::lock_guard<std::mutex> lock(_genChunksMutex);
