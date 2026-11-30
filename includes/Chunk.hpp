@@ -43,7 +43,7 @@ class Chunk: ChunkMesh
 		~Chunk();
 
 		std::array<uint8_t, CHUNK_SIZE*256*CHUNK_SIZE> _blocks{};
-		AABB											aabb;
+		// AABB											aabb;
 		glm::ivec2										coords;
 
 		void meshing();

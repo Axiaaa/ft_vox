@@ -61,7 +61,7 @@ void Chunk::meshing()
 		}
 	const glm::vec3 min{ coords.x * CHUNK_SIZE, 0.f, coords.y * CHUNK_SIZE };
 	const glm::vec3 max = min + glm::vec3{ CHUNK_SIZE, CHUNK_HEIGHT, CHUNK_SIZE };
-	this->aabb = AABB(min, max);
+	// this->aabb = AABB(min, max);
 }
 
 
@@ -152,7 +152,7 @@ void Chunk::greedyMeshing()
 
     const glm::vec3 min{ coords.x * CHUNK_SIZE, 0.f, coords.y * CHUNK_SIZE };
     const glm::vec3 max = min + glm::vec3{ CHUNK_SIZE, CHUNK_HEIGHT, CHUNK_SIZE };
-    this->aabb = AABB(min, max);
+    // this->aabb = AABB(min, max);
 }
 
 

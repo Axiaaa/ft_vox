@@ -121,7 +121,7 @@ void	Camera::moveCamera(glm::vec3 forward, bool turbo)
 		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * static_cast<float>(turbo ? MAX_SPEED : SPEED) * _deltatime;
 }
 
-Frustum::Frustum(Plane topFace, Plane bottomFace, Plane rightFace,
-                 Plane leftFace, Plane farFace, Plane nearFace)
-    : topFace(topFace), bottomFace(bottomFace), rightFace(rightFace),
-      leftFace(leftFace), farFace(farFace), nearFace(nearFace) {}
+// Frustum::Frustum(Plane topFace, Plane bottomFace, Plane rightFace,
+//                  Plane leftFace, Plane farFace, Plane nearFace)
+//     : topFace(topFace), bottomFace(bottomFace), rightFace(rightFace),
+//       leftFace(leftFace), farFace(farFace), nearFace(nearFace) {}

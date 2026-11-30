@@ -65,7 +65,7 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
         if (claimed)
             _chunkGenThreadPool.enqueue([this, coord, vkApp] {
                 Chunk* c = new Chunk(coord);
-                c->greedyMeshing();
+                c->meshing();
                 std::lock_guard<std::mutex> lock(_genChunksMutex);
                 _ready.push_back(c);
             });
@@ -115,11 +115,11 @@ Chunk *World::getChunk(glm::ivec2 coords) const {
 
 const std::vector<Chunk*>& World::getAllVisibleChunks(Camera* camera, VkExtent2D extent)
 {
-    Frustum frustum = camera->frustumFromMatrix(extent);
+    // Frustum frustum = camera->frustumFromMatrix(extent);
     _visibleChunks.clear();
 
     for (auto& [coord, chunk] : _chunks)
-        if (chunk->aabb.isOnFrustum(frustum))
+        // if (chunk->aabb.isOnFrustum(frustum))
             _visibleChunks.push_back(chunk);
 
     return _visibleChunks;
