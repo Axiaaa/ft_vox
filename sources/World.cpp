@@ -9,7 +9,7 @@
 
 std::vector<glm::ivec2> World::getCoordsInSpiralOrder(glm::ivec2 center)
 {
-    const int side  = 2 * _renderDistance + 1;
+    const int squareRenderDistance  =_renderDistance * _renderDistance;
     const int total = side * side;
     std::map<int, std::vector<glm::ivec2>> coords;
 
@@ -27,8 +27,12 @@ std::vector<glm::ivec2> World::getCoordsInSpiralOrder(glm::ivec2 center)
 	}
 	std::vector<glm::ivec2> final(total);
 	for (auto [d, coord_vec]: coords)
+	{
+		if (d > squareRenderDistance)
+			break; 	
 		for (auto coord: coord_vec)
 			final.push_back(coord);
+	}
 	return final;
 }
 
@@ -42,20 +46,14 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
             _chunkInProgress.erase(c->coords);
     }
     for (auto it = done.begin(); it != done.end(); ) {
-        if (is_in_render_box((*it)->coords, center)) {
             _chunks[(*it)->coords] = *it;
              vkApp->vkCreateChunkBuffers(*it);
             ++it;
-        } else {
-            delete *it;
-            it = done.erase(it);   // it now points to the next element
-        }
     }
 
     auto coords = getCoordsInSpiralOrder(center);
     for (auto coord: coords)
     {   
-        if (!is_in_render_box(coord, center)){ continue; };
         if (_chunks.find(coord) != _chunks.end()) continue;
         bool claimed;
         {
