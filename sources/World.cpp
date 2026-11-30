@@ -9,8 +9,9 @@
 
 std::vector<glm::ivec2> World::getCoordsInSpiralOrder(glm::ivec2 center)
 {
-    const int squareRenderDistance  =_renderDistance * _renderDistance;
+    const int side  = 2 * _renderDistance + 1;
     const int total = side * side;
+	const int renderDistanceSquared = _renderDistance * _renderDistance;
     std::map<int, std::vector<glm::ivec2>> coords;
 
     for (int i = 0; i <= _renderDistance; i++)
@@ -28,7 +29,7 @@ std::vector<glm::ivec2> World::getCoordsInSpiralOrder(glm::ivec2 center)
 	std::vector<glm::ivec2> final(total);
 	for (auto [d, coord_vec]: coords)
 	{
-		if (d > squareRenderDistance)
+		if (d > _renderDistance * _renderDistance)
 			break; 	
 		for (auto coord: coord_vec)
 			final.push_back(coord);
