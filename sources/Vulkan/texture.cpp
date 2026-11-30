@@ -140,7 +140,7 @@ void VulkanApp::createTextureImage()
 		if (!pixels) {
 			throw std::runtime_error("failed to load " + TEXTURE_PATHS[i] + ": " + stbi_failure_reason());
 		}
-		
+
 		if (i == 0) {
 			// first texture defines the size, so we can allocate the buffer
 			texWidth = w; texHeight = h;

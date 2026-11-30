@@ -43,5 +43,9 @@ curl -L https://raw.githubusercontent.com/nothings/stb/refs/heads/master/$STB_IM
 export TINY_OBJ_LOADER_NAME="tiny_obj_loader.h"
 curl -L https://raw.githubusercontent.com/tinyobjloader/tinyobjloader/master/$TINY_OBJ_LOADER_NAME -o $LIBS_DIR/$TINY_OBJ_LOADER_NAME
 
+# ImGui
+export IMGUI_NAME="imgui"
+git clone https://github.com/ocornut/imgui.git ./librairies/$IMGUI_NAME
+
 # Compile shaders
 ./shaders/compile.sh

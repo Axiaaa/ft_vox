@@ -1,4 +1,7 @@
 #include "ft_vox.hpp"
+#include <ostream>
+#include <iostream>
+#include <cstring>
 
 static bool								checkValidationLayerSupport(void)
 {
@@ -32,7 +35,7 @@ static std::vector<const char*>			getRequiredExtensions(void)
 	const char**	glfwExtensions;
 
 	glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
-	
+
 	std::vector<const char*> extensions(glfwExtensions, glfwExtensions + glfwExtensionCount);
 
 	if (enableValidationLayers)
@@ -117,4 +120,3 @@ void									VulkanApp::DestroyDebugUtilsMessengerEXT(VkInstance instance, VkDeb
 		func(instance, debugMessenger, pAllocator);
 	}
 }
-

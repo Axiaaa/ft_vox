@@ -38,11 +38,16 @@ float	Camera::getPitch(void) const
 {
 	return (this->_pitch);
 }
+
 float	Camera::getDeltaTime(void) const
 {
 	 return (this->_deltatime);
 }
 
+float	Camera::getFov(void) const
+{
+	 return (this->_fov);
+}
 
 // Setters
 
@@ -74,6 +79,11 @@ void	Camera::setPitch(float pitch)
 void	Camera::setDeltaTime(float deltatime)
 {
 	this->_deltatime = deltatime;
+}
+
+void	Camera::setFov(float fov)
+{
+	this->_fov = fov;
 }
 
 // Methods
@@ -110,3 +120,8 @@ void	Camera::moveCamera(glm::vec3 forward, bool turbo)
 	if (glm::length(forward))
 		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * static_cast<float>(turbo ? MAX_SPEED : SPEED) * _deltatime;
 }
+
+Frustum::Frustum(Plane topFace, Plane bottomFace, Plane rightFace,
+                 Plane leftFace, Plane farFace, Plane nearFace)
+    : topFace(topFace), bottomFace(bottomFace), rightFace(rightFace),
+      leftFace(leftFace), farFace(farFace), nearFace(nearFace) {}

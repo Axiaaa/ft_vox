@@ -14,29 +14,39 @@ NAME				=	ft_vox
 DIR_SRCS			=	sources
 DIR_OBJS_RELEASE	=	.objects
 DIR_OBJS_DEBUG		=	.objects_debug
-DIR_INCS			=	includes
+DIR_INCS			=	includes \
+						librairies/imgui \
+						librairies/imgui/backends
 DIR_LIBS			=	librairies
 DIR_SHADERS			=	shaders
-LST_SRCS			=	main.cpp					\
-						Vulkan/VulkanApp.cpp		\
-						Vulkan/buffer.cpp			\
-						Vulkan/command.cpp			\
-						Vulkan/descriptor.cpp		\
-						Vulkan/device.cpp			\
-						Vulkan/image.cpp			\
-						Vulkan/instance.cpp			\
-						Vulkan/pipeline.cpp			\
-						Vulkan/ressources.cpp		\
-						Vulkan/surface.cpp			\
-						Vulkan/swapchain.cpp		\
-						Vulkan/sync.cpp				\
-						Vulkan/texture.cpp			\
-						Ft_vox.cpp					\
-						Camera.cpp					\
-						Voxel.cpp					\
-						events.cpp					\
-						utils.cpp					\
-						Chunk.cpp
+LST_SRCS			=	main.cpp						\
+						Vulkan/VulkanApp.cpp			\
+						Vulkan/buffer.cpp				\
+						Vulkan/command.cpp				\
+						Vulkan/descriptor.cpp			\
+						Vulkan/device.cpp				\
+						Vulkan/image.cpp				\
+						Vulkan/instance.cpp				\
+						Vulkan/pipeline.cpp				\
+						Vulkan/ressources.cpp			\
+						Vulkan/surface.cpp				\
+						Vulkan/swapchain.cpp			\
+						Vulkan/sync.cpp					\
+						Vulkan/texture.cpp				\
+						Ft_vox.cpp						\
+						Camera.cpp						\
+						events.cpp						\
+						utils.cpp						\
+						Chunk.cpp						\
+						World.cpp						\
+						librairies/imgui/imgui.cpp 			\
+						librairies/imgui/imgui_demo.cpp 	\
+						librairies/imgui/imgui_draw.cpp 	\
+						librairies/imgui/imgui_tables.cpp	\
+						librairies/imgui/imgui_widgets.cpp	\
+						librairies/imgui/backends/imgui_impl_glfw.cpp 	\
+						librairies/imgui/backends/imgui_impl_vulkan.cpp
+
 LST_OBJS			=	$(LST_SRCS:.cpp=.o)
 LST_DEPS			=	$(LST_OBJS:.o=.d)
 LST_LIBS			=	VulkanSDK	\
@@ -44,7 +54,11 @@ LST_LIBS			=	VulkanSDK	\
 LST_INCS			=	$(DIR_INCS)
 LST_INCS			+=	$(DIR_LIBS)
 LST_INCS			+=	$(addprefix $(DIR_LIBS)/, $(LST_LIBS))
-LST_DIRS			=
+LST_SHADERS			=	vert.spv	\
+						frag.spv
+SHADERS				=	$(addprefix $(DIR_SHADERS)/, $(LST_SHADERS))
+DIR_VULKAN_SDK		=	$(DIR_LIBS)/VulkanSDK
+GLSLC				=	$(DIR_VULKAN_SDK)/x86_64/bin/glslc
 SRCS				=	$(addprefix $(DIR_SRCS)/, $(LST_SRCS))
 OBJS_RELEASE		=	$(addprefix $(DIR_OBJS_RELEASE)/, $(LST_OBJS))
 OBJS_DEBUG			=	$(addprefix $(DIR_OBJS_DEBUG)/, $(LST_OBJS))
@@ -56,9 +70,9 @@ DIRS_RELEASE		=	$(addprefix $(DIR_OBJS_RELEASE)/, $(LST_DIRS))
 DIRS_DEBUG			=	$(addprefix $(DIR_OBJS_DEBUG)/, $(LST_DIRS))
 SHELL				=	/bin/sh
 CC					=	g++
-CXXFLAGS_COMMON		=	-std=c++23 #-W# -Wall -Wextra -Werror# -Wshadow -Wold-style-cast -Wcast-qual -Wconversion -Wsign-conversion -Wstrict-aliasing
-CXXFLAGS_RELEASE	=	$(CXXFLAGS_COMMON) -O2 -DNDEBUG
-CXXFLAGS_DEBUG		=	$(CXXFLAGS_COMMON) -g3 -O0 -fsanitize=address
+CXXFLAGS_COMMON		=	-std=c++23  #-W# -Wall -Wextra -Werror# -Wshadow -Wold-style-cast -Wcast-qual -Wconversion -Wsign-conversion -Wstrict-aliasing
+CXXFLAGS_RELEASE	=	$(CXXFLAGS_COMMON) -g0 -DNDEBUG
+CXXFLAGS_DEBUG		=	$(CXXFLAGS_COMMON) -g3 -O0 -fsanitize=address -DNDEBUG
 LDFLAGS_COMMON		=
 LDFLAGS_RELEASE		=	$(LDFLAGS_COMMON)
 LDFLAGS_DEBUG		=	$(LDFLAGS_COMMON) -fsanitize=address
@@ -100,15 +114,30 @@ debug: $(OBJS_DEBUG)
 
 -include $(DEPS_RELEASE) $(DEPS_DEBUG)
 
-$(DIR_OBJS_RELEASE)/%.o: $(DIR_SRCS)/%.cpp Makefile
+$(DIR_OBJS_RELEASE)/%.o: $(DIR_SRCS)/%.cpp $(SHADERS) Makefile
 	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_RELEASE) $(CDEP) $(INCS) -c $< -o $@
 
-$(DIR_OBJS_DEBUG)/%.o: $(DIR_SRCS)/%.cpp Makefile
+$(DIR_OBJS_RELEASE)/$(DIR_LIBS)/%.o: $(DIR_LIBS)/%.cpp $(SHADERS) Makefile
+	mkdir -p $(dir $@)
+	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
+	$(CC) $(CXXFLAGS_RELEASE) $(CDEP) $(INCS) -c $< -o $@
+
+$(DIR_OBJS_DEBUG)/$(DIR_LIBS)/%.o: $(DIR_LIBS)/%.cpp $(SHADERS) Makefile
 	mkdir -p $(dir $@)
 	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
 	$(CC) $(CXXFLAGS_DEBUG) $(CDEP) $(INCS) -c $< -o $@
+
+$(DIR_OBJS_DEBUG)/%.o: $(DIR_SRCS)/%.cpp $(SHADERS) Makefile
+	mkdir -p $(dir $@)
+	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
+	$(CC) $(CXXFLAGS_DEBUG) $(CDEP) $(INCS) -c $< -o $@
+
+$(DIR_SHADERS)/%.spv: $(DIR_SHADERS)/shader.%
+	@printf "$(ERASE)$(BLUE)> Compilation:$(END) $<	"
+	$(GLSLC) $< -o $@
+
 
 clean:
 	@rm -rf $(DIR_OBJS_RELEASE) $(DIR_OBJS_DEBUG)

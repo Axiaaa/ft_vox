@@ -1,4 +1,20 @@
-#include "ft_vox.hpp"
+#include "VoxGui.hpp"
+# include "ft_vox.hpp"
+# include <set>
+#include <sstream>
+# include "iostream"
+
+static const char* gpuTypeToString(VkPhysicalDeviceType type)
+{
+    switch (type)
+    {
+        case VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU:   return "Discrete GPU";
+        case VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU: return "Integrated GPU";
+        case VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU:    return "Virtual GPU";
+        case VK_PHYSICAL_DEVICE_TYPE_CPU:            return "CPU (software)";
+        default:                                     return "Other";
+    }
+}
 
 void	VulkanApp::pickPhysicalDevice()
 {
@@ -12,18 +28,39 @@ void	VulkanApp::pickPhysicalDevice()
 	std::vector<VkPhysicalDevice> devices(deviceCount);
 	vkEnumeratePhysicalDevices(instance, &deviceCount, devices.data());
 
-	for (const auto& device : devices) {
-		if (isDeviceSuitable(device)) {
-			physicalDevice = device;
-			msaaSamples = getMaxUsableSampleCount();
+	physicalDevice = VK_NULL_HANDLE;
+
+	for (const auto& dev : devices) {
+		if (!isDeviceSuitable(dev))
+			continue;
+
+		VkPhysicalDeviceProperties props;
+		vkGetPhysicalDeviceProperties(dev, &props);
+
+		if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
+			physicalDevice = dev;
 			break;
+		}
+		if (physicalDevice == VK_NULL_HANDLE) {
+			physicalDevice = dev;
 		}
 	}
 
-	if (physicalDevice == VK_NULL_HANDLE) {
+	if (physicalDevice == VK_NULL_HANDLE)
 		throw std::runtime_error("failed to find a suitable GPU!");
-	}
+
+	VkPhysicalDeviceProperties props;
+	vkGetPhysicalDeviceProperties(physicalDevice, &props);
+
+	VoxGui::gpuName = string(props.deviceName);
+	std::stringstream apiversion;
+	apiversion << VK_VERSION_MAJOR(props.apiVersion)  << "." << VK_VERSION_MINOR(props.apiVersion) << "." << VK_VERSION_PATCH(props.apiVersion);
+	VoxGui::vkApiVersion = apiversion.str();
+	msaaSamples = getMaxUsableSampleCount();
+	VoxGui::msaaSamples = msaaSamples;
 }
+
+
 
 void VulkanApp::createLogicalDevice() {
 	QueueFamilyIndices indices = findQueueFamilies(physicalDevice);

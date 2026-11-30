@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "ft_vox.hpp"
+#include <iostream>
 
 bool	framebufferResized = false;
 

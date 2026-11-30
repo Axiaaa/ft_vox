@@ -1,4 +1,6 @@
 #include "ft_vox.hpp"
+#include <pthread.h>
+#include <vulkan/vulkan_core.h>
 
 void VulkanApp::createGraphicsPipeline()
 {
@@ -48,7 +50,7 @@ void VulkanApp::createGraphicsPipeline()
 	rasterizer.depthClampEnable = VK_FALSE;
 	rasterizer.rasterizerDiscardEnable = VK_FALSE;
 	rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
-	rasterizer.lineWidth = 1.0f;
+	rasterizer.lineWidth = 3.0f;
 	rasterizer.cullMode = VK_CULL_MODE_BACK_BIT;
 	rasterizer.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
 	rasterizer.depthBiasEnable = VK_FALSE;
@@ -124,9 +126,11 @@ void VulkanApp::createGraphicsPipeline()
 	vkDestroyShaderModule(device, vertShaderModule, nullptr);
 }
 
-void    VulkanApp::drawFrame(Camera* camera)
+void    VulkanApp::drawFrame(Camera* camera, World *world)
 {
 	vkWaitForFences(device, 1, &inFlightFences[currentFrame], VK_TRUE, UINT64_MAX);
+
+	collectDeleteQueue();
 
 	uint32_t imageIndex;
 	VkResult result = vkAcquireNextImageKHR(device, swapChain, UINT64_MAX, imageAvailableSemaphores[currentFrame], VK_NULL_HANDLE, &imageIndex);
@@ -143,7 +147,7 @@ void    VulkanApp::drawFrame(Camera* camera)
 	vkResetFences(device, 1, &inFlightFences[currentFrame]);
 
 	vkResetCommandBuffer(commandBuffers[currentFrame], /*VkCommandBufferResetFlagBits*/ 0);
-	recordCommandBuffer(commandBuffers[currentFrame], imageIndex);
+	recordCommandBuffer(commandBuffers[currentFrame], imageIndex, world, camera);
 
 	VkSubmitInfo submitInfo{};
 	submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -187,4 +191,19 @@ void    VulkanApp::drawFrame(Camera* camera)
 	}
 
 	currentFrame = (currentFrame + 1) % MAX_FRAMES_IN_FLIGHT;
+}
+
+void VulkanApp::collectDeleteQueue()
+{
+    for (auto it = deleteQueue.begin(); it != deleteQueue.end();) {
+        if (--it->framesLeft == 0) {
+            vkDestroyBuffer(device, it->vertexBuf, nullptr);
+            vkFreeMemory(device, it->vertexMem, nullptr);
+            vkDestroyBuffer(device, it->indexBuf, nullptr);
+            vkFreeMemory(device, it->indexMem, nullptr);
+            it = deleteQueue.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }

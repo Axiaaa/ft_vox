@@ -9,9 +9,13 @@ debug
 .objects
 .objects_debug
 
+
 # Shader files
 *.spv
 
+
+#Clandg cache
+.cache
 
 #vscode
 .vscode/

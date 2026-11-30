@@ -1,4 +1,7 @@
+#include "Chunk.hpp"
 #include "ft_vox.hpp"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_vulkan.h"
 
 VulkanApp::VulkanApp() {};
 VulkanApp::VulkanApp(GLFWwindow *w): window(w), currentFrame(0), physicalDevice(VK_NULL_HANDLE), msaaSamples(VK_SAMPLE_COUNT_1_BIT), _layerCount(TEXTURE_PATHS.size())
@@ -20,9 +23,6 @@ VulkanApp::VulkanApp(GLFWwindow *w): window(w), currentFrame(0), physicalDevice(
 	createTextureImage();
 	createTextureImageView();
 	createTextureSampler();
-	loadVoxels();
-	createVertexBuffer();
-	createIndexBuffer();
 	createUniformBuffers();
 	createDescriptorPool();
 	createDescriptorSets();
@@ -32,6 +32,9 @@ VulkanApp::VulkanApp(GLFWwindow *w): window(w), currentFrame(0), physicalDevice(
 
 VulkanApp::~VulkanApp()
 {
+	ImGui_ImplVulkan_Shutdown();
+	ImGui_ImplGlfw_Shutdown();
+	ImGui::DestroyContext();
 	cleanupSwapChain();
 
 	vkDestroyPipeline(device, graphicsPipeline, nullptr);
@@ -53,12 +56,6 @@ VulkanApp::~VulkanApp()
 
 	vkDestroyDescriptorSetLayout(device, descriptorSetLayout, nullptr);
 
-	vkDestroyBuffer(device, indexBuffer, nullptr);
-	vkFreeMemory(device, indexBufferMemory, nullptr);
-
-	vkDestroyBuffer(device, vertexBuffer, nullptr);
-	vkFreeMemory(device, vertexBufferMemory, nullptr);
-
 	for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
 		vkDestroySemaphore(device, imageAvailableSemaphores[i], nullptr);
 		vkDestroyFence(device, inFlightFences[i], nullptr);
@@ -77,4 +74,23 @@ VulkanApp::~VulkanApp()
 
 	vkDestroySurfaceKHR(instance, surface, nullptr);
 	vkDestroyInstance(instance, nullptr);
+}
+
+void	VulkanApp::freeVkWorld(World *world)
+{
+	for (auto it : world->getAllChunks())
+	{
+		vkDestroyBuffer(device, it.second->getVkVertexBuffer(), nullptr);
+		vkFreeMemory(device, it.second->getVkChunkVertexBufferMemory(), nullptr);
+
+		vkDestroyBuffer(device, it.second->getVkIndicesBuffer(), nullptr);
+		vkFreeMemory(device, it.second->getVkChunkIndicesBufferMemory(), nullptr);
+	}
+}
+
+void VulkanApp::scheduleChunkDestroy(Chunk* c) {
+    deleteQueue.push_back({c->getVkVertexBuffer(), c->getVkIndicesBuffer(),
+                         c->getVkChunkVertexBufferMemory(), c->getVkChunkIndicesBufferMemory(),
+                         MAX_FRAMES_IN_FLIGHT + 1});
+    c->releaseVkHandles();
 }

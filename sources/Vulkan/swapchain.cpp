@@ -1,4 +1,6 @@
+#include "VoxGui.hpp"
 #include "ft_vox.hpp"
+#include <algorithm>
 
 SwapChainSupportDetails VulkanApp::querySwapChainSupport(VkPhysicalDevice device)
 {
@@ -137,11 +139,19 @@ void VulkanApp::createSwapChain()
 
 	swapChainImageFormat = surfaceFormat.format;
 	swapChainExtent = extent;
+
+	VoxGui::Instance       = instance;
+	VoxGui::PhysicalDevice = physicalDevice;
+	VoxGui::Device         = device;
+	VoxGui::QueueFamily    = indices.graphicsFamily.value();
+	VoxGui::Queue          = graphicsQueue;
 }
 
 void VulkanApp::createImageViews()
 {
 	swapChainImageViews.resize(swapChainImages.size());
+
+	VoxGui::MinImageCount = swapChainImages.size();
 
 	for (uint32_t i = 0; i < swapChainImages.size(); i++) {
 		swapChainImageViews[i] = createImageView(swapChainImages[i], swapChainImageFormat, VK_IMAGE_ASPECT_COLOR_BIT, 1, 1);
@@ -220,9 +230,8 @@ void VulkanApp::createRenderPass()
 	if (vkCreateRenderPass(device, &renderPassInfo, nullptr, &renderPass) != VK_SUCCESS) {
 		throw std::runtime_error("failed to create render pass!");
 	}
+	VoxGui::RenderPass = renderPass;
 }
-
-
 
 
 VkExtent2D VulkanApp::chooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilities) {

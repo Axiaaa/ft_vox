@@ -2,7 +2,14 @@
 # define VULKAN_HPP
 
 # include "Camera.hpp"
+# include "World.hpp"
+#include "glm/fwd.hpp"
 # include "glm_inc.hpp"
+# include "Vertex.hpp"
+
+#include <GLFW/glfw3.h>
+# include <optional>
+# include <vulkan/vulkan_core.h>
 
 const std::vector<const char*> validationLayers = {
 	"VK_LAYER_KHRONOS_validation"
@@ -40,10 +47,17 @@ struct UniformBufferObject {
 	alignas(16) glm::mat4 proj;
 };
 
+struct PendingDelete {
+    VkBuffer vertexBuf, indexBuf;
+    VkDeviceMemory vertexMem, indexMem;
+    uint32_t framesLeft;
+};
+
 class VulkanApp
 {
 	private:
 		GLFWwindow						*window;
+		std::vector<PendingDelete>		deleteQueue;
 
 		uint32_t						currentFrame;
 		uint32_t						mipLevels;
@@ -51,45 +65,41 @@ class VulkanApp
 		VkInstance						instance;
 		VkDebugUtilsMessengerEXT		debugMessenger;
 		VkSurfaceKHR					surface;
-		
+
 		VkPhysicalDevice				physicalDevice;
 		VkSampleCountFlagBits			msaaSamples;
 		VkDevice						device;
-		
+
 		VkQueue							graphicsQueue;
 		VkQueue							presentQueue;
-		
+
 		VkSwapchainKHR					swapChain;
 		VkFormat						swapChainImageFormat;
 		VkExtent2D						swapChainExtent;
-		
+
 		VkRenderPass					renderPass;
 		VkDescriptorPool				descriptorPool;
 		VkDescriptorSetLayout			descriptorSetLayout;
 		VkPipelineLayout				pipelineLayout;
 		VkPipeline						graphicsPipeline;
-		
+
 		VkCommandPool					commandPool;
 
 		VkImage							colorImage;
 		VkDeviceMemory					colorImageMemory;
 		VkImageView						colorImageView;
-		
+
 		VkImage							depthImage;
 		VkDeviceMemory					depthImageMemory;
 		VkImageView						depthImageView;
-		
+
 
 		uint32_t						_layerCount;
 		VkImage							textureImage;
 		VkDeviceMemory					textureImageMemory;
 		VkImageView						textureImageView;
 		VkSampler						textureSampler;
-		VkBuffer						vertexBuffer;
-		VkDeviceMemory					vertexBufferMemory;
-		VkBuffer						indexBuffer;
-		VkDeviceMemory					indexBufferMemory;
-		
+
 		std::vector<Vertex>				vertices;
 		std::vector<uint32_t>			indices;
 
@@ -148,7 +158,7 @@ class VulkanApp
 		void createCommandBuffers();
 		VkCommandBuffer beginSingleTimeCommands();
 		void endSingleTimeCommands(VkCommandBuffer commandBuffer);
-		void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex);
+		void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex, World *world, Camera* camera);
 
 		//ressources.cpp
 		void createColorResources();
@@ -164,13 +174,12 @@ class VulkanApp
 		void generateMipmaps(VkImage image, VkFormat imageFormat, int32_t texWidth, int32_t texHeight, uint32_t mipLevels);
 
 		//voxel.cpp -> Code métier donc hors de la classe vulkan
-		void	loadVoxels();
 		// void	loadVoxel(glm::vec3 pos, std::unordered_map<Vertex, uint32_t>& uniqueVertices);
 
 
 		//buffers.cpp
-		void createVertexBuffer();
-		void createIndexBuffer();
+		// void createVertexBuffer();
+		// void createIndexBuffer();
 		void createUniformBuffers();
 		void updateUniformBuffer(uint32_t currentImage, Camera* camera);
 		void copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size);
@@ -180,17 +189,24 @@ class VulkanApp
 		void createDescriptorSetLayout();
 		void createDescriptorPool();
 		void createDescriptorSets();
-		
+
 		//sync.cpp
 		void createSyncObjects();
 
+
+		void collectDeleteQueue();
 
 	public:
 		VulkanApp(GLFWwindow *w);
 		VulkanApp();
 		~VulkanApp();
 
-		void	drawFrame(Camera* camera);
+		void	freeVkWorld(World *world);
+		void	drawFrame(Camera* camera, World *world);
+		void	vkCreateChunkBuffers(Chunk* chunk);
+		void	scheduleChunkDestroy(Chunk* c);
+		void	deleteOldChunks(glm::ivec2 pos, std::unordered_map<glm::ivec2, Chunk *> chunks);
+		VkExtent2D getSwapChainExtent() { return this->swapChainExtent; };
 		void	vkWait();
 };
 
