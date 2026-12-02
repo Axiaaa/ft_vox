@@ -68,7 +68,6 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 				_ready.push_back(c);
 			});
 	}
-	std::cout << std::endl;
 	return done;
 }
 
@@ -114,11 +113,11 @@ Chunk *World::getChunk(glm::ivec2 coords) const {
 
 const std::vector<Chunk*>& World::getAllVisibleChunks(Camera* camera, VkExtent2D extent)
 {
-	// Frustum frustum = camera->frustumFromMatrix(extent);
+	Frustum frustum = camera->frustumFromMatrix(extent);
 	_visibleChunks.clear();
 
 	for (auto& [coord, chunk] : _chunks)
-		// if (chunk->aabb.isOnFrustum(frustum))
+		if (chunk->aabb.isOnFrustum(frustum))
 			_visibleChunks.push_back(chunk);
 
 	return _visibleChunks;

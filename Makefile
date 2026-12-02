@@ -39,6 +39,8 @@ LST_SRCS			=	main.cpp						\
 						utils.cpp						\
 						Chunk.cpp						\
 						World.cpp						\
+						Plane.cpp						\
+						AABB.cpp						\
 						librairies/imgui/imgui.cpp 			\
 						librairies/imgui/imgui_demo.cpp 	\
 						librairies/imgui/imgui_draw.cpp 	\
