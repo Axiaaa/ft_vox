@@ -72,6 +72,15 @@ static const glm::vec3 faceCorners[6][4] = {
 static const glm::vec2 faceUVs[4] = {T_A, T_B, T_C, T_D};
 static const int quadIdx[6] = {0, 2, 1, 0, 3, 2};
 
+static const int skip[6] = {
+	2, // Front
+	0, // Right
+	2, // Back
+	0, // Left
+	1, // Top (y = 1)
+	1, // Bottom (y = 0)
+};
+
 inline const std::vector<glm::vec2> texture_mapping = {T_A, T_C, T_B, T_A, T_D, T_C}; // Texture coordinates for each face
 
 

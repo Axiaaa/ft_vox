@@ -33,7 +33,6 @@ std::vector<glm::ivec2> World::getCoordsInCircleOrder(glm::ivec2 center)
 		for (auto coord: coord_vec)
 			final.push_back(coord);
 	}
-	std::cout <<std::endl;
 	return final;
 }
 
@@ -63,7 +62,8 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 		if (claimed)
 			_chunkGenThreadPool.enqueue([this, coord, vkApp] {
 				Chunk* c = new Chunk(coord);
-				c->meshing();
+				// c->meshing();
+				c->greedyMeshing();
 				std::lock_guard<std::mutex> lock(_genChunksMutex);
 				_ready.push_back(c);
 			});
