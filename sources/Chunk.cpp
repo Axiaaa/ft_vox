@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/02 18:40:45 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/04 18:20:24 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,19 +14,28 @@
 #include "Vertex.hpp"
 # include "ft_vox.hpp"
 #include <vulkan/vulkan_core.h>
+#include <glm/gtc/noise.hpp>
+#include <iostream>
 
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
-	srand(time(NULL));
 	for (int z = 0; z < CHUNK_SIZE; z++)
-	for (int y = 0; y < 256; y++)
-	for (int x = 0; x < CHUNK_SIZE; x++)
 	{
-		if (y < 250)
-			_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = random() % 2 + 2;
-			// _blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = 1;
-		else
-			_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = 0;
+		for (int x = 0; x < CHUNK_SIZE; x++)
+		{
+			glm::vec2 vec2(glm::vec2(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z) * 0.03f);
+			int perlin_y = (glm::perlin(vec2) + 1) / 2 * CHUNK_HEIGHT / 5;
+			for (int y = 40; y < perlin_y; y++)
+				_blocks[x + (y * CHUNK_SIZE) + (z * CHUNK_SIZE * CHUNK_HEIGHT)] = VOXEL_BASALT;//TODO: Water
+			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
+			{
+				glm::vec3 vec(glm::vec3(coords.x * CHUNK_SIZE + x, y, coords.y * CHUNK_SIZE + z) * 0.005f);
+				int perlin = (glm::perlin(vec) + 1) / 2 * nb_textures;
+				if (perlin >= nb_textures)
+					perlin--;
+				_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = perlin + 1;
+			}
+		}
 	}
 }
 
@@ -171,7 +180,7 @@ void Chunk::greedyMeshing()
 						v.pos      = glm::vec3(coords.x * CHUNK_SIZE, 0, coords.y * CHUNK_SIZE) + glm::vec3(faceCorners[face][i].x ? max.x : min.x, faceCorners[face][i].y ? max.y : min.y, faceCorners[face][i].z ? max.z : min.z);
 						v.texCoord = faceUVs[i];
 						if (skip[face] == 0)
-							v.texCoord *= glm::vec2(size.y, size.z);
+							v.texCoord *= glm::vec2(size.z, size.y);
 						else if (skip[face] == 1)
 							v.texCoord *= glm::vec2(size.x, size.z);
 						else if (skip[face] == 2)

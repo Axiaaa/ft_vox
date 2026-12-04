@@ -36,7 +36,10 @@ inline const std::vector<std::vector<unsigned char>>	voxelsTextures = {
 	{0, 0, 0, 0, 0, 0}, // Dirt
 	{1, 1, 1, 1, 0, 0}, // Grass
 	{2, 2, 2, 2, 2, 2}, // Basalt
+	{3, 3, 3, 3, 3, 3}  // Pumpkin
 };
+
+inline const int nb_textures = voxelsTextures.size() - 1;
 
 typedef enum e_voxel_type
 {
@@ -44,6 +47,7 @@ typedef enum e_voxel_type
 	VOXEL_DIRT,
 	VOXEL_GRASS,
 	VOXEL_BASALT,
+	VOXEL_PUMPKIN
 }	t_voxel_type;
 
 inline const glm::vec3								color({0, 0, 0});
