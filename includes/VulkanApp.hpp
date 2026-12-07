@@ -48,9 +48,9 @@ struct UniformBufferObject {
 };
 
 struct PendingDelete {
-    VkBuffer vertexBuf, indexBuf;
-    VkDeviceMemory vertexMem, indexMem;
-    uint32_t framesLeft;
+	VkBuffer vertexBuf, indexBuf;
+	VkDeviceMemory vertexMem, indexMem;
+	uint32_t framesLeft;
 };
 
 class VulkanApp
@@ -114,6 +114,15 @@ class VulkanApp
 		std::vector<VkSemaphore>		imageAvailableSemaphores;
 		std::vector<VkSemaphore>		renderFinishedSemaphores;
 		std::vector<VkFence>			inFlightFences;
+
+		VkImage							skyboxImage;
+		VkDeviceMemory					skyboxImageMemory;
+		VkImageView						skyboxImageView;
+		VkSampler						skyboxSampler;
+		VkDescriptorSetLayout			skyboxDescriptorSetLayout;
+		VkDescriptorSet					skyboxDescriptorSet;
+		VkPipelineLayout				skyboxPipelineLayout;
+		VkPipeline						skyboxPipeline;
 
 		//instance.cpp
 		void createInstance();
@@ -195,6 +204,11 @@ class VulkanApp
 
 
 		void collectDeleteQueue();
+
+		//Skybox
+		void createSkyboxImage();
+		void createSkyboxDescriptors();
+		void createSkyboxPipeline();
 
 	public:
 		VulkanApp(GLFWwindow *w);
