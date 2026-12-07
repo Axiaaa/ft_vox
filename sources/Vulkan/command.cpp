@@ -76,9 +76,21 @@ void	VulkanApp::recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imag
 		scissor.offset = {0, 0};
 		scissor.extent = swapChainExtent;
 		vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
+
+		glm::mat4 skyViewProj = camera->getProjMatrix(this->swapChainExtent);
+		skyViewProj[1][1] *= -1;
+		auto view =glm::mat4(glm::mat3(camera->getViewMatrix()));
+		skyViewProj *= view;
+
+		vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, skyboxPipeline);
+		vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
+			skyboxPipelineLayout, 0, 1, &skyboxDescriptorSet, 0, nullptr);
+		vkCmdPushConstants(commandBuffer, skyboxPipelineLayout,
+			VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(glm::mat4), &skyViewProj);
+		vkCmdDraw(commandBuffer, 36, 1, 0, 0);
+
 		vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, graphicsPipeline);
 		vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout, 0, 1, &descriptorSets[currentFrame], 0, nullptr);
-
 		VkDeviceSize offsets[] = {0};
 		size_t verticesNbr = 0;
 		auto visibleChunks = world->getAllVisibleChunks(camera, swapChainExtent);

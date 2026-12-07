@@ -28,6 +28,9 @@ VulkanApp::VulkanApp(GLFWwindow *w): window(w), currentFrame(0), physicalDevice(
 	createDescriptorSets();
 	createCommandBuffers();
 	createSyncObjects();
+	createSkyboxImage();
+	createSkyboxDescriptors();
+	createSkyboxPipeline();
 }
 
 VulkanApp::~VulkanApp()

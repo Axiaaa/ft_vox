@@ -6,7 +6,6 @@
 #include <vulkan/vulkan_core.h>
 #include <VulkanApp.hpp>
 #include <map>
-#include <iostream>
 
 std::vector<glm::ivec2> World::getCoordsInCircleOrder(glm::ivec2 center)
 {
@@ -46,9 +45,14 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 			_chunkInProgress.erase(c->coords);
 	}
 	for (auto it = done.begin(); it != done.end(); ) {
+		if (is_in_render_box((*it)->coords, center)) {
 			_chunks[(*it)->coords] = *it;
-			 vkApp->vkCreateChunkBuffers(*it);
+			vkApp->vkCreateChunkBuffers(*it);
 			++it;
+		} else {
+			delete *it;
+			it = done.erase(it);   // it now points to the next element
+		}
 	}
 	auto coords = getCoordsInCircleOrder(center);
 	for (auto coord: coords)
@@ -60,12 +64,16 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 			claimed = _chunkInProgress.insert(coord).second;
 		}
 		if (claimed)
-			_chunkGenThreadPool.enqueue([this, coord, vkApp] {
+			_chunkGenThreadPool.enqueue([this, coord, vkApp, center] {
 				Chunk* c = new Chunk(coord);
-				// c->meshing();
-				c->greedyMeshing();
-				std::lock_guard<std::mutex> lock(_genChunksMutex);
-				_ready.push_back(c);
+				if (World::is_in_render_box(center, c->coords)) {
+					c->greedyMeshing();
+					std::lock_guard<std::mutex> lock(_genChunksMutex);
+					_ready.push_back(c);
+				} else {
+					delete c;
+				}
+				
 			});
 	}
 	return done;
