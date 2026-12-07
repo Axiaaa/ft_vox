@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/07 14:49:18 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/07 18:21:47 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,7 @@
 
 const std::string MODEL_PATH = "viking_room.obj";
 const std::vector<std::string> TEXTURE_PATHS = {
+	"assets/textures/water.png",
 	"assets/textures/dirt.png",
 	"assets/textures/grass_block_side.png",
 	"assets/textures/basalt_side.png",

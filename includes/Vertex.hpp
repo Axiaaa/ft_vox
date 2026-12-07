@@ -32,18 +32,20 @@ typedef enum e_faces
 }	t_faces;
 
 inline const std::vector<std::vector<unsigned char>>	voxelsTextures = {
-	{0, 0, 0, 0, 0, 0}, // Air
-	{0, 0, 0, 0, 0, 0}, // Dirt
-	{1, 1, 1, 1, 0, 4}, // Grass
-	{2, 2, 2, 2, 2, 2}, // Basalt
-	{3, 3, 3, 3, 3, 3}  // Pumpkin
+	{}, // Air
+	{0, 0, 0, 0, 0, 0}, // Water
+	{1, 1, 1, 1, 1, 1}, // Dirt
+	{2, 2, 2, 2, 1, 5}, // Grass
+	{3, 3, 3, 3, 3, 3}, // Basalt
+	{4, 4, 4, 4, 4, 4}  // Pumpkin
 };
 
-inline const int nb_textures = voxelsTextures.size() - 1;
+inline const int nb_textures = voxelsTextures.size() - 2;
 
 typedef enum e_voxel_type
 {
 	AIR,
+	VOXEL_WATER,
 	VOXEL_DIRT,
 	VOXEL_GRASS,
 	VOXEL_BASALT,
