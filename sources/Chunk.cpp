@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/07 18:25:11 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/07 19:06:42 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ glm::vec2 get_seed_offsets(unsigned long long int seed)
 
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
-	int base = 220;
+	int base = 150;
 	float biome_frequency = 0.001f;
 	unsigned long long int seed = 123456;
 	glm::vec2 seed_offsets = get_seed_offsets(seed);
@@ -117,6 +117,28 @@ static int find_max_j(int unused_axe, const glm::ivec3& max)
 	return max.z;
 }
 
+static glm::ivec3 get_min(int i, int j, int depth, int unused_axe)
+{
+	if (unused_axe == 0)
+		return glm::ivec3(depth, i, j);
+	if (unused_axe == 1)
+		return glm::ivec3(i, depth, j);
+	if (unused_axe == 2)
+		return glm::ivec3(i, j, depth);
+	throw std::runtime_error("Invalid unused axe in get_min");
+}
+
+const uint8_t&	Chunk::getGoodVoxel(int i, int j, int depth, int unused_axe) const
+{
+	if (unused_axe == 0)
+		return getVoxel(depth, i, j);
+	if (unused_axe == 1)
+		return getVoxel(i, depth, j);
+	if (unused_axe == 2)
+		return getVoxel(i, j, depth);
+	throw std::runtime_error("Invalid unused axe in getGoodVoxel");
+}
+
 void Chunk::greedyMeshing()
 {
 	for (unsigned char face = 0; face < 6; face++)
@@ -131,13 +153,7 @@ void Chunk::greedyMeshing()
 			{
 				for (int i = 0; i < size_i; i++)
 				{
-					glm::ivec3 min;
-					if (unused_axe == 0)
-						min = glm::ivec3(depth, i, j);
-					else if (unused_axe == 1)
-						min = glm::ivec3(i, depth, j);
-					else if (unused_axe == 2)
-						min = glm::ivec3(i, j, depth);
+					glm::ivec3 min = get_min(i, j, depth, unused_axe);
 					uint8_t mask = getVisibleFaces(min.x, min.y, min.z);
 					if (!mask)
 						continue;
@@ -149,21 +165,15 @@ void Chunk::greedyMeshing()
 					for (int m_i = i; m_i < size_i && !stop; m_i++)
 					{
 						int next_voxel_type;
-						if (unused_axe == 0)
-							next_voxel_type = getVoxel(depth, m_i, j);
-						else if (unused_axe == 1)
-							next_voxel_type = getVoxel(m_i, depth, j);
-						else if (unused_axe == 2)
-							next_voxel_type = getVoxel(m_i, j, depth);
+						next_voxel_type = getGoodVoxel(m_i, j, depth, unused_axe);
 						if (visited[j][m_i] || next_voxel_type != voxel_type)
 							stop = true;
-						if (!stop)
-						{
-							if (unused_axe == 0)
-								max.y = m_i;
-							else
-								max.x = m_i;
-						}
+						if (stop)
+							break;
+						if (unused_axe == 0)
+							max.y = m_i;
+						else
+							max.x = m_i;
 					}
 					stop = false;
 					for (int m_j = j; m_j < size_j && !stop; m_j++)
@@ -171,22 +181,16 @@ void Chunk::greedyMeshing()
 						for (int m_i = i; m_i <= find_max_i(unused_axe, max) && !stop; m_i++)
 						{
 							int next_voxel_type;
-							if (unused_axe == 0)
-								next_voxel_type = getVoxel(depth, m_i, m_j);
-							else if (unused_axe == 1)
-								next_voxel_type = getVoxel(m_i, depth, m_j);
-							else if (unused_axe == 2)
-								next_voxel_type = getVoxel(m_i, m_j, depth);
+							next_voxel_type = getGoodVoxel(m_i, m_j, depth, unused_axe);
 							if (visited[m_j][m_i] || next_voxel_type != voxel_type)
 								stop = true;
 						}
-						if (!stop)
-						{
-							if (unused_axe == 2)
-								max.y = m_j;
-							else
-								max.z = m_j;
-						}
+						if (stop)
+							break;
+						if (unused_axe == 2)
+							max.y = m_j;
+						else
+							max.z = m_j;
 					}
 					max += glm::ivec3(1, 1, 1);
 					glm::vec3 size = max - min;

@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:34:11 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/03 18:10:07 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/07 18:52:26 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,6 +64,8 @@ class Chunk: ChunkMesh
 		{
 			return _blocks[x + (y * CHUNK_SIZE) + (z * CHUNK_SIZE * CHUNK_HEIGHT)];
 		}
+
+		const uint8_t&	getGoodVoxel(int i, int j, int depth, int unused_axe) const;
 
 };
 
