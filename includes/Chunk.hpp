@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:34:11 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/07 18:52:26 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/07 20:01:05 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,16 @@ class Chunk: ChunkMesh
 		}
 
 		const uint8_t&	getGoodVoxel(int i, int j, int depth, int unused_axe) const;
+		void	testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type);
+		void	testVoxels_j(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_j, int voxel_type);
+		void	updateBuffers(const glm::ivec3& min, const glm::ivec3& max, const glm::ivec2& coords, int face, int voxel_type);
 
 };
+
+int find_unused_axe(int face);
+int find_max_i(int unused_axe, const glm::ivec3& max);
+int find_max_j(int unused_axe, const glm::ivec3& max);
+glm::ivec3 get_min(int i, int j, int depth, int unused_axe);
+Vertex calculate_vertex(const glm::ivec2& coords, int face, int i, const glm::ivec3& min, const glm::ivec3& max, int voxel_type, const glm::vec3& size);
 
 #endif

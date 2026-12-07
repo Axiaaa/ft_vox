@@ -6,7 +6,7 @@
 #    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/11/02 19:04:12 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/12/07 19:38:04 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,38 +14,39 @@ NAME				=	ft_vox
 DIR_SRCS			=	sources
 DIR_OBJS_RELEASE	=	.objects
 DIR_OBJS_DEBUG		=	.objects_debug
-DIR_INCS			=	includes \
-						librairies/imgui \
+DIR_INCS			=	includes 			\
+						librairies/imgui 	\
 						librairies/imgui/backends
 DIR_LIBS			=	librairies
 DIR_SHADERS			=	shaders
-LST_SRCS			=	main.cpp						\
-						Vulkan/VulkanApp.cpp			\
-						Vulkan/buffer.cpp				\
-						Vulkan/command.cpp				\
-						Vulkan/descriptor.cpp			\
-						Vulkan/device.cpp				\
-						Vulkan/image.cpp				\
-						Vulkan/instance.cpp				\
-						Vulkan/pipeline.cpp				\
-						Vulkan/ressources.cpp			\
-						Vulkan/surface.cpp				\
-						Vulkan/swapchain.cpp			\
-						Vulkan/sync.cpp					\
-						Vulkan/texture.cpp				\
-						Ft_vox.cpp						\
-						Camera.cpp						\
-						events.cpp						\
-						utils.cpp						\
-						Chunk.cpp						\
-						World.cpp						\
-						Plane.cpp						\
-						AABB.cpp						\
-						librairies/imgui/imgui.cpp 			\
-						librairies/imgui/imgui_demo.cpp 	\
-						librairies/imgui/imgui_draw.cpp 	\
-						librairies/imgui/imgui_tables.cpp	\
-						librairies/imgui/imgui_widgets.cpp	\
+LST_SRCS			=	main.cpp										\
+						Vulkan/VulkanApp.cpp							\
+						Vulkan/buffer.cpp								\
+						Vulkan/command.cpp								\
+						Vulkan/descriptor.cpp							\
+						Vulkan/device.cpp								\
+						Vulkan/image.cpp								\
+						Vulkan/instance.cpp								\
+						Vulkan/pipeline.cpp								\
+						Vulkan/ressources.cpp							\
+						Vulkan/surface.cpp								\
+						Vulkan/swapchain.cpp							\
+						Vulkan/sync.cpp									\
+						Vulkan/texture.cpp								\
+						Ft_vox.cpp										\
+						Camera.cpp										\
+						events.cpp										\
+						utils.cpp										\
+						Chunk.cpp										\
+						World.cpp										\
+						Plane.cpp										\
+						AABB.cpp										\
+						greedy_meshing.cpp								\
+						librairies/imgui/imgui.cpp 						\
+						librairies/imgui/imgui_demo.cpp 				\
+						librairies/imgui/imgui_draw.cpp 				\
+						librairies/imgui/imgui_tables.cpp				\
+						librairies/imgui/imgui_widgets.cpp				\
 						librairies/imgui/backends/imgui_impl_glfw.cpp 	\
 						librairies/imgui/backends/imgui_impl_vulkan.cpp
 
