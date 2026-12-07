@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/04 18:20:24 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/07 16:41:50 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,25 +16,42 @@
 #include <vulkan/vulkan_core.h>
 #include <glm/gtc/noise.hpp>
 #include <iostream>
+#include <random>
+#include <cstdint>
+#include <glm/glm.hpp>
+
+glm::vec2 get_seed_offsets(unsigned long long int seed)
+{
+	std::mt19937_64 rng(seed);
+	std::uniform_real_distribution<float> dist(0.0f, 10000.0f);
+
+	return (glm::vec2(dist(rng), dist(rng)));
+}
 
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
+	int base = 150;
+	float biome_frequency = 0.001f;
+	unsigned long long int seed = 123456;
+	glm::vec2 seed_offsets = get_seed_offsets(seed);
+	std::tuple<float, int> frequencies[5] = {{0, 0}, {0.03f, 25}, {0.01f, 10}, {0.05f, 100}, {0.001f, 50}};
 	for (int z = 0; z < CHUNK_SIZE; z++)
 	{
 		for (int x = 0; x < CHUNK_SIZE; x++)
 		{
-			glm::vec2 vec2(glm::vec2(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z) * 0.03f);
-			int perlin_y = (glm::perlin(vec2) + 1) / 2 * CHUNK_HEIGHT / 5;
-			for (int y = 40; y < perlin_y; y++)
-				_blocks[x + (y * CHUNK_SIZE) + (z * CHUNK_SIZE * CHUNK_HEIGHT)] = VOXEL_BASALT;//TODO: Water
+			glm::vec2 vec2_to_perlin(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z);
+
+			vec2_to_perlin *= biome_frequency;
+			vec2_to_perlin += seed_offsets;
+			int biome = (glm::perlin(vec2_to_perlin) + 1) * 0.5f * nb_textures;
+			if (biome < nb_textures)
+				biome++;
+			glm::vec2 vec2(glm::vec2(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z) * static_cast<float>(std::get<0>(frequencies[biome])));
+			int perlin_y = base - (glm::perlin(vec2)) / 2 * std::get<1>(frequencies[biome]);
+			// for (int y = 40; y < perlin_y; y++)
+			// 	_blocks[x + (y * CHUNK_SIZE) + (z * CHUNK_SIZE * CHUNK_HEIGHT)] = VOXEL_BASALT;//TODO: Water
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
-			{
-				glm::vec3 vec(glm::vec3(coords.x * CHUNK_SIZE + x, y, coords.y * CHUNK_SIZE + z) * 0.005f);
-				int perlin = (glm::perlin(vec) + 1) / 2 * nb_textures;
-				if (perlin >= nb_textures)
-					perlin--;
-				_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = perlin + 1;
-			}
+				_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = biome;
 		}
 	}
 }

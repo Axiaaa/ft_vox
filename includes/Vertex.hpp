@@ -34,7 +34,7 @@ typedef enum e_faces
 inline const std::vector<std::vector<unsigned char>>	voxelsTextures = {
 	{0, 0, 0, 0, 0, 0}, // Air
 	{0, 0, 0, 0, 0, 0}, // Dirt
-	{1, 1, 1, 1, 0, 0}, // Grass
+	{1, 1, 1, 1, 0, 4}, // Grass
 	{2, 2, 2, 2, 2, 2}, // Basalt
 	{3, 3, 3, 3, 3, 3}  // Pumpkin
 };
@@ -69,8 +69,8 @@ static const glm::vec3 faceCorners[6][4] = {
 	{B, F, G, C}, // Right
 	{F, E, H, G}, // Back
 	{E, A, D, H}, // Left
-	{D, C, G, H}, // Top (y = 1)
-	{E, F, B, A}, // Bottom (y = 0)
+	{D, C, G, H}, // Bottom
+	{E, F, B, A}, // Top
 };
 
 static const glm::vec2 faceUVs[4] = {T_A, T_B, T_C, T_D};
@@ -81,8 +81,8 @@ static const int skip[6] = {
 	0, // Right
 	2, // Back
 	0, // Left
-	1, // Top (y = 1)
-	1, // Bottom (y = 0)
+	1, // Bottom
+	1, // Top
 };
 
 inline const std::vector<glm::vec2> texture_mapping = {T_A, T_C, T_B, T_A, T_D, T_C}; // Texture coordinates for each face

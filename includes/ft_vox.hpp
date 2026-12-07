@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/11/03 16:49:20 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/07 14:49:18 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,7 @@ const std::vector<std::string> TEXTURE_PATHS = {
 	"assets/textures/grass_block_side.png",
 	"assets/textures/basalt_side.png",
 	"assets/textures/carved_pumpkin.png",
+	"assets/blocks/grass_top.png"
 };
 
 extern bool			framebufferResized;
