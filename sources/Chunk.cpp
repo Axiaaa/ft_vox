@@ -30,7 +30,7 @@ glm::vec2 get_seed_offsets(unsigned long long int seed)
 
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
-	int base = 150;
+	int base = 220;
 	float biome_frequency = 0.001f;
 	unsigned long long int seed = 123456;
 	glm::vec2 seed_offsets = get_seed_offsets(seed);
