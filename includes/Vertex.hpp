@@ -17,40 +17,9 @@ static constexpr FaceConfig faceConfigs[6] =
     { 0, 2, 1 }, // RIGHT  (X, Z, Y)
     { 2, 0, 1 }, // BACK   (Z, X, Y)
     { 0, 2, 1 }, // LEFT   (X, Z, Y)
-    { 1, 0, 2 }, // TOP    (Y, X, Z)
-    { 1, 0, 2 }  // BOTTOM (Y, X, Z)
+    { 1, 0, 2 }, // BOTTOM (Y, X, Z)
+    { 1, 0, 2 }  // TOP    (Y, X, Z)
 };
-
-typedef enum e_faces
-{
-	FRONT,
-	RIGHT,
-	BACK,
-	LEFT,
-	TOP,
-	BOTTOM
-}	t_faces;
-
-inline const std::vector<std::vector<unsigned char>>	voxelsTextures = {
-	{}, // Air
-	{0, 0, 0, 0, 0, 0}, // Water
-	{1, 1, 1, 1, 1, 1}, // Dirt
-	{2, 2, 2, 2, 1, 5}, // Grass
-	{3, 3, 3, 3, 3, 3}, // Basalt
-	{4, 4, 4, 4, 4, 4}  // Pumpkin
-};
-
-inline const int nb_textures = voxelsTextures.size() - 2;
-
-typedef enum e_voxel_type
-{
-	AIR,
-	VOXEL_WATER,
-	VOXEL_DIRT,
-	VOXEL_GRASS,
-	VOXEL_BASALT,
-	VOXEL_PUMPKIN
-}	t_voxel_type;
 
 inline const glm::vec3								color({0, 0, 0});
 inline const glm::vec3								A({0, 0, 0});

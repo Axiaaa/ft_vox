@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 19:34:14 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/07 19:43:35 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/09 15:32:00 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 #include <iostream>
 #include "Vertex.hpp"
 #include "Chunk.hpp"
+#include "ft_vox.hpp"
 
 static glm::vec2 get_face_size(int unused_axe, const glm::vec3& size)
 {
