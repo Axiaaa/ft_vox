@@ -102,11 +102,12 @@ const uint8_t&	Chunk::getGoodVoxel(int i, int j, int depth, int unused_axe) cons
 	throw std::runtime_error("Invalid unused axe in getGoodVoxel");
 }
 
-void	Chunk::testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type)
+void	Chunk::testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type, int face)
 {
 	for (int m_i = i; m_i < size_i; m_i++)
-	{
-		if (visited[j][m_i] || getGoodVoxel(m_i, j, depth, unused_axe) != voxel_type)
+	{	
+		auto son = get_min(m_i, j, depth, unused_axe);
+		if (visited[j][m_i] || getGoodVoxel(m_i, j, depth, unused_axe) != voxel_type || !(getVisibleFaces(son.x, son.y, son.z) & (1 << face)))
 			return;
 		if (unused_axe == 0)
 			max.y = m_i;
@@ -115,13 +116,15 @@ void	Chunk::testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& ma
 	}
 }
 
-void	Chunk::testVoxels_j(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_j, int voxel_type)
+void	Chunk::testVoxels_j(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_j, int voxel_type, int face)
 {
 	for (int m_j = j; m_j < size_j; m_j++)
 	{
-		for (int m_i = i; m_i <= find_max_i(unused_axe, max); m_i++)
-			if (visited[m_j][m_i] || getGoodVoxel(m_i, m_j, depth, unused_axe) != voxel_type)
+		for (int m_i = i; m_i <= find_max_i(unused_axe, max); m_i++) {
+			auto son = get_min(m_i, m_j, depth, unused_axe);
+			if (visited[m_j][m_i] || getGoodVoxel(m_i, m_j, depth, unused_axe) != voxel_type || !(getVisibleFaces(son.x, son.y, son.z) & (1 << face)))
 				return;
+		}
 		if (unused_axe == 2)
 			max.y = m_j;
 		else
@@ -162,8 +165,8 @@ void Chunk::greedyMeshing()
 					int voxel_type = getVoxel(max.x, max.y, max.z);
 					if (voxel_type == AIR || visited[j][i] || !(mask & (1 << face)))
 						continue;
-					testVoxels_i(i, j, depth, unused_axe, max, visited, size_i, voxel_type);
-					testVoxels_j(i, j, depth, unused_axe, max, visited, size_j, voxel_type);
+					testVoxels_i(i, j, depth, unused_axe, max, visited, size_i, voxel_type, face);
+					testVoxels_j(i, j, depth, unused_axe, max, visited, size_j, voxel_type, face);
 					max += glm::ivec3(1, 1, 1);
 					updateBuffers(min, max, coords, face, voxel_type);
 					for (int m_j = j; m_j < find_max_j(unused_axe, max); m_j++)

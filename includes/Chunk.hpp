@@ -66,8 +66,8 @@ class Chunk: ChunkMesh
 		}
 
 		const uint8_t&	getGoodVoxel(int i, int j, int depth, int unused_axe) const;
-		void	testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type);
-		void	testVoxels_j(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_j, int voxel_type);
+		void	testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type, int face);
+		void	testVoxels_j(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_j, int voxel_type, int face);
 		void	updateBuffers(const glm::ivec3& min, const glm::ivec3& max, const glm::ivec2& coords, int face, int voxel_type);
 
 };

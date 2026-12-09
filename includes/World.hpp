@@ -18,9 +18,10 @@ class VulkanApp;
 class World {
 
 	private:
-		std::mutex                        		_genChunksMutex;
-		std::mutex                        		_deleteChunkMutex;
-		std::vector<Chunk*> 					_ready;
+		std::mutex								_genChunksMutex;
+		std::mutex								_deleteChunkMutex;
+		std::vector<Chunk*>							_cache;
+	std::vector<Chunk*>							_ready;
 		std::unordered_set<glm::ivec2>			_chunkInProgress;
 		std::unordered_map<glm::ivec2, Chunk*>	_chunks; //finished
 		std::vector<Chunk*>						 _visibleChunks;
