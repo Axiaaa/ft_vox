@@ -22,7 +22,7 @@ void	VulkanApp::pickPhysicalDevice()
 	vkEnumeratePhysicalDevices(instance, &deviceCount, nullptr);
 
 	if (deviceCount == 0) {
-		throw std::runtime_error("failed to find GPUs with Vulkan support!");
+		exitWithError("failed to find GPUs with Vulkan support!");
 	}
 
 	std::vector<VkPhysicalDevice> devices(deviceCount);
@@ -47,7 +47,7 @@ void	VulkanApp::pickPhysicalDevice()
 	}
 
 	if (physicalDevice == VK_NULL_HANDLE)
-		throw std::runtime_error("failed to find a suitable GPU!");
+		exitWithError("failed to find a suitable GPU!");
 
 	VkPhysicalDeviceProperties props;
 	vkGetPhysicalDeviceProperties(physicalDevice, &props);
@@ -100,7 +100,7 @@ void VulkanApp::createLogicalDevice() {
 	}
 
 	if (vkCreateDevice(physicalDevice, &createInfo, nullptr, &device) != VK_SUCCESS) {
-		throw std::runtime_error("failed to create logical device!");
+		exitWithError("failed to create logical device!");
 	}
 
 	vkGetDeviceQueue(device, indices.graphicsFamily.value(), 0, &graphicsQueue);
@@ -203,5 +203,6 @@ uint32_t VulkanApp::findMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags pr
 		}
 	}
 
-	throw std::runtime_error("failed to find suitable memory type!");
+	exitWithError("failed to find suitable memory type!");
+	return 0;
 }

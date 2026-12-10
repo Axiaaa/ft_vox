@@ -210,10 +210,13 @@ class VulkanApp
 		void createSkyboxDescriptors();
 		void createSkyboxPipeline();
 
+		void exitWithError(const std::string& message);
+
 	public:
 		VulkanApp(GLFWwindow *w);
 		VulkanApp();
 		~VulkanApp();
+		void cleanup();
 
 		void	freeVkWorld(World *world);
 		void	drawFrame(Camera* camera, World *world);

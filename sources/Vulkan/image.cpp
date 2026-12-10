@@ -15,7 +15,7 @@ VkImageView VulkanApp::createImageView(VkImage image, VkFormat format, VkImageAs
 
 	VkImageView imageView;
 	if (vkCreateImageView(device, &viewInfo, nullptr, &imageView) != VK_SUCCESS) {
-		throw std::runtime_error("failed to create image view!");
+		exitWithError("failed to create image view!");
 	}
 
 	return imageView;
@@ -39,7 +39,7 @@ void VulkanApp::createImage(uint32_t width, uint32_t height, uint32_t mipLevels,
 	imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
 	if (vkCreateImage(device, &imageInfo, nullptr, &image) != VK_SUCCESS) {
-		throw std::runtime_error("failed to create image!");
+		exitWithError("failed to create image!");
 	}
 
 	VkMemoryRequirements memRequirements;
@@ -51,7 +51,7 @@ void VulkanApp::createImage(uint32_t width, uint32_t height, uint32_t mipLevels,
 	allocInfo.memoryTypeIndex = findMemoryType(memRequirements.memoryTypeBits, properties);
 
 	if (vkAllocateMemory(device, &allocInfo, nullptr, &imageMemory) != VK_SUCCESS) {
-		throw std::runtime_error("failed to allocate image memory!");
+		exitWithError("failed to allocate image memory!");
 	}
 
 	vkBindImageMemory(device, image, imageMemory, 0);
@@ -90,7 +90,7 @@ void VulkanApp::transitionImageLayout(VkImage image, VkFormat format, VkImageLay
 		sourceStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
 		destinationStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
 	} else {
-		throw std::invalid_argument("unsupported layout transition!");
+		exitWithError("unsupported layout transition!");
 	}
 
 	vkCmdPipelineBarrier(
@@ -136,7 +136,7 @@ VkShaderModule VulkanApp::createShaderModule(const std::vector<char>& code)
 
 	VkShaderModule shaderModule;
 	if (vkCreateShaderModule(device, &createInfo, nullptr, &shaderModule) != VK_SUCCESS) {
-		throw std::runtime_error("failed to create shader module!");
+		exitWithError("failed to create shader module!");
 	}
 
 	return shaderModule;

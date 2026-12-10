@@ -114,10 +114,8 @@ Chunk *World::getChunk(glm::ivec2 coords) const {
   auto it = _chunks.find(coords);
   if (it != _chunks.end())
 	return it->second;
-  throw std::runtime_error(
-	  "The chunk you ask to get isn't in World::_chunk ! ");
+  return nullptr;
 };
-
 
 const std::vector<Chunk*>& World::getAllVisibleChunks(Camera* camera, VkExtent2D extent)
 {
