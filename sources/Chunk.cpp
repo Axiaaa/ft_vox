@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/10 16:33:05 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/10 18:28:21 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <map>
+#include <tuple>
 
 static glm::vec2 get_seed_offsets(unsigned long long int seed)
 {
@@ -110,6 +111,36 @@ static int select_biome_voxel(t_biome biome)
 	}
 }
 
+static t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets)
+{
+	int nb_levels = 3;
+	int continental = (glm::perlin(coords * noises_frequencies.at("continental") + seed_offsets) + 1) * 0.5f * nb_levels;
+	int temperature = (glm::perlin(coords * noises_frequencies.at("temperature") + seed_offsets) + 1) * 0.5f * nb_levels;
+	int humidity = (glm::perlin(coords * noises_frequencies.at("humidity") + seed_offsets) + 1) * 0.5f * nb_levels;
+	return select_biome(continental, temperature, humidity);
+}
+
+static int interpolate_amplitude(const glm::vec2& vec2_to_perlin, int amplitude, t_biome biome, glm::vec2 seed_offsets)
+{
+	std::map<t_biome, int> other_biomes;
+	for (int j = -10; j <= 10; j++)
+	{
+		for (int i = -10; i <= 10; i++)
+		{
+			int distance_squared = World::distance2(glm::vec2(i, j), glm::vec2(0, 0));
+			if (distance_squared > 10*10)
+				continue;
+			t_biome other_biome = calculate_biome(vec2_to_perlin + glm::vec2(i, j), seed_offsets);
+			if (biome == other_biome)
+				continue;
+			int other_amplitude = std::get<1>(biome_parameters.at(other_biome));
+			if (other_biomes.find(other_biome) == other_biomes.end() || distance_squared < std::get<1>(other_biomes.at(other_biome)))
+				other_biomes[other_biome] = std::tuple{other_amplitude, distance_squared};
+		}
+	}
+	// Handle biomes
+}
+
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
 	glm::vec2 seed_offsets = get_seed_offsets(SEED);
@@ -120,14 +151,11 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 		{
 			glm::vec2 vec2_to_perlin(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z);
 
-			int continental = (glm::perlin(vec2_to_perlin * noises_frequencies.at("continental") + seed_offsets) + 1) * 0.5f * nb_levels;
-			int temperature = (glm::perlin(vec2_to_perlin * noises_frequencies.at("temperature") + seed_offsets) + 1) * 0.5f * nb_levels;
-			int humidity = (glm::perlin(vec2_to_perlin * noises_frequencies.at("humidity") + seed_offsets) + 1) * 0.5f * nb_levels;
-			t_biome biome = select_biome(continental, temperature, humidity);
-			glm::vec2 vec2(glm::vec2(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z) * static_cast<float>(std::get<0>(biome_parameters.at(biome))));
-			int perlin_y = BASE - (glm::perlin(vec2) + 1) * 0.5f * std::get<1>(biome_parameters.at(biome));
-			// for (int y = base + 3; y < perlin_y; y++)
-			// 	_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = VOXEL_WATER;
+			t_biome biome = calculate_biome(vec2_to_perlin, seed_offsets);
+			glm::vec2 vec2(vec2_to_perlin * static_cast<float>(std::get<0>(biome_parameters.at(biome))));
+			int amplitude = std::get<1>(biome_parameters.at(biome));
+			amplitude = interpolate_amplitude(vec2_to_perlin, amplitude, biome, seed_offsets);
+			int perlin_y = BASE - (glm::perlin(vec2) + 1) * 0.5f * amplitude;
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
 				_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = select_biome_voxel(biome);
 		}

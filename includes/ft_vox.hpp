@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/10 16:29:12 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/10 18:05:38 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,7 +31,7 @@
 # define MAX_FRAMES_IN_FLIGHT 2
 # define BASE 150
 
-const unsigned long long int SEED = 42;
+const unsigned long long int SEED = 123456;
 
 const std::vector<std::string> TEXTURE_PATHS = {
 	"assets/textures/water.png",
