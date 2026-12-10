@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:34:11 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/09 15:09:21 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/10 15:52:00 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@
 # include <cstdint>
 
 # define CHUNK_SIZE 32
-# define CHUNK_HEIGHT 160
+# define CHUNK_HEIGHT 256
 
 class ChunkMesh {
 

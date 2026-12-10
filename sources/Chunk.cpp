@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/10 14:00:05 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/10 16:33:05 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,34 +32,80 @@ static glm::vec2 get_seed_offsets(unsigned long long int seed)
 static t_biome select_biome(int continental, int temperature, int humidity)
 {
 	if (continental == 0)
-		return BIOME_OCEAN;
+	{
+		if (temperature == 0)
+			return BIOME_FROZEN_OCEAN;
+		return BIOME_OCEAN;// Possibility to extend to different types of oceans
+	}
+	if (continental == 1)
+	{
+		if (temperature == 0)
+		{
+			if (humidity == 0)
+				return BIOME_TUNDRA;
+			if (humidity == 1)
+				return BIOME_SNOWY_PLAINS;
+			return BIOME_SNOWY_TAIGA;
+		}
+		if (temperature == 1)
+		{
+			if (humidity == 0)
+				return BIOME_DESERT;
+			if (humidity == 1)
+				return BIOME_PLAINS;
+			return BIOME_FOREST;
+		}
+		if (humidity == 0)
+			return BIOME_DESERT;
+		if (humidity == 1)
+			return BIOME_SAVANNA;
+		return BIOME_JUNGLE;
+	}
 	if (temperature == 0)
 	{
 		if (humidity == 0)
-			return BIOME_SNOWY_TUNDRA;
-		return BIOME_MOUNTAINS;
+			return BIOME_FROZEN_PEAKS;
+		if (humidity == 1)
+			return BIOME_SNOWY_MOUNTAINS;
+		return BIOME_SNOWY_TAIGA_MOUNTAINS;
 	}
 	if (temperature == 1)
 	{
 		if (humidity == 0)
-			return BIOME_DESERT;
-		else if (humidity == 1)
-			return BIOME_PLAINS;
-		return BIOME_FOREST;
+			return BIOME_ROCKY_MOUNTAINS;
+		if (humidity == 1)
+			return BIOME_MOUNTAINS;
+		return BIOME_FORESTED_MOUNTAINS;
 	}
-	return BIOME_DESERT;
+	if (humidity == 0)
+		return BIOME_BADLANDS;
+	if (humidity == 1)
+		return BIOME_ROCKY_MOUNTAINS;
+	return BIOME_JUNGLE_MOUNTAINS;
 }
 
 static int select_biome_voxel(t_biome biome)
 {
 	switch (biome)
 	{
-		case BIOME_PLAINS: return VOXEL_GRASS;
+		case BIOME_FROZEN_OCEAN: return VOXEL_ICE;
+		case BIOME_OCEAN: return VOXEL_WATER;// Adapt color
+		case BIOME_TUNDRA: return VOXEL_SNOW;
+		case BIOME_SNOWY_PLAINS: return VOXEL_SNOW;
+		case BIOME_SNOWY_TAIGA: return VOXEL_GRASS_SNOW;
 		case BIOME_DESERT: return VOXEL_SAND;
-		case BIOME_MOUNTAINS: return VOXEL_BASALT;
-		case BIOME_OCEAN: return VOXEL_WATER;
-		case BIOME_FOREST: return random() % 2 ? VOXEL_GRASS : VOXEL_DIRT;
-		case BIOME_SNOWY_TUNDRA: return VOXEL_SNOW;
+		case BIOME_PLAINS: return VOXEL_GRASS;
+		case BIOME_FOREST: return VOXEL_GRASS;// More dark green color?
+		case BIOME_SAVANNA: return VOXEL_GRASS;// More yellowish color?
+		case BIOME_JUNGLE: return VOXEL_GRASS;// More flashy green color?
+		case BIOME_FROZEN_PEAKS: return VOXEL_ICE;
+		case BIOME_SNOWY_MOUNTAINS: return VOXEL_SNOW;
+		case BIOME_SNOWY_TAIGA_MOUNTAINS: return VOXEL_SNOW;
+		case BIOME_ROCKY_MOUNTAINS: return VOXEL_BASALT;
+		case BIOME_MOUNTAINS: return VOXEL_GRASS_SNOW;
+		case BIOME_FORESTED_MOUNTAINS: return VOXEL_GRASS;
+		case BIOME_BADLANDS: return VOXEL_DIRT;
+		case BIOME_JUNGLE_MOUNTAINS: return VOXEL_GRASS;
 		default: return VOXEL_DIRT;
 	}
 }
