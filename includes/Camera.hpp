@@ -20,9 +20,9 @@
 
 # define FOV 80
 # define NEAR 0.1f
-# define FAR 1000.f
+# define FAR 10000.f
 # define SPEED 1
-# define MAX_SPEED 20 * SPEED
+# define MAX_SPEED 20* SPEED
 # define SENSITIVITY 0.003f
 # define DEFAULT_POS glm::vec3(0, -4.2f, 0)
 # define DEFAULT_DIR glm::vec3(0.0f, 0.0f, 1.0f)

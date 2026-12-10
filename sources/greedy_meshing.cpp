@@ -11,7 +11,6 @@
 /* ************************************************************************** */
 
 #include <glm/glm.hpp>
-#include <iostream>
 #include "Vertex.hpp"
 #include "Chunk.hpp"
 #include "ft_vox.hpp"
