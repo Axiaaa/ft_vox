@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/09 15:25:13 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/10 14:00:05 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,21 +55,18 @@ static int select_biome_voxel(t_biome biome)
 	switch (biome)
 	{
 		case BIOME_PLAINS: return VOXEL_GRASS;
-		case BIOME_DESERT: return VOXEL_DIRT;
+		case BIOME_DESERT: return VOXEL_SAND;
 		case BIOME_MOUNTAINS: return VOXEL_BASALT;
 		case BIOME_OCEAN: return VOXEL_WATER;
 		case BIOME_FOREST: return random() % 2 ? VOXEL_GRASS : VOXEL_DIRT;
-		case BIOME_SNOWY_TUNDRA: return random() % 2 ? VOXEL_DIRT : VOXEL_BASALT;
+		case BIOME_SNOWY_TUNDRA: return VOXEL_SNOW;
 		default: return VOXEL_DIRT;
 	}
 }
 
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
-	int base = 150;
-	float biome_frequency = 0.001f;
-	unsigned long long int seed = 123456;
-	glm::vec2 seed_offsets = get_seed_offsets(seed);
+	glm::vec2 seed_offsets = get_seed_offsets(SEED);
 	int nb_levels = 3;
 	for (int z = 0; z < CHUNK_SIZE; z++)
 	{
@@ -82,7 +79,7 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 			int humidity = (glm::perlin(vec2_to_perlin * noises_frequencies.at("humidity") + seed_offsets) + 1) * 0.5f * nb_levels;
 			t_biome biome = select_biome(continental, temperature, humidity);
 			glm::vec2 vec2(glm::vec2(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z) * static_cast<float>(std::get<0>(biome_parameters.at(biome))));
-			int perlin_y = base - (glm::perlin(vec2) + 1) * 0.5f * std::get<1>(biome_parameters.at(biome));
+			int perlin_y = BASE - (glm::perlin(vec2) + 1) * 0.5f * std::get<1>(biome_parameters.at(biome));
 			// for (int y = base + 3; y < perlin_y; y++)
 			// 	_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = VOXEL_WATER;
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)

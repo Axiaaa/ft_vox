@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/09 15:34:12 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/10 14:03:09 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,9 @@
 # define WIDTH 800
 # define HEIGHT 600
 # define MAX_FRAMES_IN_FLIGHT 2
+# define BASE 150
+
+const unsigned long long int SEED = 42;
 
 const std::vector<std::string> TEXTURE_PATHS = {
 	"assets/textures/water.png",
@@ -36,6 +39,9 @@ const std::vector<std::string> TEXTURE_PATHS = {
 	"assets/textures/grass_block_side.png",
 	"assets/blocks/grass_top.png",
 	"assets/textures/basalt_side.png",
+	"assets/minecraft/assets/minecraft/textures/block/sand.png",
+	"assets/minecraft/assets/minecraft/textures/block/snow.png",
+	"assets/minecraft/assets/minecraft/textures/block/grass_block_snow.png",
 	"assets/textures/carved_pumpkin.png",
 };
 
@@ -46,18 +52,11 @@ typedef enum	e_texture
 	TEXTURE_GRASS_SIDE,
 	TEXTURE_GRASS_TOP,
 	TEXTURE_BASALT,
+	TEXTURE_SAND,
+	TEXTURE_SNOW_TOP,
+	TEXTURE_SNOW_SIDE,
 	TEXTURE_PUMPKIN
 }	t_texture;
-
-typedef enum e_voxel_type
-{
-	AIR,
-	VOXEL_WATER,
-	VOXEL_DIRT,
-	VOXEL_GRASS,
-	VOXEL_BASALT,
-	VOXEL_PUMPKIN
-}	t_voxel_type;
 
 typedef enum e_faces
 {
@@ -69,12 +68,26 @@ typedef enum e_faces
 	BOTTOM
 }	t_faces;
 
+typedef enum e_voxel_type
+{
+	AIR,
+	VOXEL_WATER,
+	VOXEL_DIRT,
+	VOXEL_GRASS,
+	VOXEL_BASALT,
+	VOXEL_SAND,
+	VOXEL_SNOW,
+	VOXEL_PUMPKIN
+}	t_voxel_type;
+
 inline const std::vector<std::vector<unsigned char>>	voxelsTextures = {
 	{}, // Air
 	{TEXTURE_WATER, TEXTURE_WATER, TEXTURE_WATER, TEXTURE_WATER, TEXTURE_WATER, TEXTURE_WATER}, // Water
 	{TEXTURE_DIRT, TEXTURE_DIRT, TEXTURE_DIRT, TEXTURE_DIRT, TEXTURE_DIRT, TEXTURE_DIRT}, // Dirt
 	{TEXTURE_GRASS_SIDE, TEXTURE_GRASS_SIDE, TEXTURE_GRASS_SIDE, TEXTURE_GRASS_SIDE, TEXTURE_DIRT, TEXTURE_GRASS_TOP}, // Grass
 	{TEXTURE_BASALT, TEXTURE_BASALT, TEXTURE_BASALT, TEXTURE_BASALT, TEXTURE_BASALT, TEXTURE_BASALT}, // Basalt
+	{TEXTURE_SAND, TEXTURE_SAND, TEXTURE_SAND, TEXTURE_SAND, TEXTURE_SAND, TEXTURE_SAND}, // Sand
+	{TEXTURE_SNOW_SIDE, TEXTURE_SNOW_SIDE, TEXTURE_SNOW_SIDE, TEXTURE_SNOW_SIDE, TEXTURE_DIRT, TEXTURE_SNOW_TOP}, // Snow
 	{TEXTURE_PUMPKIN, TEXTURE_PUMPKIN, TEXTURE_PUMPKIN, TEXTURE_PUMPKIN, TEXTURE_PUMPKIN, TEXTURE_PUMPKIN}  // Pumpkin
 };
 inline const int nb_textures = voxelsTextures.size() - 2;
