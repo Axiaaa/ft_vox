@@ -1,5 +1,6 @@
 #include "ft_vox.hpp"
 #include "stb_image.hpp"
+#include <filesystem>
 
 void VulkanApp::generateMipmaps(VkImage image, VkFormat imageFormat, int32_t texWidth, int32_t texHeight, uint32_t mipLevels)
 {
@@ -8,7 +9,7 @@ void VulkanApp::generateMipmaps(VkImage image, VkFormat imageFormat, int32_t tex
 	vkGetPhysicalDeviceFormatProperties(physicalDevice, imageFormat, &formatProperties);
 
 	if (!(formatProperties.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT)) {
-		throw std::runtime_error("texture image format does not support linear blitting!");
+		exitWithError("texture image format does not support linear blitting!");
 	}
 
 	VkCommandBuffer commandBuffer = beginSingleTimeCommands();
@@ -120,12 +121,18 @@ void VulkanApp::createTextureSampler()
 	samplerInfo.mipLodBias = 0.0f;
 
 	if (vkCreateSampler(device, &samplerInfo, nullptr, &textureSampler) != VK_SUCCESS) {
-		throw std::runtime_error("failed to create texture sampler!");
+		exitWithError("failed to create texture sampler!");
 	}
 }
 
 void VulkanApp::createTextureImage()
 {
+	for (auto& path : TEXTURE_PATHS) {
+		if (!std::filesystem::exists(path)) {
+			exitWithError("Texture file not found: " + path);
+		}
+	}
+
 	_layerCount = static_cast<uint32_t>(TEXTURE_PATHS.size());
 	int texWidth = 0, texHeight = 0, texChannels;
 
@@ -138,7 +145,7 @@ void VulkanApp::createTextureImage()
 		int w, h;
 		stbi_uc* pixels = stbi_load(TEXTURE_PATHS[i].c_str(), &w, &h, &texChannels, STBI_rgb_alpha);
 		if (!pixels) {
-			throw std::runtime_error("failed to load " + TEXTURE_PATHS[i] + ": " + stbi_failure_reason());
+			exitWithError("failed to load " + TEXTURE_PATHS[i] + ": " + stbi_failure_reason());
 		}
 
 		if (i == 0) {
@@ -150,7 +157,7 @@ void VulkanApp::createTextureImage()
 				stagingBuffer, stagingBufferMemory);
 			vkMapMemory(device, stagingBufferMemory, 0, layerSize * _layerCount, 0, (void**)&mapped);
 		} else if (w != texWidth || h != texHeight) {
-			throw std::runtime_error("all textures must have the same size: " + TEXTURE_PATHS[i]);
+			exitWithError("all textures must have the same size: " + TEXTURE_PATHS[i]);
 		}
 
 		memcpy(mapped + layerSize * i, pixels, static_cast<size_t>(layerSize));
@@ -179,7 +186,7 @@ void VulkanApp::createTextureImage()
 
 void VulkanApp::createSkyboxImage()
 {
-	// L'ORDRE est imposé par Vulkan : +X, -X, +Y, -Y, +Z, -Z
+	
 	const std::array<std::string, 6> faces = {
 		"assets/textures/skybox/skybox_1.png", // +X
 		"assets/textures/skybox/skybox_6.png", // -X
@@ -188,7 +195,12 @@ void VulkanApp::createSkyboxImage()
 		"assets/textures/skybox/skybox_5.png", // +Z
 		"assets/textures/skybox/skybox_3.png"  // -Z
 	};
-
+	
+	for (auto& path : faces) {
+		if (!std::filesystem::exists(path)) {
+			exitWithError("Texture file not found: " + path);
+		}
+	}
 	int size = 0;
 	VkDeviceSize faceSize = 0;
 	VkBuffer stagingBuffer;
@@ -199,11 +211,11 @@ void VulkanApp::createSkyboxImage()
 		int w, h, channels;
 		stbi_uc* pixels = stbi_load(faces[i].c_str(), &w, &h, &channels, STBI_rgb_alpha);
 		if (!pixels)
-			throw std::runtime_error("failed to load " + faces[i] + ": " + stbi_failure_reason());
+			exitWithError("failed to load " + faces[i] + ": " + stbi_failure_reason());
 
 		if (i == 0) {
 			if (w != h)
-				throw std::runtime_error("skybox faces must be square: " + faces[i]);
+				exitWithError("skybox faces must be square: " + faces[i]);
 			size = w;
 			faceSize = static_cast<VkDeviceSize>(w) * h * 4;
 			createBuffer(faceSize * 6, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
@@ -212,7 +224,7 @@ void VulkanApp::createSkyboxImage()
 			vkMapMemory(device, stagingMemory, 0, faceSize * 6, 0, (void**)&mapped);
 		} else if (w != size || h != size) {
 			stbi_image_free(pixels);
-			throw std::runtime_error("all skybox faces must have the same size: " + faces[i]);
+			exitWithError("all skybox faces must have the same size: " + faces[i]);
 		}
 
 		memcpy(mapped + faceSize * i, pixels, static_cast<size_t>(faceSize));
@@ -236,7 +248,7 @@ void VulkanApp::createSkyboxImage()
 	imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
 
 	if (vkCreateImage(device, &imageInfo, nullptr, &skyboxImage) != VK_SUCCESS)
-		throw std::runtime_error("failed to create skybox image!");
+		exitWithError("failed to create skybox image!");
 
 	VkMemoryRequirements memReq;
 	vkGetImageMemoryRequirements(device, skyboxImage, &memReq);
@@ -247,7 +259,7 @@ void VulkanApp::createSkyboxImage()
 	allocInfo.memoryTypeIndex = findMemoryType(memReq.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
 
 	if (vkAllocateMemory(device, &allocInfo, nullptr, &skyboxImageMemory) != VK_SUCCESS)
-		throw std::runtime_error("failed to allocate skybox image memory!");
+		exitWithError("failed to allocate skybox image memory!");
 	vkBindImageMemory(device, skyboxImage, skyboxImageMemory, 0);
 
 	// ---- Upload : UNDEFINED -> TRANSFER_DST -> copie -> SHADER_READ_ONLY ----
@@ -296,7 +308,7 @@ void VulkanApp::createSkyboxImage()
 	viewInfo.format = VK_FORMAT_R8G8B8A8_SRGB;
 	viewInfo.subresourceRange = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 6 };
 	if (vkCreateImageView(device, &viewInfo, nullptr, &skyboxImageView) != VK_SUCCESS)
-		throw std::runtime_error("failed to create skybox image view!");
+		exitWithError("failed to create skybox image view!");
 
 	// ---- Sampler : CLAMP_TO_EDGE pour éviter les coutures entre faces ----
 	VkSamplerCreateInfo samplerInfo{};
@@ -311,7 +323,7 @@ void VulkanApp::createSkyboxImage()
 	samplerInfo.minLod = 0.0f;
 	samplerInfo.maxLod = 0.0f;
 	if (vkCreateSampler(device, &samplerInfo, nullptr, &skyboxSampler) != VK_SUCCESS)
-		throw std::runtime_error("failed to create skybox sampler!");
+		exitWithError("failed to create skybox sampler!");
 }
 
 void VulkanApp::createSkyboxDescriptors()
@@ -327,7 +339,7 @@ void VulkanApp::createSkyboxDescriptors()
 	layoutInfo.bindingCount = 1;
 	layoutInfo.pBindings = &binding;
 	if (vkCreateDescriptorSetLayout(device, &layoutInfo, nullptr, &skyboxDescriptorSetLayout) != VK_SUCCESS)
-		throw std::runtime_error("failed to create skybox descriptor set layout!");
+		exitWithError("failed to create skybox descriptor set layout!");
 
 	VkDescriptorSetAllocateInfo allocInfo{};
 	allocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
@@ -335,7 +347,7 @@ void VulkanApp::createSkyboxDescriptors()
 	allocInfo.descriptorSetCount = 1;
 	allocInfo.pSetLayouts = &skyboxDescriptorSetLayout;
 	if (vkAllocateDescriptorSets(device, &allocInfo, &skyboxDescriptorSet) != VK_SUCCESS)
-		throw std::runtime_error("failed to allocate skybox descriptor set!");
+		exitWithError("failed to allocate skybox descriptor set!");
 
 	VkDescriptorImageInfo imageInfo{};
 	imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
@@ -421,7 +433,7 @@ void VulkanApp::createSkyboxPipeline()
 	layoutInfo.pushConstantRangeCount = 1;
 	layoutInfo.pPushConstantRanges = &pushRange;
 	if (vkCreatePipelineLayout(device, &layoutInfo, nullptr, &skyboxPipelineLayout) != VK_SUCCESS)
-		throw std::runtime_error("failed to create skybox pipeline layout!");
+		exitWithError("failed to create skybox pipeline layout!");
 
 	VkGraphicsPipelineCreateInfo pipelineInfo{};
 	pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
@@ -440,7 +452,7 @@ void VulkanApp::createSkyboxPipeline()
 	pipelineInfo.subpass = 0;
 
 	if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &skyboxPipeline) != VK_SUCCESS)
-		throw std::runtime_error("failed to create skybox pipeline!");
+		exitWithError("failed to create skybox pipeline!");
 
 	vkDestroyShaderModule(device, fragModule, nullptr);
 	vkDestroyShaderModule(device, vertModule, nullptr);

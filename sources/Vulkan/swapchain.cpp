@@ -38,6 +38,7 @@ void	VulkanApp::cleanupSwapChain()
 	vkDestroyImage(device, colorImage, nullptr);
 	vkFreeMemory(device, colorImageMemory, nullptr);
 
+
 	for (auto framebuffer : swapChainFramebuffers) {
 		vkDestroyFramebuffer(device, framebuffer, nullptr);
 	}
@@ -130,7 +131,7 @@ void VulkanApp::createSwapChain()
 	createInfo.clipped = VK_TRUE;
 
 	if (vkCreateSwapchainKHR(device, &createInfo, nullptr, &swapChain) != VK_SUCCESS) {
-		throw std::runtime_error("failed to create swap chain!");
+		exitWithError("failed to create swap chain!");
 	}
 
 	vkGetSwapchainImagesKHR(device, swapChain, &imageCount, nullptr);
@@ -228,7 +229,7 @@ void VulkanApp::createRenderPass()
 	renderPassInfo.pDependencies = &dependency;
 
 	if (vkCreateRenderPass(device, &renderPassInfo, nullptr, &renderPass) != VK_SUCCESS) {
-		throw std::runtime_error("failed to create render pass!");
+		exitWithError("failed to create render pass!");
 	}
 	VoxGui::RenderPass = renderPass;
 }
@@ -273,5 +274,6 @@ VkFormat VulkanApp::findSupportedFormat(const std::vector<VkFormat>& candidates,
 		}
 	}
 
-	throw std::runtime_error("failed to find supported format!");
+	exitWithError("failed to find supported format!");
+	return VK_FORMAT_UNDEFINED; // This line will never be reached, but it avoids a compiler warning.
 }
