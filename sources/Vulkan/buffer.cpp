@@ -31,7 +31,7 @@ void VulkanApp::createCommandBuffers()
 	allocInfo.commandBufferCount = (uint32_t) commandBuffers.size();
 
 	if (vkAllocateCommandBuffers(device, &allocInfo, commandBuffers.data()) != VK_SUCCESS) {
-		throw std::runtime_error("failed to allocate command buffers!");
+		exitWithError("failed to allocate command buffers!");
 	}
 }
 
@@ -44,7 +44,7 @@ void VulkanApp::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemo
 	bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
 	if (vkCreateBuffer(device, &bufferInfo, nullptr, &buffer) != VK_SUCCESS) {
-		throw std::runtime_error("failed to create buffer!");
+		exitWithError("failed to create buffer!");
 	}
 
 	VkMemoryRequirements memRequirements;
@@ -56,7 +56,7 @@ void VulkanApp::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemo
 	allocInfo.memoryTypeIndex = findMemoryType(memRequirements.memoryTypeBits, properties);
 
 	if (vkAllocateMemory(device, &allocInfo, nullptr, &bufferMemory) != VK_SUCCESS) {
-		throw std::runtime_error("failed to allocate buffer memory!");
+		exitWithError("failed to allocate buffer memory!");
 	}
 
 	vkBindBufferMemory(device, buffer, bufferMemory, 0);
@@ -108,7 +108,7 @@ void VulkanApp::createFramebuffers() {
 		framebufferInfo.layers = 1;
 
 		if (vkCreateFramebuffer(device, &framebufferInfo, nullptr, &swapChainFramebuffers[i]) != VK_SUCCESS) {
-			throw std::runtime_error("failed to create framebuffer!");
+			exitWithError("failed to create framebuffer!");
 		}
 	}
 }
@@ -119,7 +119,7 @@ void VulkanApp::vkCreateChunkBuffers(Chunk* chunk)
 	auto chunkVertices = chunk->getVertices();
 	auto chunkIndices = chunk->getIndices();
 	if (chunkIndices.size() == 0 ||chunkVertices.size()  == 0)
-		throw std::runtime_error("vkCreateChunkBuffers: Buffer size is 0 somewhere");
+		exitWithError("vkCreateChunkBuffers: Buffer size is 0 somewhere");
 
 	VkDeviceSize bufferSize = sizeof(chunkVertices[0]) * chunkVertices.size();
 

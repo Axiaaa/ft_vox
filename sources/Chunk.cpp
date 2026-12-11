@@ -96,7 +96,7 @@ const uint8_t&	Chunk::getGoodVoxel(int i, int j, int depth, int unused_axe) cons
 		return getVoxel(i, depth, j);
 	if (unused_axe == 2)
 		return getVoxel(i, j, depth);
-	throw std::runtime_error("Invalid unused axe in getGoodVoxel");
+	return getVoxel(i, j, depth);
 }
 
 void	Chunk::testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type, int face)

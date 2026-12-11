@@ -96,7 +96,11 @@ void ft_vox::initWindow() {
 	VoxGui::main_scale = ImGui_ImplGlfw_GetContentScaleForMonitor(glfwGetPrimaryMonitor());
 	int count = 0;
 	auto monitor = glfwGetMonitors(&count);
-	if (!monitor) throw std::runtime_error("GLFW wasn't able to find a monitor");
+	if (!monitor) {
+		std::cerr << "Failed to get monitors" << std::endl;
+		glfwTerminate();
+		exit(EXIT_FAILURE);
+	}
 
 	const GLFWvidmode* mode = glfwGetVideoMode(monitor[0]);
 

@@ -74,7 +74,7 @@ void									VulkanApp::createInstance(void)
 	VkDebugUtilsMessengerCreateInfoEXT	debugCreateInfo{};
 
 	if (enableValidationLayers && !checkValidationLayerSupport())
-		throw std::runtime_error("validation layers requested, but not available!");
+		exitWithError("validation layers requested, but not available!");
 	appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
 	appInfo.pApplicationName = PROJECT_NAME;
 	appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
@@ -99,7 +99,7 @@ void									VulkanApp::createInstance(void)
 		createInfo.pNext = nullptr;
 	}
 	if (vkCreateInstance(&createInfo, nullptr, &instance) != VK_SUCCESS)
-		throw std::runtime_error("failed to create instance!");
+		exitWithError("failed to create instance!");
 }
 
 void									VulkanApp::setupDebugMessenger(void)
@@ -111,7 +111,7 @@ void									VulkanApp::setupDebugMessenger(void)
 	populateDebugMessengerCreateInfo(createInfo);
 	VkResult result = CreateDebugUtilsMessengerEXT(instance, &createInfo, nullptr, &debugMessenger);
 	if (result != VK_SUCCESS)
-		throw std::runtime_error("failed to set up debug messenger!VkResult = " + std::to_string(result));
+		exitWithError("failed to set up debug messenger!VkResult = " + std::to_string(result));
 }
 
 void									VulkanApp::DestroyDebugUtilsMessengerEXT(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, const VkAllocationCallbacks* pAllocator) {

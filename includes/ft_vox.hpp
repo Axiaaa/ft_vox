@@ -115,9 +115,9 @@ std::vector<char> readFile(const std::string& filename);
 class	ft_vox
 {
 	private:
-		GLFWwindow*	_window;
-		Camera*		_camera;
-		VulkanApp*	_vkApp;
+		GLFWwindow*	_window = nullptr;
+		Camera*		_camera = nullptr;
+		VulkanApp*	_vkApp = nullptr;
 		double		_lastTime;
 		double		_fpsTime;
 		int			_frameCount;

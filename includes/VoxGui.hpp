@@ -57,7 +57,10 @@ class VoxGui
               return;
             std::cerr << "[vulkan] Error: VkResult =" << err << std::endl;
             if (err < 0)
-              throw("Vulkan Error");
+            {
+              std::cerr << "Terminating due to Vulkan error." << std::endl;
+              exit(-1);
+            }
           }
 
 		static void gui()
