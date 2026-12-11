@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/10 18:28:21 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/11 13:45:45 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,28 +85,28 @@ static t_biome select_biome(int continental, int temperature, int humidity)
 	return BIOME_JUNGLE_MOUNTAINS;
 }
 
-static int select_biome_voxel(t_biome biome)
+static int select_biome_voxel(t_biome biome, int y, int y_relative)
 {
 	switch (biome)
 	{
 		case BIOME_FROZEN_OCEAN: return VOXEL_ICE;
 		case BIOME_OCEAN: return VOXEL_WATER;// Adapt color
-		case BIOME_TUNDRA: return VOXEL_SNOW;
-		case BIOME_SNOWY_PLAINS: return VOXEL_SNOW;
-		case BIOME_SNOWY_TAIGA: return VOXEL_GRASS_SNOW;
+		case BIOME_TUNDRA: return y_relative ? VOXEL_DIRT : VOXEL_SNOW;
+		case BIOME_SNOWY_PLAINS: return y_relative ? VOXEL_DIRT : VOXEL_SNOW;
+		case BIOME_SNOWY_TAIGA: return y_relative ? VOXEL_DIRT : VOXEL_GRASS_SNOW;
 		case BIOME_DESERT: return VOXEL_SAND;
-		case BIOME_PLAINS: return VOXEL_GRASS;
-		case BIOME_FOREST: return VOXEL_GRASS;// More dark green color?
-		case BIOME_SAVANNA: return VOXEL_GRASS;// More yellowish color?
-		case BIOME_JUNGLE: return VOXEL_GRASS;// More flashy green color?
+		case BIOME_PLAINS: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;
+		case BIOME_FOREST: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;// More dark green color?
+		case BIOME_SAVANNA: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;// More yellowish color?
+		case BIOME_JUNGLE: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;// More flashy green color?
 		case BIOME_FROZEN_PEAKS: return VOXEL_ICE;
-		case BIOME_SNOWY_MOUNTAINS: return VOXEL_SNOW;
-		case BIOME_SNOWY_TAIGA_MOUNTAINS: return VOXEL_SNOW;
+		case BIOME_SNOWY_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_SNOW;
+		case BIOME_SNOWY_TAIGA_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_SNOW;
 		case BIOME_ROCKY_MOUNTAINS: return VOXEL_BASALT;
-		case BIOME_MOUNTAINS: return VOXEL_GRASS_SNOW;
-		case BIOME_FORESTED_MOUNTAINS: return VOXEL_GRASS;
+		case BIOME_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_GRASS_SNOW;
+		case BIOME_FORESTED_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;
 		case BIOME_BADLANDS: return VOXEL_DIRT;
-		case BIOME_JUNGLE_MOUNTAINS: return VOXEL_GRASS;
+		case BIOME_JUNGLE_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;
 		default: return VOXEL_DIRT;
 	}
 }
@@ -120,44 +120,67 @@ static t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets)
 	return select_biome(continental, temperature, humidity);
 }
 
-static int interpolate_amplitude(const glm::vec2& vec2_to_perlin, int amplitude, t_biome biome, glm::vec2 seed_offsets)
+static int interpolate_amplitude(const std::array<std::array<t_biome, CHUNK_SIZE>, CHUNK_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin)
 {
+	int transition_depth = 10;
+	t_biome biome;
 	std::map<t_biome, int> other_biomes;
-	for (int j = -10; j <= 10; j++)
-	{
-		for (int i = -10; i <= 10; i++)
+
+	if (biomes[pos_in_chunk.y][pos_in_chunk.x] == BIOME_OCEAN || biomes[pos_in_chunk.y][pos_in_chunk.x] == BIOME_FROZEN_OCEAN)
+		other_biomes = {{biomes[pos_in_chunk.y][pos_in_chunk.x], 1}};
+	else
+		for (int j = -transition_depth; j <= transition_depth; j++)
 		{
-			int distance_squared = World::distance2(glm::vec2(i, j), glm::vec2(0, 0));
-			if (distance_squared > 10*10)
-				continue;
-			t_biome other_biome = calculate_biome(vec2_to_perlin + glm::vec2(i, j), seed_offsets);
-			if (biome == other_biome)
-				continue;
-			int other_amplitude = std::get<1>(biome_parameters.at(other_biome));
-			if (other_biomes.find(other_biome) == other_biomes.end() || distance_squared < std::get<1>(other_biomes.at(other_biome)))
-				other_biomes[other_biome] = std::tuple{other_amplitude, distance_squared};
+			for (int i = -transition_depth; i <= transition_depth; i++)
+			{
+				int distance_squared = World::distance2(glm::vec2(i, j), glm::vec2(0, 0));
+				if (distance_squared > transition_depth * transition_depth)
+					continue;
+				if (pos_in_chunk.x + i < 0 || pos_in_chunk.x + i >= CHUNK_SIZE || pos_in_chunk.y + j < 0 || pos_in_chunk.y + j >= CHUNK_SIZE)
+					biome = calculate_biome(chunk_origin + pos_in_chunk + glm::vec2(i, j), seed_offsets);
+				else
+					biome = biomes[pos_in_chunk.y + j][pos_in_chunk.x + i];
+				if (other_biomes.find(biome) == other_biomes.end())
+					other_biomes[biome] = 0;
+				other_biomes[biome] += transition_depth * transition_depth - distance_squared;
+			}
 		}
+	int total = 0;
+	for (const auto& [other_biome, params] : other_biomes)
+		total += params;
+	float amplitude;
+	float frequency;
+	float height = 0;
+	for (const auto& [other_biome, params] : other_biomes)
+	{
+		float ratio = static_cast<float>(params) / total;
+		frequency = std::get<0>(biome_parameters.at(other_biome));
+		amplitude = std::get<1>(biome_parameters.at(other_biome));
+		height += (glm::perlin((chunk_origin + pos_in_chunk) * frequency + seed_offsets) + 1) * 0.5f * amplitude * ratio;
 	}
-	// Handle biomes
+	return (height);
 }
 
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
 	glm::vec2 seed_offsets = get_seed_offsets(SEED);
+	glm::vec2 vec2;
+	std::array<std::array<t_biome, CHUNK_SIZE>, CHUNK_SIZE> biomes;
+	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
+
+	for (int z = 0; z < CHUNK_SIZE; z++)
+		for (int x = 0; x < CHUNK_SIZE; x++)
+			biomes[z][x] = calculate_biome(chunk_origin + glm::vec2(x, z), seed_offsets);
 	int nb_levels = 3;
 	for (int z = 0; z < CHUNK_SIZE; z++)
 	{
 		for (int x = 0; x < CHUNK_SIZE; x++)
 		{
 			glm::vec2 vec2_to_perlin(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z);
-
-			t_biome biome = calculate_biome(vec2_to_perlin, seed_offsets);
-			glm::vec2 vec2(vec2_to_perlin * static_cast<float>(std::get<0>(biome_parameters.at(biome))));
-			int amplitude = std::get<1>(biome_parameters.at(biome));
-			amplitude = interpolate_amplitude(vec2_to_perlin, amplitude, biome, seed_offsets);
-			int perlin_y = BASE - (glm::perlin(vec2) + 1) * 0.5f * amplitude;
+			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets, chunk_origin);
+			int perlin_y = BASE - height;
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
-				_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = select_biome_voxel(biome);
+				_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = select_biome_voxel(biomes[z][x], y, y - BASE + height);
 		}
 	}
 }
