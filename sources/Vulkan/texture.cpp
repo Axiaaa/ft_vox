@@ -1,4 +1,5 @@
 #include "ft_vox.hpp"
+#include "biomes.hpp"
 #include "stb_image.hpp"
 
 void VulkanApp::generateMipmaps(VkImage image, VkFormat imageFormat, int32_t texWidth, int32_t texHeight, uint32_t mipLevels)
@@ -134,14 +135,15 @@ void VulkanApp::createTextureImage()
 	VkDeviceMemory stagingBufferMemory;
 	uint8_t* mapped = nullptr;
 
-	for (uint32_t i = 0; i < _layerCount; i++) {
+	// for (uint32_t i = 0; i < _layerCount; i++) {
+	for (const auto& [texture, path] : TEXTURE_PATHS) {
 		int w, h;
-		stbi_uc* pixels = stbi_load(TEXTURE_PATHS[i].c_str(), &w, &h, &texChannels, STBI_rgb_alpha);
+		stbi_uc* pixels = stbi_load(path.c_str(), &w, &h, &texChannels, STBI_rgb_alpha);
 		if (!pixels) {
-			throw std::runtime_error("failed to load " + TEXTURE_PATHS[i] + ": " + stbi_failure_reason());
+			throw std::runtime_error("failed to load " + path + ": " + stbi_failure_reason());
 		}
 
-		if (i == 0) {
+		if (texture == 0) {
 			// first texture defines the size, so we can allocate the buffer
 			texWidth = w; texHeight = h;
 			layerSize = static_cast<VkDeviceSize>(w) * h * 4;
@@ -150,10 +152,10 @@ void VulkanApp::createTextureImage()
 				stagingBuffer, stagingBufferMemory);
 			vkMapMemory(device, stagingBufferMemory, 0, layerSize * _layerCount, 0, (void**)&mapped);
 		} else if (w != texWidth || h != texHeight) {
-			throw std::runtime_error("all textures must have the same size: " + TEXTURE_PATHS[i]);
+			throw std::runtime_error("all textures must have the same size: " + path);
 		}
 
-		memcpy(mapped + layerSize * i, pixels, static_cast<size_t>(layerSize));
+		memcpy(mapped + layerSize * texture, pixels, static_cast<size_t>(layerSize));
 		stbi_image_free(pixels);
 	}
 	vkUnmapMemory(device, stagingBufferMemory);

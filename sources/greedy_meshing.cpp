@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 19:34:14 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/09 15:32:00 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/11 19:48:39 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 #include "Vertex.hpp"
 #include "Chunk.hpp"
 #include "ft_vox.hpp"
+#include "biomes.hpp"
 
 static glm::vec2 get_face_size(int unused_axe, const glm::vec3& size)
 {
@@ -63,13 +64,13 @@ glm::ivec3 get_min(int i, int j, int depth, int unused_axe)
 	throw std::runtime_error("Invalid unused axe in get_min");
 }
 
-Vertex calculate_vertex(const glm::ivec2& coords, int face, int i, const glm::ivec3& min, const glm::ivec3& max, int voxel_type, const glm::vec3& size)
+Vertex calculate_vertex(const glm::ivec2& coords, t_face face, int i, const glm::ivec3& min, const glm::ivec3& max, t_voxel_type voxel_type, const glm::vec3& size)
 {
 	Vertex	v;
 
 	v.pos = glm::vec3(coords.x * CHUNK_SIZE, 0, coords.y * CHUNK_SIZE);
 	v.pos += faceCorners[face][i] * static_cast<glm::vec3>(max) + (1.f - faceCorners[face][i]) * static_cast<glm::vec3>(min);
 	v.texCoord = faceUVs[i] * get_face_size(skip[face], size);
-	v.texIndex = voxelsTextures[voxel_type][face];
+	v.texIndex = voxelsTextures.at(voxel_type).at(face);
 	return (v);
 }

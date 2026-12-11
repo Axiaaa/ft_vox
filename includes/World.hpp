@@ -3,17 +3,15 @@
 
 # include <mutex>
 # include <unordered_map>
-#include "Camera.hpp"
+# include "Camera.hpp"
 # include "ChunkGenThreadPool.hpp"
 # include "Chunk.hpp"
 # include "glm/fwd.hpp"
 # include <unordered_set>
 
+# include "defines.hpp"
 
 class VulkanApp;
-
-# define RENDER_DISTANCE 15
-
 
 class World {
 
