@@ -49,9 +49,13 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 			_chunks[(*it)->coords] = *it;
 			vkApp->vkCreateChunkBuffers(*it);
 			++it;
+		} else if (!World::is_in_squared_render_box((*it)->coords, center, _renderDistance + CACHE_SIZE)) {
+			_cache[(*it)->coords] = *it;
+			vkApp->vkCreateChunkBuffers(*it);
+			it = done.erase(it);
 		} else {
 			delete *it;
-			it = done.erase(it);   // it now points to the next element
+			it = done.erase(it);
 		}
 	}
 	auto coords = getCoordsInCircleOrder(center);
@@ -170,7 +174,7 @@ World::~World()
 	_cache.clear();
 }
 
-static bool is_in_squared_render_box(glm::vec2 coord, glm::vec2 cam_pos_relative_to_chunks, int render_distance) {
+bool World::is_in_squared_render_box(glm::vec2 coord, glm::vec2 cam_pos_relative_to_chunks, int render_distance) {
   return (World::distance2(coord, cam_pos_relative_to_chunks) <=
 		  render_distance * render_distance);
 }

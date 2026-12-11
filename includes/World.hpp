@@ -49,6 +49,7 @@ class World {
         static glm::vec2 get_relative_position(glm::vec3 camera_pos);
 		std::vector<glm::ivec2> getCoordsInCircleOrder(glm::ivec2 center);
 		int is_in_render_box(glm::vec2 coord, glm::vec2 cam_pos_relative_to_chunks);
+		bool is_in_squared_render_box(glm::vec2 coord, glm::vec2 cam_pos_relative_to_chunks, int render_distance);
 		static int distance2(glm::vec2 a, glm::vec2 b);
 };
 

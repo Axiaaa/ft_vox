@@ -20,6 +20,10 @@
 
 # define CHUNK_SIZE 32
 # define CHUNK_HEIGHT 160
+# define PADDED_SIZE  (CHUNK_SIZE + 2)
+
+class World;
+
 
 class ChunkMesh {
 
@@ -41,7 +45,7 @@ class Chunk: ChunkMesh
 		Chunk(glm::ivec2 coords);
 		~Chunk();
 
-		std::array<uint8_t, CHUNK_SIZE*256*CHUNK_SIZE> _blocks{};
+		  std::array<uint8_t, PADDED_SIZE * CHUNK_HEIGHT * PADDED_SIZE> _blocks{};
 		AABB											aabb;
 		glm::ivec2										coords;
 
@@ -60,10 +64,13 @@ class Chunk: ChunkMesh
 
 		bool isBufferCreated = false;
 
-		const uint8_t& getVoxel(int x, int y, int z) const
+		static size_t index(int x, int y, int z)
 		{
-			return _blocks[x + (y * CHUNK_SIZE) + (z * CHUNK_SIZE * CHUNK_HEIGHT)];
+			return ((x + 1) + (y * PADDED_SIZE) + ((z + 1) * PADDED_SIZE * CHUNK_HEIGHT));
 		}
+
+        const uint8_t&	getVoxel(int x, int y, int z) const { return _blocks[index(x, y, z)]; }
+        void			setVoxel(int x, int y, int z, uint8_t type) { _blocks[index(x, y, z)] = type; }
 
 		const uint8_t&	getGoodVoxel(int i, int j, int depth, int unused_axe) const;
 		void	testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type, int face);
