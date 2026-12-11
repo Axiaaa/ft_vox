@@ -114,6 +114,14 @@ void	VulkanApp::freeVkWorld(World *world)
 		vkDestroyBuffer(device, it.second->getVkIndicesBuffer(), nullptr);
 		vkFreeMemory(device, it.second->getVkChunkIndicesBufferMemory(), nullptr);
 	}
+	for (auto it : world->getCache())
+	{
+		vkDestroyBuffer(device, it.second->getVkVertexBuffer(), nullptr);
+		vkFreeMemory(device, it.second->getVkChunkVertexBufferMemory(), nullptr);
+
+		vkDestroyBuffer(device, it.second->getVkIndicesBuffer(), nullptr);
+		vkFreeMemory(device, it.second->getVkChunkIndicesBufferMemory(), nullptr);
+	}
 }
 
 void VulkanApp::scheduleChunkDestroy(Chunk* c) {

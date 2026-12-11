@@ -19,6 +19,7 @@
 # define FT_VOX_HPP
 
 
+
 # include <vector>
 # include <map>
 
@@ -29,6 +30,7 @@
 # define WIDTH 800
 # define HEIGHT 600
 # define MAX_FRAMES_IN_FLIGHT 2
+# define CACHE_SIZE 10
 
 const std::vector<std::string> TEXTURE_PATHS = {
 	"assets/textures/water.png",

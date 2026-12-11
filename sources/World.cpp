@@ -2,7 +2,7 @@
 #include "Camera.hpp"
 #include "Chunk.hpp"
 #include "glm/fwd.hpp"
-#include <unistd.h>
+#include "ft_vox.hpp"
 #include <vulkan/vulkan_core.h>
 #include <VulkanApp.hpp>
 #include <map>
@@ -58,6 +58,12 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 	for (auto coord: coords)
 	{
 		if (_chunks.find(coord) != _chunks.end()) continue;
+		if (_chunkInProgress.find(coord) != _chunkInProgress.end()) continue;
+		if (_cache.find(coord) != _cache.end()) {
+			_chunks[coord] = _cache[coord];
+			_cache.erase(coord);
+			continue;
+		}
 		bool claimed;
 		{
 			std::lock_guard<std::mutex> lock(_genChunksMutex);
@@ -136,6 +142,7 @@ void World::updateRenderDistance(int r, VulkanApp* vkApp, glm::vec2 relative_pos
 		delete c;
 	_ready.clear();
 	_chunkInProgress.clear();
+	_cache.clear();
 	std::vector<Chunk*> toRemove;
 	for (auto [coords, chunk] : _chunks)
 	{
@@ -158,4 +165,27 @@ World::~World()
 	for (auto& [coords, chunk] : _chunks) 
 		delete chunk;
 	_chunks.clear();
+	for (auto& [coords, chunk] : _cache) 
+		delete chunk;
+	_cache.clear();
+}
+
+static bool is_in_squared_render_box(glm::vec2 coord, glm::vec2 cam_pos_relative_to_chunks, int render_distance) {
+  return (World::distance2(coord, cam_pos_relative_to_chunks) <=
+		  render_distance * render_distance);
+}
+
+void World::updateCache(VulkanApp *vkApp, glm::vec2 relative_pos)
+{
+	std::vector<Chunk*> toRemove;
+	for (auto [coords, chunk] : _cache)
+	{	
+		if (!is_in_squared_render_box(coords, relative_pos, _renderDistance + CACHE_SIZE))
+			toRemove.push_back(chunk);
+	}
+	for (auto c : toRemove) {
+		vkApp->scheduleChunkDestroy(c);
+		_cache.erase(c->coords);
+		delete c;
+	}
 }

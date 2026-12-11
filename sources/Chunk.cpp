@@ -15,10 +15,7 @@
 # include "ft_vox.hpp"
 #include <vulkan/vulkan_core.h>
 #include <glm/gtc/noise.hpp>
-#include <iostream>
 #include <random>
-#include <cstdint>
-#include <glm/glm.hpp>
 #include <map>
 
 static glm::vec2 get_seed_offsets(unsigned long long int seed)

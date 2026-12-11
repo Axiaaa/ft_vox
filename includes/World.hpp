@@ -20,11 +20,11 @@ class World {
 	private:
 		std::mutex								_genChunksMutex;
 		std::mutex								_deleteChunkMutex;
-		std::vector<Chunk*>							_cache;
-	std::vector<Chunk*>							_ready;
+		std::unordered_map<glm::ivec2, Chunk*>	_cache;
+		std::vector<Chunk*>						_ready;
 		std::unordered_set<glm::ivec2>			_chunkInProgress;
 		std::unordered_map<glm::ivec2, Chunk*>	_chunks; //finished
-		std::vector<Chunk*>						 _visibleChunks;
+		std::vector<Chunk*>						_visibleChunks;
 
 		int											_renderDistance;
 		ChunkGenThreadPool							_chunkGenThreadPool;
@@ -37,9 +37,12 @@ class World {
 		std::vector<Chunk*> updateVisibleChunks(glm::ivec2 center, VulkanApp* vkApp);
 		Chunk *getChunk(glm::ivec2 coords) const;
 		void addChunk(Chunk *c);
+		void addCachedChunk(Chunk *c) { _chunks.erase(c->coords); _cache[c->coords] = c;  };
 		void removeChunk(Chunk *c);
+		const std::unordered_map<glm::ivec2, Chunk*>& getCache() { return this->_cache; }
+		int getCacheSize() { return this->_cache.size(); }
+		void updateCache(VulkanApp *vkApp, glm::vec2 relative_pos);
 		void updateRenderDistance(int r, VulkanApp *vkapp, glm::vec2 relative_pos);
-		void unrenderChunks(VulkanApp *vkapp, glm::vec2 relative_pos);
 		std::unordered_map<glm::ivec2, Chunk*>& getAllChunks(void) { return this->_chunks; };
 		const std::vector<Chunk*>& getAllVisibleChunks(Camera* camera, VkExtent2D extent); // TODO ADD LOGIC
 

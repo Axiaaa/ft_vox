@@ -1,5 +1,4 @@
 #include "ft_vox.hpp"
-#include "Chunk.hpp"
 #include "VulkanApp.hpp"
 #include "VoxGui.hpp"
 #include "World.hpp"
@@ -38,6 +37,7 @@ void ft_vox::mainLoop() {
 
 		if (VoxGui::ShouldDraw) {
 			VoxGui::pos = _camera->getPos();
+			VoxGui::cachedChunksNbr = world.getCacheSize();
 			if (VoxGui::shouldTp)
 			{
 				_camera->setPos({VoxGui::posToTP[0], VoxGui::posToTP[1], VoxGui::posToTP[2]});
@@ -71,15 +71,13 @@ void ft_vox::mainLoop() {
 		this->_vkApp->drawFrame(_camera, &world);
 
 		if (last_pos != relative_pos) {
-			std::vector<Chunk*> toRemove;
-			for (auto [coords, chunk] : world.getAllChunks())
+			std::vector<Chunk*> leaving;
+			for (const auto& [coords, chunk] : world.getAllChunks())
 				if (!world.is_in_render_box(coords, relative_pos))
-					toRemove.push_back(chunk);
-			for (auto c : toRemove)
-			{
-				this->_vkApp->scheduleChunkDestroy(c);
-				world.removeChunk(c);
-			}
+					leaving.push_back(chunk);
+			for (Chunk* c : leaving)
+				world.addCachedChunk(c);
+			world.updateCache(_vkApp, relative_pos);
 		}
 		last_pos = relative_pos;
 	}
