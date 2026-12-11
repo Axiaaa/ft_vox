@@ -70,8 +70,8 @@ void handle_scroll(GLFWwindow *window, double xoffset, double yoffset)
     cam->setFov(fov -= yoffset);   // -= so scrolling up zooms in
     if (cam->getFov() < 1.0f)
         cam->setFov(1.0f);
-    if (cam->getFov() > 179.0f)
-        cam->setFov(179.0f);
+    if (cam->getFov() > 130.0f)
+        cam->setFov(130.0f);
 }
 
 void	handle_events(Camera* camera, GLFWwindow *window)
