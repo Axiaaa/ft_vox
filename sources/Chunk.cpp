@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 14:54:25 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 15:29:17 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 
 	for (int z = -TRANSITION_DISTANCE - 1; z <= CHUNK_SIZE + TRANSITION_DISTANCE; z++)
 		for (int x = -TRANSITION_DISTANCE - 1; x <= CHUNK_SIZE + TRANSITION_DISTANCE; x++)
-			biomes[z][x] = calculate_biome(chunk_origin + glm::vec2(x, z), seed_offsets);
+			biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1] = calculate_biome(chunk_origin + glm::vec2(x, z), seed_offsets);
 	for (int z = -1; z <= CHUNK_SIZE; z++)
 	{
 		for (int x = -1; x <= CHUNK_SIZE; x++)
@@ -46,12 +46,7 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets, chunk_origin);
 			int perlin_y = BASE - height;
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
-			{
-				t_voxel_type test = select_biome_voxel(biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1], y, y - BASE + height);
-				std::cout << test << std::endl;
-				std::cout << "x: " << x << ", y: " << y << ", z: " << z << std::endl;
-				setVoxel(x, y, z, test);
-			}
+				setVoxel(x, y, z, select_biome_voxel(biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1], y, y - BASE + height));
 		}
 	}
 }
