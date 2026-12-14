@@ -11,7 +11,6 @@
 /* ************************************************************************** */
 
 #include <glm/glm.hpp>
-#include <iostream>
 #include "Vertex.hpp"
 #include "Chunk.hpp"
 #include "ft_vox.hpp"
@@ -25,7 +24,7 @@ static glm::vec2 get_face_size(int unused_axe, const glm::vec3& size)
 		return glm::vec2(size.x, size.z);
 	if (unused_axe == 2)
 		return glm::vec2(size.x, size.y);
-	throw std::runtime_error("Invalid unused axe in get_face_size");
+	return glm::vec2(size.x, size.y); // Should never happen, but to avoid compiler warnings
 }
 
 int find_unused_axe(int face)
@@ -61,7 +60,7 @@ glm::ivec3 get_min(int i, int j, int depth, int unused_axe)
 		return glm::ivec3(i, depth, j);
 	if (unused_axe == 2)
 		return glm::ivec3(i, j, depth);
-	throw std::runtime_error("Invalid unused axe in get_min");
+	return glm::ivec3(i, j, depth); // Should never happen, but to avoid compiler warnings
 }
 
 Vertex calculate_vertex(const glm::ivec2& coords, t_face face, int i, const glm::ivec3& min, const glm::ivec3& max, t_voxel_type voxel_type, const glm::vec3& size)

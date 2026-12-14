@@ -8,6 +8,7 @@
 # include <cstddef>
 # include <iostream>
 # include "World.hpp"
+# include "ft_vox.hpp"
 
 class VoxGui
 {
@@ -49,13 +50,17 @@ class VoxGui
           inline static int         renderDistance = RENDER_DISTANCE;
           inline static bool        shouldUpdateRenderDistance = false;
           inline static int         visibleChunksNbr = 0;
+          inline static int         cachedChunksNbr = 0;
 
           static void check_vk_result(VkResult err) {
             if (err == VK_SUCCESS)
               return;
             std::cerr << "[vulkan] Error: VkResult =" << err << std::endl;
             if (err < 0)
-              throw("Vulkan Error");
+            {
+              std::cerr << "Terminating due to Vulkan error." << std::endl;
+              exit(-1);
+            }
           }
 
 		static void gui()
@@ -84,12 +89,12 @@ class VoxGui
             	shouldTp = true;
             ImGui::End();
 
-
             //Render Distance
             ImGui::Begin("Chunks");
             ImGui::Text("Visible chunks: %d", visibleChunksNbr);
             if (ImGui::SliderInt("Render Distance", &renderDistance, 2, 75))
               shouldUpdateRenderDistance = true;
+            ImGui::Text("Cached chunks: %d", cachedChunksNbr);
             ImGui::End();
         }
 };

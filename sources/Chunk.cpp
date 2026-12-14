@@ -16,9 +16,8 @@
 #include "biomes.hpp"
 #include <vulkan/vulkan_core.h>
 #include <iostream>
+#include <glm/gtc/noise.hpp>
 #include <random>
-#include <cstdint>
-#include <glm/glm.hpp>
 #include <map>
 #include <tuple>
 
@@ -37,19 +36,19 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 	std::array<std::array<t_biome, CHUNK_SIZE>, CHUNK_SIZE> biomes;
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
 
-	for (int z = 0; z < CHUNK_SIZE; z++)
-		for (int x = 0; x < CHUNK_SIZE; x++)
+	for (int z = -10; z < CHUNK_SIZE + 10; z++)
+		for (int x = -10; x < CHUNK_SIZE + 10; x++)
 			biomes[z][x] = calculate_biome(chunk_origin + glm::vec2(x, z), seed_offsets);
 	int nb_levels = 3;
-	for (int z = 0; z < CHUNK_SIZE; z++)
+	for (int z = -1; z <= CHUNK_SIZE; z++)
 	{
-		for (int x = 0; x < CHUNK_SIZE; x++)
+		for (int x = -1; x <= CHUNK_SIZE; x++)
 		{
 			glm::vec2 vec2_to_perlin(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z);
 			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets, chunk_origin);
 			int perlin_y = BASE - height;
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
-				_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = select_biome_voxel(biomes[z][x], y, y - BASE + height);
+         setVoxel(x, y, z, select_biome_voxel(biomes[z + 10][x + 10], y, y - BASE + height));
 		}
 	}
 }
@@ -62,7 +61,7 @@ const t_voxel_type&	Chunk::getGoodVoxel(int i, int j, int depth, int unused_axe)
 		return getVoxel(i, depth, j);
 	if (unused_axe == 2)
 		return getVoxel(i, j, depth);
-	throw std::runtime_error("Invalid unused axe in getGoodVoxel");
+	return getVoxel(i, j, depth);
 }
 
 void	Chunk::testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type, int face)
@@ -158,13 +157,15 @@ void Chunk::releaseVkHandles()
 
 const uint8_t Chunk::getVisibleFaces(int x, int y, int z) const
 {
-	uint8_t mask = 0;
+    uint8_t mask = 0;
 
-	if (z == 0                || !getVoxel(x, y, z - 1)) mask |= (1 << FRONT);
-	if (x == CHUNK_SIZE - 1   || !getVoxel(x + 1, y, z)) mask |= (1 << RIGHT);
-	if (z == CHUNK_SIZE - 1   || !getVoxel(x, y, z + 1)) mask |= (1 << BACK);
-	if (x == 0                || !getVoxel(x - 1, y, z)) mask |= (1 << LEFT);
-	if (y == 0                || !getVoxel(x, y - 1, z)) mask |= (1 << TOP);
-	if (y == CHUNK_HEIGHT - 1 || !getVoxel(x, y + 1, z)) mask |= (1 << BOTTOM);
-	return (mask);
+    if (!getVoxel(x,     y, z - 1)) mask |= (1 << FRONT);
+    if (!getVoxel(x + 1, y, z    )) mask |= (1 << RIGHT);
+    if (!getVoxel(x,     y, z + 1)) mask |= (1 << BACK);
+    if (!getVoxel(x - 1, y, z    )) mask |= (1 << LEFT);
+
+    if (y == CHUNK_HEIGHT - 1 || !getVoxel(x, y + 1, z)) mask |= (1 << BOTTOM);
+    if (y == 0                || !getVoxel(x, y - 1, z)) mask |= (1 << TOP);
+
+    return (mask);
 }
