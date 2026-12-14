@@ -18,7 +18,9 @@
 #include <glm/gtc/noise.hpp>
 #include <random>
 
-static glm::vec2 get_seed_offsets(unsigned long long int seed)
+extern unsigned long long int seed;
+
+static glm::vec2 get_seed_offsets()
 {
 	std::mt19937_64 rng(seed);
 	std::uniform_real_distribution<float> dist(0.0f, 10000.0f);
@@ -28,7 +30,7 @@ static glm::vec2 get_seed_offsets(unsigned long long int seed)
 
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
-	glm::vec2 seed_offsets = get_seed_offsets(SEED);
+	glm::vec2 seed_offsets = get_seed_offsets();
 	std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE> biomes;
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
 	int extended_size = CHUNK_SIZE + TRANSITION_DISTANCE;
@@ -62,7 +64,7 @@ const t_voxel_type&	Chunk::getGoodVoxel(int i, int j, int depth, int unused_axe)
 void	Chunk::testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type, int face)
 {
 	for (int m_i = i; m_i < size_i; m_i++)
-	{	
+	{
 		auto son = get_min(m_i, j, depth, unused_axe);
 		if (visited[j][m_i] || getGoodVoxel(m_i, j, depth, unused_axe) != voxel_type || !(getVisibleFaces(son.x, son.y, son.z) & (1 << face)))
 			return;
