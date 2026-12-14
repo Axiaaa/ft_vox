@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:32:35 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/11 20:32:49 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 14:47:35 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,7 +72,7 @@ static t_biome select_biome(int continental, int temperature, int humidity)
 	return BIOME_JUNGLE_MOUNTAINS;
 }
 
-static void	add_biomes_distribution(const std::array<std::array<t_biome, CHUNK_SIZE>, CHUNK_SIZE>& biomes, std::map<t_biome, int>& other_biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin, int transition_depth, int i, int j)
+static void	add_biomes_distribution(const std::array<std::array<t_biome, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2>, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2>& biomes, std::map<t_biome, int>& other_biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin, int transition_depth, int i, int j)
 {
 	int		distance_squared;
 	t_biome	biome;
@@ -80,10 +80,10 @@ static void	add_biomes_distribution(const std::array<std::array<t_biome, CHUNK_S
 	distance_squared = World::distance2(glm::vec2(i, j), glm::vec2(0, 0));
 	if (distance_squared > transition_depth * transition_depth)
 		return;
-	if (pos_in_chunk.x + i < 0 || pos_in_chunk.x + i >= CHUNK_SIZE || pos_in_chunk.y + j < 0 || pos_in_chunk.y + j >= CHUNK_SIZE)
-		biome = calculate_biome(chunk_origin + pos_in_chunk + glm::vec2(i, j), seed_offsets);
-	else
-		biome = biomes[pos_in_chunk.y + j][pos_in_chunk.x + i];
+	// if (pos_in_chunk.x + i < 0 || pos_in_chunk.x + i >= CHUNK_SIZE || pos_in_chunk.y + j < 0 || pos_in_chunk.y + j >= CHUNK_SIZE)
+	// 	biome = calculate_biome(chunk_origin + pos_in_chunk + glm::vec2(i, j), seed_offsets);
+	// else
+	biome = biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1 + j][pos_in_chunk.x + TRANSITION_DISTANCE + 1 + i];
 	if (other_biomes.find(biome) == other_biomes.end())
 		other_biomes[biome] = 0;
 	if (biome == BIOME_OCEAN || biome == BIOME_FROZEN_OCEAN)
@@ -149,16 +149,15 @@ t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets)
 	return select_biome(continental, temperature, humidity);
 }
 
-int interpolate_amplitude(const std::array<std::array<t_biome, CHUNK_SIZE>, CHUNK_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin)
+int interpolate_amplitude(const std::array<std::array<t_biome, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2>, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin)
 {
-	int transition_depth = 10;
 	std::map<t_biome, int> other_biomes;
 
-	if (biomes[pos_in_chunk.y][pos_in_chunk.x] == BIOME_OCEAN || biomes[pos_in_chunk.y][pos_in_chunk.x] == BIOME_FROZEN_OCEAN)
-		other_biomes = {{biomes[pos_in_chunk.y][pos_in_chunk.x], 1}};
+	if (biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1][pos_in_chunk.x + TRANSITION_DISTANCE + 1] == BIOME_OCEAN || biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1][pos_in_chunk.x + TRANSITION_DISTANCE + 1] == BIOME_FROZEN_OCEAN)
+		other_biomes = {{biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1][pos_in_chunk.x + TRANSITION_DISTANCE + 1], 1}};
 	else
-		for (int j = -transition_depth; j <= transition_depth; j++)
-			for (int i = -transition_depth; i <= transition_depth; i++)
-				add_biomes_distribution(biomes, other_biomes, pos_in_chunk, seed_offsets, chunk_origin, transition_depth, i, j);
+		for (int j = -TRANSITION_DISTANCE; j <= TRANSITION_DISTANCE; j++)
+			for (int i = -TRANSITION_DISTANCE; i <= TRANSITION_DISTANCE; i++)
+				add_biomes_distribution(biomes, other_biomes, pos_in_chunk, seed_offsets, chunk_origin, TRANSITION_DISTANCE, i, j);
 	return (interpolate_y(other_biomes, chunk_origin + pos_in_chunk, seed_offsets));
 }

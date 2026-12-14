@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 20:06:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/11 20:10:09 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 14:31:30 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,8 +37,10 @@
 
 // World
 # define RENDER_DISTANCE 15
+# define CACHE_SIZE 5
 
 // Biomes
 # define BASE 150
+# define TRANSITION_DISTANCE 10
 
 #endif

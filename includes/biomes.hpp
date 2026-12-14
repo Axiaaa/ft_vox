@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/11 20:23:54 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 15:22:04 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -232,6 +232,6 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 
 t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative);
 t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets);
-int interpolate_amplitude(const std::array<std::array<t_biome, CHUNK_SIZE>, CHUNK_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin);
+int interpolate_amplitude(const std::array<std::array<t_biome, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2>, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin);
 
 #endif

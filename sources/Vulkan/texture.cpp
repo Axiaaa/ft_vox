@@ -128,7 +128,7 @@ void VulkanApp::createTextureSampler()
 
 void VulkanApp::createTextureImage()
 {
-	for (auto& path : TEXTURE_PATHS) {
+	for (const auto& [texture, path] : TEXTURE_PATHS) {
 		if (!std::filesystem::exists(path)) {
 			exitWithError("Texture file not found: " + path);
 		}

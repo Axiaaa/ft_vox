@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/11 20:23:08 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 14:54:25 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,14 +32,12 @@ static glm::vec2 get_seed_offsets(unsigned long long int seed)
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
 	glm::vec2 seed_offsets = get_seed_offsets(SEED);
-	glm::vec2 vec2;
-	std::array<std::array<t_biome, CHUNK_SIZE>, CHUNK_SIZE> biomes;
+	std::array<std::array<t_biome, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2>, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2> biomes;
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
 
-	for (int z = -10; z < CHUNK_SIZE + 10; z++)
-		for (int x = -10; x < CHUNK_SIZE + 10; x++)
+	for (int z = -TRANSITION_DISTANCE - 1; z <= CHUNK_SIZE + TRANSITION_DISTANCE; z++)
+		for (int x = -TRANSITION_DISTANCE - 1; x <= CHUNK_SIZE + TRANSITION_DISTANCE; x++)
 			biomes[z][x] = calculate_biome(chunk_origin + glm::vec2(x, z), seed_offsets);
-	int nb_levels = 3;
 	for (int z = -1; z <= CHUNK_SIZE; z++)
 	{
 		for (int x = -1; x <= CHUNK_SIZE; x++)
@@ -48,7 +46,12 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets, chunk_origin);
 			int perlin_y = BASE - height;
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
-         setVoxel(x, y, z, select_biome_voxel(biomes[z + 10][x + 10], y, y - BASE + height));
+			{
+				t_voxel_type test = select_biome_voxel(biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1], y, y - BASE + height);
+				std::cout << test << std::endl;
+				std::cout << "x: " << x << ", y: " << y << ", z: " << z << std::endl;
+				setVoxel(x, y, z, test);
+			}
 		}
 	}
 }
