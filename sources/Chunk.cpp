@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 15:29:17 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 15:53:50 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 #include "ft_vox.hpp"
 #include "biomes.hpp"
 #include <vulkan/vulkan_core.h>
-#include <iostream>
 #include <glm/gtc/noise.hpp>
 #include <random>
 #include <map>
@@ -32,17 +31,17 @@ static glm::vec2 get_seed_offsets(unsigned long long int seed)
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
 	glm::vec2 seed_offsets = get_seed_offsets(SEED);
-	std::array<std::array<t_biome, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2>, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2> biomes;
+	std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE> biomes;
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
+	int extended_size = CHUNK_SIZE + TRANSITION_DISTANCE;
 
-	for (int z = -TRANSITION_DISTANCE - 1; z <= CHUNK_SIZE + TRANSITION_DISTANCE; z++)
-		for (int x = -TRANSITION_DISTANCE - 1; x <= CHUNK_SIZE + TRANSITION_DISTANCE; x++)
+	for (int z = -TRANSITION_DISTANCE - 1; z <= extended_size; z++)
+		for (int x = -TRANSITION_DISTANCE - 1; x <= extended_size; x++)
 			biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1] = calculate_biome(chunk_origin + glm::vec2(x, z), seed_offsets);
 	for (int z = -1; z <= CHUNK_SIZE; z++)
 	{
 		for (int x = -1; x <= CHUNK_SIZE; x++)
 		{
-			glm::vec2 vec2_to_perlin(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z);
 			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets, chunk_origin);
 			int perlin_y = BASE - height;
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)

@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 20:06:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 14:31:30 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 15:53:18 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,5 +42,6 @@
 // Biomes
 # define BASE 150
 # define TRANSITION_DISTANCE 10
+# define EXTENDED_SIZE CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 15:22:04 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 15:52:16 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@
 
 # include "defines.hpp"
 
-typedef enum	e_texture
+typedef enum	e_texture: uint8_t
 {
 	TEXTURE_WATER,
 	TEXTURE_ICE,
@@ -45,7 +45,7 @@ const std::map<t_texture, std::string> TEXTURE_PATHS = {
 	{TEXTURE_PUMPKIN, "assets/textures/carved_pumpkin.png"},
 };
 
-typedef enum e_face
+typedef enum e_face: uint8_t
 {
 	FRONT,
 	RIGHT,
@@ -55,7 +55,7 @@ typedef enum e_face
 	TOP
 }	t_face;
 
-typedef enum e_voxel_type
+typedef enum e_voxel_type: uint8_t
 {
 	AIR,
 	VOXEL_WATER,
@@ -173,7 +173,7 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 
 inline const int nb_textures = voxelsTextures.size() - 2;
 
-typedef enum	e_noise_type
+typedef enum	e_noise_type: uint8_t
 {
 	NOISE_CONTINENTAL,
 	NOISE_TEMPERATURE,
@@ -186,7 +186,7 @@ const std::map<t_noise_type, float> noises_frequencies = {
 	{NOISE_HUMIDITY, 0.004f}
 };
 
-typedef enum e_biome
+typedef enum e_biome: uint8_t
 {
 	BIOME_FROZEN_OCEAN,
 	BIOME_OCEAN,
@@ -232,6 +232,6 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 
 t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative);
 t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets);
-int interpolate_amplitude(const std::array<std::array<t_biome, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2>, CHUNK_SIZE + (TRANSITION_DISTANCE + 1) * 2>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin);
+int interpolate_amplitude(const std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin);
 
 #endif
