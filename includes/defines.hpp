@@ -37,7 +37,7 @@
 
 // World
 # define RENDER_DISTANCE 15
-# define CACHE_SIZE 5
+# define CACHE_SIZE 7
 
 // Biomes
 # define BASE 150

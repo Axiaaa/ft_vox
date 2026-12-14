@@ -15,6 +15,7 @@
 
 # include <map>
 # include <string>
+#include "./glm_inc.hpp"
 
 # include "defines.hpp"
 
@@ -62,7 +63,7 @@ typedef enum e_voxel_type
 	VOXEL_ICE,
 	VOXEL_DIRT,
 	VOXEL_GRASS,
-	VOXEL_GRASS_SNOW,
+	VOXEL_DIRT_SNOW,
 	VOXEL_BASALT,
 	VOXEL_SAND,
 	VOXEL_SNOW,
@@ -115,12 +116,12 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 		}
 	},
 	{
-		VOXEL_GRASS_SNOW,
+		VOXEL_DIRT_SNOW,
 		{
-			{FRONT, TEXTURE_GRASS_SIDE},
-			{RIGHT, TEXTURE_GRASS_SIDE},
-			{BACK, TEXTURE_GRASS_SIDE},
-			{LEFT, TEXTURE_GRASS_SIDE},
+			{FRONT, TEXTURE_SNOW_SIDE},
+			{RIGHT, TEXTURE_SNOW_SIDE},
+			{BACK, TEXTURE_SNOW_SIDE},
+			{LEFT, TEXTURE_SNOW_SIDE},
 			{TOP, TEXTURE_SNOW_TOP},
 			{BOTTOM, TEXTURE_DIRT}
 		}
@@ -150,10 +151,10 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 	{
 		VOXEL_SNOW,
 		{
-			{FRONT, TEXTURE_SNOW_SIDE},
-			{RIGHT, TEXTURE_SNOW_SIDE},
-			{BACK, TEXTURE_SNOW_SIDE},
-			{LEFT, TEXTURE_SNOW_SIDE},
+			{FRONT, TEXTURE_SNOW_TOP},
+			{RIGHT, TEXTURE_SNOW_TOP},
+			{BACK, TEXTURE_SNOW_TOP},
+			{LEFT, TEXTURE_SNOW_TOP},
 			{TOP, TEXTURE_SNOW_TOP},
 			{BOTTOM, TEXTURE_DIRT}
 		}
@@ -221,7 +222,7 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 	{BIOME_SAVANNA, {0.02f, 30}},
 	{BIOME_JUNGLE, {0.02f, 30}},
 	{BIOME_FROZEN_PEAKS, {0.02f, 30}},
-	{BIOME_SNOWY_MOUNTAINS, {0.02f, 30}},
+	{BIOME_SNOWY_MOUNTAINS, {0.02f, 100}},
 	{BIOME_SNOWY_TAIGA_MOUNTAINS, {0.02f, 30}},
 	{BIOME_ROCKY_MOUNTAINS, {0.05f, 100}},
 	{BIOME_MOUNTAINS, {0.05f, 100}},

@@ -16,8 +16,6 @@
 # include "AABB.hpp"
 # include "Vertex.hpp"
 # include "glm/fwd.hpp"
-# include <cstdint>
-# include <iostream>
 
 # include "biomes.hpp"
 # define PADDED_SIZE  (CHUNK_SIZE + 2)

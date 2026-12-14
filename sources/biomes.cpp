@@ -120,19 +120,19 @@ t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative)
 	{
 		case BIOME_FROZEN_OCEAN: return VOXEL_ICE;
 		case BIOME_OCEAN: return VOXEL_WATER;// Adapt color
-		case BIOME_TUNDRA: return y_relative ? VOXEL_DIRT : VOXEL_SNOW;
-		case BIOME_SNOWY_PLAINS: return y_relative ? VOXEL_DIRT : VOXEL_SNOW;
-		case BIOME_SNOWY_TAIGA: return y_relative ? VOXEL_DIRT : VOXEL_GRASS_SNOW;
+		case BIOME_TUNDRA: return y_relative ? VOXEL_DIRT : VOXEL_DIRT_SNOW;
+		case BIOME_SNOWY_PLAINS: return y_relative ? VOXEL_DIRT : VOXEL_DIRT_SNOW;
+		case BIOME_SNOWY_TAIGA: return y_relative ? VOXEL_DIRT : VOXEL_DIRT_SNOW;
 		case BIOME_DESERT: return VOXEL_SAND;
 		case BIOME_PLAINS: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;
 		case BIOME_FOREST: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;// More dark green color?
 		case BIOME_SAVANNA: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;// More yellowish color?
 		case BIOME_JUNGLE: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;// More flashy green color?
 		case BIOME_FROZEN_PEAKS: return VOXEL_ICE;
-		case BIOME_SNOWY_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_SNOW;
-		case BIOME_SNOWY_TAIGA_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_SNOW;
+		case BIOME_SNOWY_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_DIRT_SNOW;
+		case BIOME_SNOWY_TAIGA_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_DIRT_SNOW;
 		case BIOME_ROCKY_MOUNTAINS: return VOXEL_BASALT;
-		case BIOME_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_GRASS_SNOW;
+		case BIOME_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_DIRT_SNOW;
 		case BIOME_FORESTED_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;
 		case BIOME_BADLANDS: return VOXEL_DIRT;
 		case BIOME_JUNGLE_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;
