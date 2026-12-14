@@ -6,17 +6,20 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/09 15:25:13 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/11 20:23:08 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
-# include "Chunk.hpp"
+#include "Chunk.hpp"
 #include "Vertex.hpp"
-# include "ft_vox.hpp"
+#include "ft_vox.hpp"
+#include "biomes.hpp"
 #include <vulkan/vulkan_core.h>
+#include <iostream>
 #include <glm/gtc/noise.hpp>
 #include <random>
 #include <map>
+#include <tuple>
 
 static glm::vec2 get_seed_offsets(unsigned long long int seed)
 {
@@ -26,71 +29,31 @@ static glm::vec2 get_seed_offsets(unsigned long long int seed)
 	return (glm::vec2(dist(rng), dist(rng)));
 }
 
-static t_biome select_biome(int continental, int temperature, int humidity)
-{
-	if (continental == 0)
-		return BIOME_OCEAN;
-	if (temperature == 0)
-	{
-		if (humidity == 0)
-			return BIOME_SNOWY_TUNDRA;
-		return BIOME_MOUNTAINS;
-	}
-	if (temperature == 1)
-	{
-		if (humidity == 0)
-			return BIOME_DESERT;
-		else if (humidity == 1)
-			return BIOME_PLAINS;
-		return BIOME_FOREST;
-	}
-	return BIOME_DESERT;
-}
-
-static int select_biome_voxel(t_biome biome)
-{
-	switch (biome)
-	{
-		case BIOME_PLAINS: return VOXEL_GRASS;
-		case BIOME_DESERT: return VOXEL_DIRT;
-		case BIOME_MOUNTAINS: return VOXEL_BASALT;
-		case BIOME_OCEAN: return VOXEL_WATER;
-		case BIOME_FOREST: return random() % 2 ? VOXEL_GRASS : VOXEL_DIRT;
-		case BIOME_SNOWY_TUNDRA: return random() % 2 ? VOXEL_DIRT : VOXEL_BASALT;
-		default: return VOXEL_DIRT;
-	}
-}
-
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
-	int base = 150;
-	float biome_frequency = 0.001f;
-	unsigned long long int seed = 123456;
-	glm::vec2 seed_offsets = get_seed_offsets(seed);
+	glm::vec2 seed_offsets = get_seed_offsets(SEED);
+	glm::vec2 vec2;
+	std::array<std::array<t_biome, CHUNK_SIZE>, CHUNK_SIZE> biomes;
+	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
+
+	for (int z = -10; z < CHUNK_SIZE + 10; z++)
+		for (int x = -10; x < CHUNK_SIZE + 10; x++)
+			biomes[z][x] = calculate_biome(chunk_origin + glm::vec2(x, z), seed_offsets);
 	int nb_levels = 3;
 	for (int z = -1; z <= CHUNK_SIZE; z++)
 	{
 		for (int x = -1; x <= CHUNK_SIZE; x++)
 		{
-			int worldX = coords.x * CHUNK_SIZE + x;
-			int worldZ = coords.y * CHUNK_SIZE + z;
-			glm::vec2 vec2_to_perlin(worldX, worldZ);
-
-			int continental = (glm::perlin(vec2_to_perlin * noises_frequencies.at("continental") + seed_offsets) + 1) * 0.5f * nb_levels;
-			int temperature = (glm::perlin(vec2_to_perlin * noises_frequencies.at("temperature") + seed_offsets) + 1) * 0.5f * nb_levels;
-			int humidity = (glm::perlin(vec2_to_perlin * noises_frequencies.at("humidity") + seed_offsets) + 1) * 0.5f * nb_levels;
-			t_biome biome = select_biome(continental, temperature, humidity);
-			glm::vec2 vec2(glm::vec2(worldX, worldZ) * static_cast<float>(std::get<0>(biome_parameters.at(biome))));
-			int perlin_y = base - (glm::perlin(vec2) + 1) * 0.5f * std::get<1>(biome_parameters.at(biome));
-			// for (int y = base + 3; y < perlin_y; y++)
-			// 	_blocks[x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_HEIGHT] = VOXEL_WATER;
+			glm::vec2 vec2_to_perlin(coords.x * CHUNK_SIZE + x, coords.y * CHUNK_SIZE + z);
+			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets, chunk_origin);
+			int perlin_y = BASE - height;
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
-				setVoxel(x, y, z, select_biome_voxel(biome));
+         setVoxel(x, y, z, select_biome_voxel(biomes[z + 10][x + 10], y, y - BASE + height));
 		}
 	}
 }
 
-const uint8_t&	Chunk::getGoodVoxel(int i, int j, int depth, int unused_axe) const
+const t_voxel_type&	Chunk::getGoodVoxel(int i, int j, int depth, int unused_axe) const
 {
 	if (unused_axe == 0)
 		return getVoxel(depth, i, j);
@@ -131,7 +94,7 @@ void	Chunk::testVoxels_j(int i, int j, int depth, int unused_axe, glm::ivec3& ma
 	}
 }
 
-void Chunk::updateBuffers(const glm::ivec3& min, const glm::ivec3& max, const glm::ivec2& coords, int face, int voxel_type)
+void Chunk::updateBuffers(const glm::ivec3& min, const glm::ivec3& max, const glm::ivec2& coords, t_face face, t_voxel_type voxel_type)
 {
 	glm::vec3 size = max - min;
 	uint32_t base = static_cast<uint32_t>(_vertices.size());
@@ -161,13 +124,13 @@ void Chunk::greedyMeshing()
 					if (!mask)
 						continue;
 					glm::ivec3 max(min);
-					int voxel_type = getVoxel(max.x, max.y, max.z);
+					t_voxel_type voxel_type = getVoxel(max.x, max.y, max.z);
 					if (voxel_type == AIR || visited[j][i] || !(mask & (1 << face)))
 						continue;
 					testVoxels_i(i, j, depth, unused_axe, max, visited, size_i, voxel_type, face);
 					testVoxels_j(i, j, depth, unused_axe, max, visited, size_j, voxel_type, face);
 					max += glm::ivec3(1, 1, 1);
-					updateBuffers(min, max, coords, face, voxel_type);
+					updateBuffers(min, max, coords, static_cast<t_face>(face), voxel_type);
 					for (int m_j = j; m_j < find_max_j(unused_axe, max); m_j++)
 						for (int m_i = i; m_i < find_max_i(unused_axe, max); m_i++)
 							visited[m_j][m_i] = true;
@@ -192,7 +155,7 @@ void Chunk::releaseVkHandles()
 	_vkVertexBuffer = VK_NULL_HANDLE;
 }
 
-uint8_t Chunk::getVisibleFaces(int x, int y, int z) const
+const uint8_t Chunk::getVisibleFaces(int x, int y, int z) const
 {
     uint8_t mask = 0;
 
@@ -201,8 +164,8 @@ uint8_t Chunk::getVisibleFaces(int x, int y, int z) const
     if (!getVoxel(x,     y, z + 1)) mask |= (1 << BACK);
     if (!getVoxel(x - 1, y, z    )) mask |= (1 << LEFT);
 
-    if (y == CHUNK_HEIGHT - 1 || !getVoxel(x, y + 1, z)) mask |= (1 << TOP);
-    if (y == 0                || !getVoxel(x, y - 1, z)) mask |= (1 << BOTTOM);
+    if (y == CHUNK_HEIGHT - 1 || !getVoxel(x, y + 1, z)) mask |= (1 << BOTTOM);
+    if (y == 0                || !getVoxel(x, y - 1, z)) mask |= (1 << TOP);
 
     return (mask);
 }

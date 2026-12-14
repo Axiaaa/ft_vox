@@ -21,19 +21,19 @@ static constexpr FaceConfig faceConfigs[6] =
     { 1, 0, 2 }  // TOP    (Y, X, Z)
 };
 
-inline const glm::vec3								color({0, 0, 0});
-inline const glm::vec3								A({0, 0, 0});
-inline const glm::vec3								B({1, 0, 0});
-inline const glm::vec3								C({1, 1, 0});
-inline const glm::vec3								D({0, 1, 0});
-inline const glm::vec3								E({0, 0, 1});
-inline const glm::vec3								F({1, 0, 1});
-inline const glm::vec3								G({1, 1, 1});
-inline const glm::vec3								H({0, 1, 1});
-inline const glm::vec2								T_A({0, 0});
-inline const glm::vec2								T_B({1, 0});
-inline const glm::vec2								T_C({1, 1});
-inline const glm::vec2								T_D({0, 1});
+inline const glm::vec3	color({0, 0, 0});
+inline const glm::vec3	A({0, 0, 0});
+inline const glm::vec3	B({1, 0, 0});
+inline const glm::vec3	C({1, 1, 0});
+inline const glm::vec3	D({0, 1, 0});
+inline const glm::vec3	E({0, 0, 1});
+inline const glm::vec3	F({1, 0, 1});
+inline const glm::vec3	G({1, 1, 1});
+inline const glm::vec3	H({0, 1, 1});
+inline const glm::vec2	T_A({0, 0});
+inline const glm::vec2	T_B({1, 0});
+inline const glm::vec2	T_C({1, 1});
+inline const glm::vec2	T_D({0, 1});
 
 static const glm::vec3 faceCorners[6][4] = {
 	{A, B, C, D}, // Front

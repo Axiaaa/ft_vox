@@ -1,0 +1,237 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   biomes.hpp                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
+/*   Updated: 2026/12/11 20:23:54 by qpupier          ###   ########lyon.fr   */
+/*                                                                            */
+/* ************************************************************************** */
+
+#ifndef BIOMES_HPP
+# define BIOMES_HPP
+
+# include <map>
+# include <string>
+
+# include "defines.hpp"
+
+typedef enum	e_texture
+{
+	TEXTURE_WATER,
+	TEXTURE_ICE,
+	TEXTURE_DIRT,
+	TEXTURE_GRASS_SIDE,
+	TEXTURE_GRASS_TOP,
+	TEXTURE_BASALT,
+	TEXTURE_SAND,
+	TEXTURE_SNOW_TOP,
+	TEXTURE_SNOW_SIDE,
+	TEXTURE_PUMPKIN
+}	t_texture;
+
+const std::map<t_texture, std::string> TEXTURE_PATHS = {
+	{TEXTURE_WATER, "assets/textures/water.png"},
+	{TEXTURE_ICE, "assets/minecraft/assets/minecraft/textures/block/blue_ice.png"},
+	{TEXTURE_DIRT, "assets/textures/dirt.png"},
+	{TEXTURE_GRASS_SIDE, "assets/textures/grass_block_side.png"},
+	{TEXTURE_GRASS_TOP, "assets/blocks/grass_top.png"},
+	{TEXTURE_BASALT, "assets/textures/basalt_side.png"},
+	{TEXTURE_SAND, "assets/minecraft/assets/minecraft/textures/block/sand.png"},
+	{TEXTURE_SNOW_TOP, "assets/minecraft/assets/minecraft/textures/block/snow.png"},
+	{TEXTURE_SNOW_SIDE, "assets/minecraft/assets/minecraft/textures/block/grass_block_snow.png"},
+	{TEXTURE_PUMPKIN, "assets/textures/carved_pumpkin.png"},
+};
+
+typedef enum e_face
+{
+	FRONT,
+	RIGHT,
+	BACK,
+	LEFT,
+	BOTTOM,
+	TOP
+}	t_face;
+
+typedef enum e_voxel_type
+{
+	AIR,
+	VOXEL_WATER,
+	VOXEL_ICE,
+	VOXEL_DIRT,
+	VOXEL_GRASS,
+	VOXEL_GRASS_SNOW,
+	VOXEL_BASALT,
+	VOXEL_SAND,
+	VOXEL_SNOW,
+	VOXEL_PUMPKIN
+}	t_voxel_type;
+
+inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures = {
+	{
+		VOXEL_WATER,
+		{
+			{FRONT, TEXTURE_WATER},
+			{RIGHT, TEXTURE_WATER},
+			{BACK, TEXTURE_WATER},
+			{LEFT, TEXTURE_WATER},
+			{TOP, TEXTURE_WATER},
+			{BOTTOM, TEXTURE_WATER}
+		}
+	},
+	{
+		VOXEL_ICE,
+		{
+			{FRONT, TEXTURE_ICE},
+			{RIGHT, TEXTURE_ICE},
+			{BACK, TEXTURE_ICE},
+			{LEFT, TEXTURE_ICE},
+			{TOP, TEXTURE_ICE},
+			{BOTTOM, TEXTURE_ICE}
+		}
+	},
+	{
+		VOXEL_DIRT,
+		{
+			{FRONT, TEXTURE_DIRT},
+			{RIGHT, TEXTURE_DIRT},
+			{BACK, TEXTURE_DIRT},
+			{LEFT, TEXTURE_DIRT},
+			{TOP, TEXTURE_DIRT},
+			{BOTTOM, TEXTURE_DIRT}
+		}
+	},
+	{
+		VOXEL_GRASS,
+		{
+			{FRONT, TEXTURE_GRASS_SIDE},
+			{RIGHT, TEXTURE_GRASS_SIDE},
+			{BACK, TEXTURE_GRASS_SIDE},
+			{LEFT, TEXTURE_GRASS_SIDE},
+			{TOP, TEXTURE_GRASS_TOP},
+			{BOTTOM, TEXTURE_DIRT}
+		}
+	},
+	{
+		VOXEL_GRASS_SNOW,
+		{
+			{FRONT, TEXTURE_GRASS_SIDE},
+			{RIGHT, TEXTURE_GRASS_SIDE},
+			{BACK, TEXTURE_GRASS_SIDE},
+			{LEFT, TEXTURE_GRASS_SIDE},
+			{TOP, TEXTURE_SNOW_TOP},
+			{BOTTOM, TEXTURE_DIRT}
+		}
+	},
+	{
+		VOXEL_BASALT,
+		{
+			{FRONT, TEXTURE_BASALT},
+			{RIGHT, TEXTURE_BASALT},
+			{BACK, TEXTURE_BASALT},
+			{LEFT, TEXTURE_BASALT},
+			{TOP, TEXTURE_BASALT},
+			{BOTTOM, TEXTURE_BASALT}
+		}
+	},
+	{
+		VOXEL_SAND,
+		{
+			{FRONT, TEXTURE_SAND},
+			{RIGHT, TEXTURE_SAND},
+			{BACK, TEXTURE_SAND},
+			{LEFT, TEXTURE_SAND},
+			{TOP, TEXTURE_SAND},
+			{BOTTOM, TEXTURE_SAND}
+		}
+	},
+	{
+		VOXEL_SNOW,
+		{
+			{FRONT, TEXTURE_SNOW_SIDE},
+			{RIGHT, TEXTURE_SNOW_SIDE},
+			{BACK, TEXTURE_SNOW_SIDE},
+			{LEFT, TEXTURE_SNOW_SIDE},
+			{TOP, TEXTURE_SNOW_TOP},
+			{BOTTOM, TEXTURE_DIRT}
+		}
+	},
+	{
+		VOXEL_PUMPKIN, 
+		{
+			{FRONT, TEXTURE_PUMPKIN},
+			{RIGHT, TEXTURE_PUMPKIN},
+			{BACK, TEXTURE_PUMPKIN},
+			{LEFT, TEXTURE_PUMPKIN},
+			{TOP, TEXTURE_PUMPKIN},
+			{BOTTOM, TEXTURE_PUMPKIN}
+		}
+	}
+};
+
+inline const int nb_textures = voxelsTextures.size() - 2;
+
+typedef enum	e_noise_type
+{
+	NOISE_CONTINENTAL,
+	NOISE_TEMPERATURE,
+	NOISE_HUMIDITY
+}	t_noise_type;
+
+const std::map<t_noise_type, float> noises_frequencies = {
+	{NOISE_CONTINENTAL, 0.001f},
+	{NOISE_TEMPERATURE, 0.002f},
+	{NOISE_HUMIDITY, 0.004f}
+};
+
+typedef enum e_biome
+{
+	BIOME_FROZEN_OCEAN,
+	BIOME_OCEAN,
+	BIOME_TUNDRA,
+	BIOME_SNOWY_PLAINS,
+	BIOME_SNOWY_TAIGA,
+	BIOME_DESERT,
+	BIOME_PLAINS,
+	BIOME_FOREST,
+	BIOME_SAVANNA,
+	BIOME_JUNGLE,
+	BIOME_FROZEN_PEAKS,
+	BIOME_SNOWY_MOUNTAINS,
+	BIOME_SNOWY_TAIGA_MOUNTAINS,
+	BIOME_ROCKY_MOUNTAINS,
+	BIOME_MOUNTAINS,
+	BIOME_FORESTED_MOUNTAINS,
+	BIOME_BADLANDS,
+	BIOME_JUNGLE_MOUNTAINS
+}	t_biome;
+
+const std::map<t_biome, std::tuple<float, int>> biome_parameters =
+{
+	{BIOME_FROZEN_OCEAN, {0, 0}},
+	{BIOME_OCEAN, {0, 0}},
+	{BIOME_TUNDRA, {0.02f, 20}},
+	{BIOME_SNOWY_PLAINS, {0.02f, 25}},
+	{BIOME_SNOWY_TAIGA, {0.02f, 30}},
+	{BIOME_DESERT, {0.01f, 10}},
+	{BIOME_PLAINS, {0.03f, 25}},
+	{BIOME_FOREST, {0.02f, 30}},
+	{BIOME_SAVANNA, {0.02f, 30}},
+	{BIOME_JUNGLE, {0.02f, 30}},
+	{BIOME_FROZEN_PEAKS, {0.02f, 30}},
+	{BIOME_SNOWY_MOUNTAINS, {0.02f, 30}},
+	{BIOME_SNOWY_TAIGA_MOUNTAINS, {0.02f, 30}},
+	{BIOME_ROCKY_MOUNTAINS, {0.05f, 100}},
+	{BIOME_MOUNTAINS, {0.05f, 100}},
+	{BIOME_FORESTED_MOUNTAINS, {0.05f, 100}},
+	{BIOME_BADLANDS, {0.02f, 30}},
+	{BIOME_JUNGLE_MOUNTAINS, {0.05f, 100}}
+};
+
+t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative);
+t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets);
+int interpolate_amplitude(const std::array<std::array<t_biome, CHUNK_SIZE>, CHUNK_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin);
+
+#endif

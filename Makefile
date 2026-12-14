@@ -6,7 +6,7 @@
 #    By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/06 16:55:18 by qpupier           #+#    #+#              #
-#    Updated: 2026/12/07 19:38:04 by qpupier          ###   ########lyon.fr    #
+#    Updated: 2026/12/11 19:51:51 by qpupier          ###   ########lyon.fr    #
 #                                                                              #
 # **************************************************************************** #
 
@@ -33,15 +33,16 @@ LST_SRCS			=	main.cpp										\
 						Vulkan/swapchain.cpp							\
 						Vulkan/sync.cpp									\
 						Vulkan/texture.cpp								\
-						Ft_vox.cpp										\
-						Camera.cpp										\
-						events.cpp										\
-						utils.cpp										\
-						Chunk.cpp										\
-						World.cpp										\
-						Plane.cpp										\
 						AABB.cpp										\
+						Camera.cpp										\
+						Chunk.cpp										\
+						Ft_vox.cpp										\
+						Plane.cpp										\
+						World.cpp										\
+						biomes.cpp										\
+						events.cpp										\
 						greedy_meshing.cpp								\
+						utils.cpp										\
 						librairies/imgui/imgui.cpp 						\
 						librairies/imgui/imgui_demo.cpp 				\
 						librairies/imgui/imgui_draw.cpp 				\

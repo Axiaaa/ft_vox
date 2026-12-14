@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:34:11 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/09 15:09:21 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/11 20:17:16 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,12 +18,10 @@
 # include "glm/fwd.hpp"
 # include <cstdint>
 
-# define CHUNK_SIZE 32
-# define CHUNK_HEIGHT 160
+# include "biomes.hpp"
 # define PADDED_SIZE  (CHUNK_SIZE + 2)
 
 class World;
-
 
 class ChunkMesh {
 
@@ -45,7 +43,7 @@ class Chunk: ChunkMesh
 		Chunk(glm::ivec2 coords);
 		~Chunk();
 
-		  std::array<uint8_t, PADDED_SIZE * CHUNK_HEIGHT * PADDED_SIZE> _blocks{};
+		std::array<t_voxel_type, PADDED_SIZE * CHUNK_HEIGHT * PADDED_SIZE> _blocks{};
 		AABB											aabb;
 		glm::ivec2										coords;
 
@@ -59,7 +57,7 @@ class Chunk: ChunkMesh
 		const std::vector<Vertex>&			getVertices() const { return _vertices; }
 		const std::vector<uint32_t>&		getIndices()  const { return _indices; }
 
-		uint8_t 							getVisibleFaces(int x, int y, int z) const;
+		const uint8_t						getVisibleFaces(int x, int y, int z) const;
 		void 								releaseVkHandles();
 
 		bool isBufferCreated = false;
@@ -69,20 +67,21 @@ class Chunk: ChunkMesh
 			return ((x + 1) + (y * PADDED_SIZE) + ((z + 1) * PADDED_SIZE * CHUNK_HEIGHT));
 		}
 
-        const uint8_t&	getVoxel(int x, int y, int z) const { return _blocks[index(x, y, z)]; }
-        void			setVoxel(int x, int y, int z, uint8_t type) { _blocks[index(x, y, z)] = type; }
 
-		const uint8_t&	getGoodVoxel(int i, int j, int depth, int unused_axe) const;
+		const t_voxel_type&	getGoodVoxel(int i, int j, int depth, int unused_axe) const;
+    const t_voxel_type&	getVoxel(int x, int y, int z) const { return _blocks[index(x, y, z)]; }
+    void			setVoxel(int x, int y, int z, uint8_t type) { _blocks[index(x, y, z)] = type; }
+    
 		void	testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type, int face);
 		void	testVoxels_j(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_j, int voxel_type, int face);
-		void	updateBuffers(const glm::ivec3& min, const glm::ivec3& max, const glm::ivec2& coords, int face, int voxel_type);
-
+		void	updateBuffers(const glm::ivec3& min, const glm::ivec3& max, const glm::ivec2& coords, t_face face, t_voxel_type voxel_type);
 };
 
 int find_unused_axe(int face);
 int find_max_i(int unused_axe, const glm::ivec3& max);
 int find_max_j(int unused_axe, const glm::ivec3& max);
 glm::ivec3 get_min(int i, int j, int depth, int unused_axe);
-Vertex calculate_vertex(const glm::ivec2& coords, int face, int i, const glm::ivec3& min, const glm::ivec3& max, int voxel_type, const glm::vec3& size);
+
+Vertex calculate_vertex(const glm::ivec2& coords, t_face face, int i, const glm::ivec3& min, const glm::ivec3& max, t_voxel_type voxel_type, const glm::vec3& size);
 
 #endif
