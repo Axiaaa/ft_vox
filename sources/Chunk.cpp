@@ -15,11 +15,8 @@
 #include "ft_vox.hpp"
 #include "biomes.hpp"
 #include <vulkan/vulkan_core.h>
-#include <iostream>
 #include <glm/gtc/noise.hpp>
 #include <random>
-#include <map>
-#include <tuple>
 
 static glm::vec2 get_seed_offsets(unsigned long long int seed)
 {
