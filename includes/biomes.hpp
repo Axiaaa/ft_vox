@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 15:52:16 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 15:23:50 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,10 +26,12 @@ typedef enum	e_texture: uint8_t
 	TEXTURE_DIRT,
 	TEXTURE_GRASS_SIDE,
 	TEXTURE_GRASS_TOP,
+	TEXTURE_ROCK,
+	TEXTURE_SNOW,
+	TEXTURE_DIRT_SNOW,
+	TEXTURE_STONE,
 	TEXTURE_BASALT,
 	TEXTURE_SAND,
-	TEXTURE_SNOW_TOP,
-	TEXTURE_SNOW_SIDE,
 	TEXTURE_PUMPKIN
 }	t_texture;
 
@@ -39,10 +41,11 @@ const std::map<t_texture, std::string> TEXTURE_PATHS = {
 	{TEXTURE_DIRT, "assets/textures/dirt.png"},
 	{TEXTURE_GRASS_SIDE, "assets/textures/grass_block_side.png"},
 	{TEXTURE_GRASS_TOP, "assets/blocks/grass_top.png"},
+	{TEXTURE_SNOW, "assets/minecraft/assets/minecraft/textures/block/snow.png"},
+	{TEXTURE_DIRT_SNOW, "assets/minecraft/assets/minecraft/textures/block/grass_block_snow.png"},
+	{TEXTURE_STONE, "assets/minecraft/assets/minecraft/textures/block/stone.png"},
 	{TEXTURE_BASALT, "assets/textures/basalt_side.png"},
 	{TEXTURE_SAND, "assets/minecraft/assets/minecraft/textures/block/sand.png"},
-	{TEXTURE_SNOW_TOP, "assets/minecraft/assets/minecraft/textures/block/snow.png"},
-	{TEXTURE_SNOW_SIDE, "assets/minecraft/assets/minecraft/textures/block/grass_block_snow.png"},
 	{TEXTURE_PUMPKIN, "assets/textures/carved_pumpkin.png"},
 };
 
@@ -63,10 +66,12 @@ typedef enum e_voxel_type: uint8_t
 	VOXEL_ICE,
 	VOXEL_DIRT,
 	VOXEL_GRASS,
+	VOXEL_STONE,
+	VOXEL_SNOW,
 	VOXEL_DIRT_SNOW,
+	VOXEL_STONE_SNOW,
 	VOXEL_BASALT,
 	VOXEL_SAND,
-	VOXEL_SNOW,
 	VOXEL_PUMPKIN
 }	t_voxel_type;
 
@@ -116,14 +121,47 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 		}
 	},
 	{
+		VOXEL_SNOW,
+		{
+			{FRONT, TEXTURE_SNOW},
+			{RIGHT, TEXTURE_SNOW},
+			{BACK, TEXTURE_SNOW},
+			{LEFT, TEXTURE_SNOW},
+			{TOP, TEXTURE_SNOW},
+			{BOTTOM, TEXTURE_SNOW}
+		}
+	},
+	{
 		VOXEL_DIRT_SNOW,
 		{
-			{FRONT, TEXTURE_SNOW_SIDE},
-			{RIGHT, TEXTURE_SNOW_SIDE},
-			{BACK, TEXTURE_SNOW_SIDE},
-			{LEFT, TEXTURE_SNOW_SIDE},
-			{TOP, TEXTURE_SNOW_TOP},
+			{FRONT, TEXTURE_DIRT_SNOW},
+			{RIGHT, TEXTURE_DIRT_SNOW},
+			{BACK, TEXTURE_DIRT_SNOW},
+			{LEFT, TEXTURE_DIRT_SNOW},
+			{TOP, TEXTURE_SNOW},
 			{BOTTOM, TEXTURE_DIRT}
+		}
+	},
+	{
+		VOXEL_STONE,
+		{
+			{FRONT, TEXTURE_STONE},
+			{RIGHT, TEXTURE_STONE},
+			{BACK, TEXTURE_STONE},
+			{LEFT, TEXTURE_STONE},
+			{TOP, TEXTURE_STONE},
+			{BOTTOM, TEXTURE_STONE}
+		}
+	},
+	{
+		VOXEL_STONE_SNOW,
+		{
+			{FRONT, TEXTURE_STONE},
+			{RIGHT, TEXTURE_STONE},
+			{BACK, TEXTURE_STONE},
+			{LEFT, TEXTURE_STONE},
+			{TOP, TEXTURE_SNOW},
+			{BOTTOM, TEXTURE_STONE}
 		}
 	},
 	{
@@ -149,17 +187,6 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 		}
 	},
 	{
-		VOXEL_SNOW,
-		{
-			{FRONT, TEXTURE_SNOW_TOP},
-			{RIGHT, TEXTURE_SNOW_TOP},
-			{BACK, TEXTURE_SNOW_TOP},
-			{LEFT, TEXTURE_SNOW_TOP},
-			{TOP, TEXTURE_SNOW_TOP},
-			{BOTTOM, TEXTURE_DIRT}
-		}
-	},
-	{
 		VOXEL_PUMPKIN, 
 		{
 			{FRONT, TEXTURE_PUMPKIN},
@@ -182,9 +209,12 @@ typedef enum	e_noise_type: uint8_t
 }	t_noise_type;
 
 const std::map<t_noise_type, float> noises_frequencies = {
+	// {NOISE_CONTINENTAL, 0.0005f},
+	// {NOISE_TEMPERATURE, 0.001f},
+	// {NOISE_HUMIDITY, 0.002f}
 	{NOISE_CONTINENTAL, 0.001f},
 	{NOISE_TEMPERATURE, 0.002f},
-	{NOISE_HUMIDITY, 0.004f}
+	{NOISE_HUMIDITY, 0.003f}
 };
 
 typedef enum e_biome: uint8_t
@@ -213,22 +243,22 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 {
 	{BIOME_FROZEN_OCEAN, {0, 0}},
 	{BIOME_OCEAN, {0, 0}},
-	{BIOME_TUNDRA, {0.02f, 20}},
-	{BIOME_SNOWY_PLAINS, {0.02f, 25}},
-	{BIOME_SNOWY_TAIGA, {0.02f, 30}},
-	{BIOME_DESERT, {0.01f, 10}},
-	{BIOME_PLAINS, {0.03f, 25}},
-	{BIOME_FOREST, {0.02f, 30}},
-	{BIOME_SAVANNA, {0.02f, 30}},
-	{BIOME_JUNGLE, {0.02f, 30}},
-	{BIOME_FROZEN_PEAKS, {0.02f, 30}},
-	{BIOME_SNOWY_MOUNTAINS, {0.02f, 100}},
-	{BIOME_SNOWY_TAIGA_MOUNTAINS, {0.02f, 30}},
-	{BIOME_ROCKY_MOUNTAINS, {0.05f, 100}},
-	{BIOME_MOUNTAINS, {0.05f, 100}},
-	{BIOME_FORESTED_MOUNTAINS, {0.05f, 100}},
-	{BIOME_BADLANDS, {0.02f, 30}},
-	{BIOME_JUNGLE_MOUNTAINS, {0.05f, 100}}
+	{BIOME_TUNDRA, {0.012f, 5}},
+	{BIOME_SNOWY_PLAINS, {0.01f, 7}},
+	{BIOME_SNOWY_TAIGA, {0.015f, 10}},
+	{BIOME_DESERT, {0.08f, 5}},
+	{BIOME_PLAINS, {0.01f, 8}},
+	{BIOME_FOREST, {0.015f, 12}},
+	{BIOME_SAVANNA, {0.012f, 9}},
+	{BIOME_JUNGLE, {0.02f, 15}},
+	{BIOME_FROZEN_PEAKS, {0.035f, 65}},
+	{BIOME_SNOWY_MOUNTAINS, {0.025f, 45}},
+	{BIOME_SNOWY_TAIGA_MOUNTAINS, {0.02f, 35}},
+	{BIOME_ROCKY_MOUNTAINS, {0.035f, 75}},
+	{BIOME_MOUNTAINS, {0.025f, 50}},
+	{BIOME_FORESTED_MOUNTAINS, {0.02f, 40}},
+	{BIOME_BADLANDS, {0.025f, 30}},
+	{BIOME_JUNGLE_MOUNTAINS, {0.025f, 55}}
 };
 
 t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative);

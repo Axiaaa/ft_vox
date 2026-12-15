@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:32:35 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 15:53:31 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 15:22:05 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -125,10 +125,10 @@ t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative)
 		case BIOME_FOREST: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;// More dark green color?
 		case BIOME_SAVANNA: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;// More yellowish color?
 		case BIOME_JUNGLE: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;// More flashy green color?
-		case BIOME_FROZEN_PEAKS: return VOXEL_ICE;
+		case BIOME_FROZEN_PEAKS: return y_relative ? VOXEL_ICE : VOXEL_SNOW;
 		case BIOME_SNOWY_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_DIRT_SNOW;
 		case BIOME_SNOWY_TAIGA_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_DIRT_SNOW;
-		case BIOME_ROCKY_MOUNTAINS: return VOXEL_BASALT;
+		case BIOME_ROCKY_MOUNTAINS: return y < 50 ? VOXEL_STONE_SNOW : VOXEL_STONE;
 		case BIOME_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_DIRT_SNOW;
 		case BIOME_FORESTED_MOUNTAINS: return y_relative ? VOXEL_DIRT : VOXEL_GRASS;
 		case BIOME_BADLANDS: return VOXEL_DIRT;
