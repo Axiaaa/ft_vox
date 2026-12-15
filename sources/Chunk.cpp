@@ -6,17 +6,19 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 16:46:26 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 12:23:12 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
+
+#include <vulkan/vulkan_core.h>
+#include <glm/gtc/noise.hpp>
+#include <random>
 
 #include "Chunk.hpp"
 #include "Vertex.hpp"
 #include "ft_vox.hpp"
 #include "biomes.hpp"
-#include <vulkan/vulkan_core.h>
-#include <glm/gtc/noise.hpp>
-#include <random>
+#include "FastNoiseLite.h"
 
 static glm::vec2	get_seed_offsets_vec2(unsigned long long int seed)
 {
@@ -33,6 +35,12 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 	std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE> biomes;
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
 	int extended_size = CHUNK_SIZE + TRANSITION_DISTANCE;
+	FastNoiseLite caveNoise1(SEED);
+	caveNoise1.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+	caveNoise1.SetFrequency(0.02f);
+	FastNoiseLite caveNoise2(SEED + 1);
+	caveNoise2.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+	caveNoise2.SetFrequency(0.02f);
 
 	for (int z = -TRANSITION_DISTANCE - 1; z <= extended_size; z++)
 		for (int x = -TRANSITION_DISTANCE - 1; x <= extended_size; x++)
@@ -47,8 +55,17 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 			{
 				int y_relative = y - BASE + height;
 				t_biome biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
-				int cave_noise = calculate_cave(glm::vec3(chunk_origin.x + x, y, chunk_origin.y + z), seed_offsets_vec3);
-				if (y > BASE - 20 && biome != BIOME_OCEAN && biome != BIOME_FROZEN_OCEAN && cave_noise && y < CHUNK_HEIGHT - 1)
+				float cave_noise1 = std::abs(caveNoise1.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
+				float cave_noise2 = std::abs(caveNoise2.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
+				int cave_noise;
+				float threshold;
+				if (y < BASE + 20)
+					threshold = 0.12f;
+				else if (y < BASE + 100)
+					threshold = 0.2f;
+				else
+					threshold = 0.25f;
+				if (y > BASE - 10 && biome != BIOME_OCEAN && biome != BIOME_FROZEN_OCEAN && cave_noise1 < threshold && cave_noise2 < threshold && y < CHUNK_HEIGHT - 1)
 					setVoxel(x, y, z, AIR);
 				else
 					setVoxel(x, y, z, select_biome_voxel(biome, y, y_relative));

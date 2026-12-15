@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:32:35 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 16:34:04 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 12:20:43 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -144,12 +144,6 @@ t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets)
 	int temperature = (glm::perlin(coords * noises_frequencies.at(NOISE_TEMPERATURE) + seed_offsets) + 1) * 0.5f * nb_levels;
 	int humidity = (glm::perlin(coords * noises_frequencies.at(NOISE_HUMIDITY) + seed_offsets) + 1) * 0.5f * nb_levels;
 	return select_biome(continental, temperature, humidity);
-}
-
-uint8_t	calculate_cave(glm::vec3 coords, glm::vec3 seed_offsets)
-{
-	float noise = (glm::perlin(coords * noises_frequencies.at(NOISE_CAVES) + seed_offsets) + 1) * 0.5f;
-	return (noise > 0.8f);
 }
 
 int interpolate_amplitude(const std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin)
