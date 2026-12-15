@@ -32,7 +32,7 @@ static glm::vec2 get_seed_offsets()
 
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
-	glm::vec2 seed_offsets_vec2 = get_seed_offsets_vec2(seed);
+	glm::vec2 seed_offsets_vec2 = get_seed_offsets();
 	glm::vec3 seed_offsets_vec3 = glm::vec3(seed_offsets_vec2.x, 0, seed_offsets_vec2.y);
 	std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE> biomes;
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
