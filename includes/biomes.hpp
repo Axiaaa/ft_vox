@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 15:52:16 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 16:34:21 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -176,12 +176,14 @@ inline const int nb_textures = voxelsTextures.size() - 2;
 
 typedef enum	e_noise_type: uint8_t
 {
+	NOISE_CAVES,
 	NOISE_CONTINENTAL,
 	NOISE_TEMPERATURE,
 	NOISE_HUMIDITY
 }	t_noise_type;
 
 const std::map<t_noise_type, float> noises_frequencies = {
+	{NOISE_CAVES, 0.05f},
 	{NOISE_CONTINENTAL, 0.001f},
 	{NOISE_TEMPERATURE, 0.002f},
 	{NOISE_HUMIDITY, 0.004f}
@@ -233,6 +235,7 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 
 t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative);
 t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets);
+uint8_t	calculate_cave(glm::vec3 coords, glm::vec3 seed_offsets);
 int interpolate_amplitude(const std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin);
 
 #endif

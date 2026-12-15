@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 20:06:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 15:53:18 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/14 16:49:51 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@
 # define EPSILON 0.001f
 
 // World
-# define RENDER_DISTANCE 15
+# define RENDER_DISTANCE 7
 # define CACHE_SIZE 7
 
 // Biomes
