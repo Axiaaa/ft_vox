@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 20:06:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/15 15:26:25 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 16:34:40 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@
 // Camera
 # define FOV 80
 # define NEAR 0.1f
-# define FAR 1000.f
+# define FAR 10000.f
 # define SPEED 1
 # define MAX_SPEED 200 * SPEED
 # define SENSITIVITY 0.003f

@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/15 15:23:50 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 17:00:13 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,19 @@ typedef enum	e_texture: uint8_t
 	TEXTURE_STONE,
 	TEXTURE_BASALT,
 	TEXTURE_SAND,
+	TEXTURE_SAND_STONE_TOP,
+	TEXTURE_SAND_STONE_SIDE,
+	TEXTURE_SAND_STONE_BOTTOM,
+	TEXTURE_RED_SAND,
+	TEXTURE_TERRACOTTA,
+	TEXTURE_TERRACOTTA_ORANGE,
+	TEXTURE_TERRACOTTA_RED,
+	TEXTURE_TERRACOTTA_YELLOW,
+	TEXTURE_TERRACOTTA_WHITE,
+	TEXTURE_TERRACOTTA_BROWN,
+	TEXTURE_TERRACOTTA_LIGHT_GRAY,
+	TEXTURE_PODZOL_TOP,
+	TEXTURE_PODZOL_SIDE,
 	TEXTURE_PUMPKIN
 }	t_texture;
 
@@ -46,6 +59,19 @@ const std::map<t_texture, std::string> TEXTURE_PATHS = {
 	{TEXTURE_STONE, "assets/minecraft/assets/minecraft/textures/block/stone.png"},
 	{TEXTURE_BASALT, "assets/textures/basalt_side.png"},
 	{TEXTURE_SAND, "assets/minecraft/assets/minecraft/textures/block/sand.png"},
+	{TEXTURE_SAND_STONE_TOP, "assets/minecraft/assets/minecraft/textures/block/sandstone_top.png"},
+	{TEXTURE_SAND_STONE_SIDE, "assets/minecraft/assets/minecraft/textures/block/sandstone.png"},
+	{TEXTURE_SAND_STONE_BOTTOM, "assets/minecraft/assets/minecraft/textures/block/sandstone_bottom.png"},
+	{TEXTURE_RED_SAND, "assets/minecraft/assets/minecraft/textures/block/red_sand.png"},
+	{TEXTURE_TERRACOTTA, "assets/minecraft/assets/minecraft/textures/block/terracotta.png"},
+	{TEXTURE_TERRACOTTA_ORANGE, "assets/minecraft/assets/minecraft/textures/block/orange_terracotta.png"},
+	{TEXTURE_TERRACOTTA_RED, "assets/minecraft/assets/minecraft/textures/block/red_terracotta.png"},
+	{TEXTURE_TERRACOTTA_YELLOW, "assets/minecraft/assets/minecraft/textures/block/yellow_terracotta.png"},
+	{TEXTURE_TERRACOTTA_WHITE, "assets/minecraft/assets/minecraft/textures/block/white_terracotta.png"},
+	{TEXTURE_TERRACOTTA_BROWN, "assets/minecraft/assets/minecraft/textures/block/brown_terracotta.png"},
+	{TEXTURE_TERRACOTTA_LIGHT_GRAY, "assets/minecraft/assets/minecraft/textures/block/light_gray_terracotta.png"},
+	{TEXTURE_PODZOL_TOP, "assets/minecraft/assets/minecraft/textures/block/podzol_top.png"},
+	{TEXTURE_PODZOL_SIDE, "assets/minecraft/assets/minecraft/textures/block/podzol_side.png"},
 	{TEXTURE_PUMPKIN, "assets/textures/carved_pumpkin.png"},
 };
 
@@ -72,6 +98,16 @@ typedef enum e_voxel_type: uint8_t
 	VOXEL_STONE_SNOW,
 	VOXEL_BASALT,
 	VOXEL_SAND,
+	VOXEL_SAND_STONE,
+	VOXEL_RED_SAND,
+	VOXEL_TERRACOTTA,
+	VOXEL_TERRACOTTA_ORANGE,
+	VOXEL_TERRACOTTA_RED,
+	VOXEL_TERRACOTTA_YELLOW,
+	VOXEL_TERRACOTTA_WHITE,
+	VOXEL_TERRACOTTA_BROWN,
+	VOXEL_TERRACOTTA_LIGHT_GRAY,
+	VOXEL_PODZOL,
 	VOXEL_PUMPKIN
 }	t_voxel_type;
 
@@ -165,6 +201,94 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 		}
 	},
 	{
+		VOXEL_RED_SAND,
+		{
+			{FRONT, TEXTURE_RED_SAND},
+			{RIGHT, TEXTURE_RED_SAND},
+			{BACK, TEXTURE_RED_SAND},
+			{LEFT, TEXTURE_RED_SAND},
+			{TOP, TEXTURE_RED_SAND},
+			{BOTTOM, TEXTURE_RED_SAND}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA,
+		{
+			{FRONT, TEXTURE_TERRACOTTA},
+			{RIGHT, TEXTURE_TERRACOTTA},
+			{BACK, TEXTURE_TERRACOTTA},
+			{LEFT, TEXTURE_TERRACOTTA},
+			{TOP, TEXTURE_TERRACOTTA},
+			{BOTTOM, TEXTURE_TERRACOTTA}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_ORANGE,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_ORANGE},
+			{RIGHT, TEXTURE_TERRACOTTA_ORANGE},
+			{BACK, TEXTURE_TERRACOTTA_ORANGE},
+			{LEFT, TEXTURE_TERRACOTTA_ORANGE},
+			{TOP, TEXTURE_TERRACOTTA_ORANGE},
+			{BOTTOM, TEXTURE_TERRACOTTA_ORANGE}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_RED,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_RED},
+			{RIGHT, TEXTURE_TERRACOTTA_RED},
+			{BACK, TEXTURE_TERRACOTTA_RED},
+			{LEFT, TEXTURE_TERRACOTTA_RED},
+			{TOP, TEXTURE_TERRACOTTA_RED},
+			{BOTTOM, TEXTURE_TERRACOTTA_RED}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_YELLOW,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_YELLOW},
+			{RIGHT, TEXTURE_TERRACOTTA_YELLOW},
+			{BACK, TEXTURE_TERRACOTTA_YELLOW},
+			{LEFT, TEXTURE_TERRACOTTA_YELLOW},
+			{TOP, TEXTURE_TERRACOTTA_YELLOW},
+			{BOTTOM, TEXTURE_TERRACOTTA_YELLOW}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_WHITE,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_WHITE},
+			{RIGHT, TEXTURE_TERRACOTTA_WHITE},
+			{BACK, TEXTURE_TERRACOTTA_WHITE},
+			{LEFT, TEXTURE_TERRACOTTA_WHITE},
+			{TOP, TEXTURE_TERRACOTTA_WHITE},
+			{BOTTOM, TEXTURE_TERRACOTTA_WHITE}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_BROWN,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_BROWN},
+			{RIGHT, TEXTURE_TERRACOTTA_BROWN},
+			{BACK, TEXTURE_TERRACOTTA_BROWN},
+			{LEFT, TEXTURE_TERRACOTTA_BROWN},
+			{TOP, TEXTURE_TERRACOTTA_BROWN},
+			{BOTTOM, TEXTURE_TERRACOTTA_BROWN}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_LIGHT_GRAY,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_LIGHT_GRAY},
+			{RIGHT, TEXTURE_TERRACOTTA_LIGHT_GRAY},
+			{BACK, TEXTURE_TERRACOTTA_LIGHT_GRAY},
+			{LEFT, TEXTURE_TERRACOTTA_LIGHT_GRAY},
+			{TOP, TEXTURE_TERRACOTTA_LIGHT_GRAY},
+			{BOTTOM, TEXTURE_TERRACOTTA_LIGHT_GRAY}
+		}
+	},
+	{
 		VOXEL_BASALT,
 		{
 			{FRONT, TEXTURE_BASALT},
@@ -184,6 +308,28 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 			{LEFT, TEXTURE_SAND},
 			{TOP, TEXTURE_SAND},
 			{BOTTOM, TEXTURE_SAND}
+		}
+	},
+	{
+		VOXEL_SAND_STONE,
+		{
+			{FRONT, TEXTURE_SAND_STONE_SIDE},
+			{RIGHT, TEXTURE_SAND_STONE_SIDE},
+			{BACK, TEXTURE_SAND_STONE_SIDE},
+			{LEFT, TEXTURE_SAND_STONE_SIDE},
+			{TOP, TEXTURE_SAND_STONE_TOP},
+			{BOTTOM, TEXTURE_SAND_STONE_BOTTOM}
+		}
+	},
+	{
+		VOXEL_PODZOL,
+		{
+			{FRONT, TEXTURE_PODZOL_SIDE},
+			{RIGHT, TEXTURE_PODZOL_SIDE},
+			{BACK, TEXTURE_PODZOL_SIDE},
+			{LEFT, TEXTURE_PODZOL_SIDE},
+			{TOP, TEXTURE_PODZOL_TOP},
+			{BOTTOM, TEXTURE_DIRT}
 		}
 	},
 	{
@@ -209,12 +355,12 @@ typedef enum	e_noise_type: uint8_t
 }	t_noise_type;
 
 const std::map<t_noise_type, float> noises_frequencies = {
-	// {NOISE_CONTINENTAL, 0.0005f},
-	// {NOISE_TEMPERATURE, 0.001f},
-	// {NOISE_HUMIDITY, 0.002f}
-	{NOISE_CONTINENTAL, 0.001f},
-	{NOISE_TEMPERATURE, 0.002f},
-	{NOISE_HUMIDITY, 0.003f}
+	{NOISE_CONTINENTAL, 0.0005f},
+	{NOISE_TEMPERATURE, 0.001f},
+	{NOISE_HUMIDITY, 0.002f}
+	// {NOISE_CONTINENTAL, 0.001f},
+	// {NOISE_TEMPERATURE, 0.002f},
+	// {NOISE_HUMIDITY, 0.003f}
 };
 
 typedef enum e_biome: uint8_t
@@ -257,7 +403,7 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 	{BIOME_ROCKY_MOUNTAINS, {0.035f, 75}},
 	{BIOME_MOUNTAINS, {0.025f, 50}},
 	{BIOME_FORESTED_MOUNTAINS, {0.02f, 40}},
-	{BIOME_BADLANDS, {0.025f, 30}},
+	{BIOME_BADLANDS, {0.002f, 100}},
 	{BIOME_JUNGLE_MOUNTAINS, {0.025f, 55}}
 };
 
