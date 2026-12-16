@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 16:34:21 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 17:00:13 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,10 +26,25 @@ typedef enum	e_texture: uint8_t
 	TEXTURE_DIRT,
 	TEXTURE_GRASS_SIDE,
 	TEXTURE_GRASS_TOP,
+	TEXTURE_ROCK,
+	TEXTURE_SNOW,
+	TEXTURE_DIRT_SNOW,
+	TEXTURE_STONE,
 	TEXTURE_BASALT,
 	TEXTURE_SAND,
-	TEXTURE_SNOW_TOP,
-	TEXTURE_SNOW_SIDE,
+	TEXTURE_SAND_STONE_TOP,
+	TEXTURE_SAND_STONE_SIDE,
+	TEXTURE_SAND_STONE_BOTTOM,
+	TEXTURE_RED_SAND,
+	TEXTURE_TERRACOTTA,
+	TEXTURE_TERRACOTTA_ORANGE,
+	TEXTURE_TERRACOTTA_RED,
+	TEXTURE_TERRACOTTA_YELLOW,
+	TEXTURE_TERRACOTTA_WHITE,
+	TEXTURE_TERRACOTTA_BROWN,
+	TEXTURE_TERRACOTTA_LIGHT_GRAY,
+	TEXTURE_PODZOL_TOP,
+	TEXTURE_PODZOL_SIDE,
 	TEXTURE_PUMPKIN
 }	t_texture;
 
@@ -39,10 +54,24 @@ const std::map<t_texture, std::string> TEXTURE_PATHS = {
 	{TEXTURE_DIRT, "assets/textures/dirt.png"},
 	{TEXTURE_GRASS_SIDE, "assets/textures/grass_block_side.png"},
 	{TEXTURE_GRASS_TOP, "assets/blocks/grass_top.png"},
+	{TEXTURE_SNOW, "assets/minecraft/assets/minecraft/textures/block/snow.png"},
+	{TEXTURE_DIRT_SNOW, "assets/minecraft/assets/minecraft/textures/block/grass_block_snow.png"},
+	{TEXTURE_STONE, "assets/minecraft/assets/minecraft/textures/block/stone.png"},
 	{TEXTURE_BASALT, "assets/textures/basalt_side.png"},
 	{TEXTURE_SAND, "assets/minecraft/assets/minecraft/textures/block/sand.png"},
-	{TEXTURE_SNOW_TOP, "assets/minecraft/assets/minecraft/textures/block/snow.png"},
-	{TEXTURE_SNOW_SIDE, "assets/minecraft/assets/minecraft/textures/block/grass_block_snow.png"},
+	{TEXTURE_SAND_STONE_TOP, "assets/minecraft/assets/minecraft/textures/block/sandstone_top.png"},
+	{TEXTURE_SAND_STONE_SIDE, "assets/minecraft/assets/minecraft/textures/block/sandstone.png"},
+	{TEXTURE_SAND_STONE_BOTTOM, "assets/minecraft/assets/minecraft/textures/block/sandstone_bottom.png"},
+	{TEXTURE_RED_SAND, "assets/minecraft/assets/minecraft/textures/block/red_sand.png"},
+	{TEXTURE_TERRACOTTA, "assets/minecraft/assets/minecraft/textures/block/terracotta.png"},
+	{TEXTURE_TERRACOTTA_ORANGE, "assets/minecraft/assets/minecraft/textures/block/orange_terracotta.png"},
+	{TEXTURE_TERRACOTTA_RED, "assets/minecraft/assets/minecraft/textures/block/red_terracotta.png"},
+	{TEXTURE_TERRACOTTA_YELLOW, "assets/minecraft/assets/minecraft/textures/block/yellow_terracotta.png"},
+	{TEXTURE_TERRACOTTA_WHITE, "assets/minecraft/assets/minecraft/textures/block/white_terracotta.png"},
+	{TEXTURE_TERRACOTTA_BROWN, "assets/minecraft/assets/minecraft/textures/block/brown_terracotta.png"},
+	{TEXTURE_TERRACOTTA_LIGHT_GRAY, "assets/minecraft/assets/minecraft/textures/block/light_gray_terracotta.png"},
+	{TEXTURE_PODZOL_TOP, "assets/minecraft/assets/minecraft/textures/block/podzol_top.png"},
+	{TEXTURE_PODZOL_SIDE, "assets/minecraft/assets/minecraft/textures/block/podzol_side.png"},
 	{TEXTURE_PUMPKIN, "assets/textures/carved_pumpkin.png"},
 };
 
@@ -63,10 +92,22 @@ typedef enum e_voxel_type: uint8_t
 	VOXEL_ICE,
 	VOXEL_DIRT,
 	VOXEL_GRASS,
+	VOXEL_STONE,
+	VOXEL_SNOW,
 	VOXEL_DIRT_SNOW,
+	VOXEL_STONE_SNOW,
 	VOXEL_BASALT,
 	VOXEL_SAND,
-	VOXEL_SNOW,
+	VOXEL_SAND_STONE,
+	VOXEL_RED_SAND,
+	VOXEL_TERRACOTTA,
+	VOXEL_TERRACOTTA_ORANGE,
+	VOXEL_TERRACOTTA_RED,
+	VOXEL_TERRACOTTA_YELLOW,
+	VOXEL_TERRACOTTA_WHITE,
+	VOXEL_TERRACOTTA_BROWN,
+	VOXEL_TERRACOTTA_LIGHT_GRAY,
+	VOXEL_PODZOL,
 	VOXEL_PUMPKIN
 }	t_voxel_type;
 
@@ -116,14 +157,135 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 		}
 	},
 	{
+		VOXEL_SNOW,
+		{
+			{FRONT, TEXTURE_SNOW},
+			{RIGHT, TEXTURE_SNOW},
+			{BACK, TEXTURE_SNOW},
+			{LEFT, TEXTURE_SNOW},
+			{TOP, TEXTURE_SNOW},
+			{BOTTOM, TEXTURE_SNOW}
+		}
+	},
+	{
 		VOXEL_DIRT_SNOW,
 		{
-			{FRONT, TEXTURE_SNOW_SIDE},
-			{RIGHT, TEXTURE_SNOW_SIDE},
-			{BACK, TEXTURE_SNOW_SIDE},
-			{LEFT, TEXTURE_SNOW_SIDE},
-			{TOP, TEXTURE_SNOW_TOP},
+			{FRONT, TEXTURE_DIRT_SNOW},
+			{RIGHT, TEXTURE_DIRT_SNOW},
+			{BACK, TEXTURE_DIRT_SNOW},
+			{LEFT, TEXTURE_DIRT_SNOW},
+			{TOP, TEXTURE_SNOW},
 			{BOTTOM, TEXTURE_DIRT}
+		}
+	},
+	{
+		VOXEL_STONE,
+		{
+			{FRONT, TEXTURE_STONE},
+			{RIGHT, TEXTURE_STONE},
+			{BACK, TEXTURE_STONE},
+			{LEFT, TEXTURE_STONE},
+			{TOP, TEXTURE_STONE},
+			{BOTTOM, TEXTURE_STONE}
+		}
+	},
+	{
+		VOXEL_STONE_SNOW,
+		{
+			{FRONT, TEXTURE_STONE},
+			{RIGHT, TEXTURE_STONE},
+			{BACK, TEXTURE_STONE},
+			{LEFT, TEXTURE_STONE},
+			{TOP, TEXTURE_SNOW},
+			{BOTTOM, TEXTURE_STONE}
+		}
+	},
+	{
+		VOXEL_RED_SAND,
+		{
+			{FRONT, TEXTURE_RED_SAND},
+			{RIGHT, TEXTURE_RED_SAND},
+			{BACK, TEXTURE_RED_SAND},
+			{LEFT, TEXTURE_RED_SAND},
+			{TOP, TEXTURE_RED_SAND},
+			{BOTTOM, TEXTURE_RED_SAND}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA,
+		{
+			{FRONT, TEXTURE_TERRACOTTA},
+			{RIGHT, TEXTURE_TERRACOTTA},
+			{BACK, TEXTURE_TERRACOTTA},
+			{LEFT, TEXTURE_TERRACOTTA},
+			{TOP, TEXTURE_TERRACOTTA},
+			{BOTTOM, TEXTURE_TERRACOTTA}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_ORANGE,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_ORANGE},
+			{RIGHT, TEXTURE_TERRACOTTA_ORANGE},
+			{BACK, TEXTURE_TERRACOTTA_ORANGE},
+			{LEFT, TEXTURE_TERRACOTTA_ORANGE},
+			{TOP, TEXTURE_TERRACOTTA_ORANGE},
+			{BOTTOM, TEXTURE_TERRACOTTA_ORANGE}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_RED,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_RED},
+			{RIGHT, TEXTURE_TERRACOTTA_RED},
+			{BACK, TEXTURE_TERRACOTTA_RED},
+			{LEFT, TEXTURE_TERRACOTTA_RED},
+			{TOP, TEXTURE_TERRACOTTA_RED},
+			{BOTTOM, TEXTURE_TERRACOTTA_RED}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_YELLOW,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_YELLOW},
+			{RIGHT, TEXTURE_TERRACOTTA_YELLOW},
+			{BACK, TEXTURE_TERRACOTTA_YELLOW},
+			{LEFT, TEXTURE_TERRACOTTA_YELLOW},
+			{TOP, TEXTURE_TERRACOTTA_YELLOW},
+			{BOTTOM, TEXTURE_TERRACOTTA_YELLOW}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_WHITE,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_WHITE},
+			{RIGHT, TEXTURE_TERRACOTTA_WHITE},
+			{BACK, TEXTURE_TERRACOTTA_WHITE},
+			{LEFT, TEXTURE_TERRACOTTA_WHITE},
+			{TOP, TEXTURE_TERRACOTTA_WHITE},
+			{BOTTOM, TEXTURE_TERRACOTTA_WHITE}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_BROWN,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_BROWN},
+			{RIGHT, TEXTURE_TERRACOTTA_BROWN},
+			{BACK, TEXTURE_TERRACOTTA_BROWN},
+			{LEFT, TEXTURE_TERRACOTTA_BROWN},
+			{TOP, TEXTURE_TERRACOTTA_BROWN},
+			{BOTTOM, TEXTURE_TERRACOTTA_BROWN}
+		}
+	},
+	{
+		VOXEL_TERRACOTTA_LIGHT_GRAY,
+		{
+			{FRONT, TEXTURE_TERRACOTTA_LIGHT_GRAY},
+			{RIGHT, TEXTURE_TERRACOTTA_LIGHT_GRAY},
+			{BACK, TEXTURE_TERRACOTTA_LIGHT_GRAY},
+			{LEFT, TEXTURE_TERRACOTTA_LIGHT_GRAY},
+			{TOP, TEXTURE_TERRACOTTA_LIGHT_GRAY},
+			{BOTTOM, TEXTURE_TERRACOTTA_LIGHT_GRAY}
 		}
 	},
 	{
@@ -149,13 +311,24 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 		}
 	},
 	{
-		VOXEL_SNOW,
+		VOXEL_SAND_STONE,
 		{
-			{FRONT, TEXTURE_SNOW_TOP},
-			{RIGHT, TEXTURE_SNOW_TOP},
-			{BACK, TEXTURE_SNOW_TOP},
-			{LEFT, TEXTURE_SNOW_TOP},
-			{TOP, TEXTURE_SNOW_TOP},
+			{FRONT, TEXTURE_SAND_STONE_SIDE},
+			{RIGHT, TEXTURE_SAND_STONE_SIDE},
+			{BACK, TEXTURE_SAND_STONE_SIDE},
+			{LEFT, TEXTURE_SAND_STONE_SIDE},
+			{TOP, TEXTURE_SAND_STONE_TOP},
+			{BOTTOM, TEXTURE_SAND_STONE_BOTTOM}
+		}
+	},
+	{
+		VOXEL_PODZOL,
+		{
+			{FRONT, TEXTURE_PODZOL_SIDE},
+			{RIGHT, TEXTURE_PODZOL_SIDE},
+			{BACK, TEXTURE_PODZOL_SIDE},
+			{LEFT, TEXTURE_PODZOL_SIDE},
+			{TOP, TEXTURE_PODZOL_TOP},
 			{BOTTOM, TEXTURE_DIRT}
 		}
 	},
@@ -183,10 +356,12 @@ typedef enum	e_noise_type: uint8_t
 }	t_noise_type;
 
 const std::map<t_noise_type, float> noises_frequencies = {
-	{NOISE_CAVES, 0.05f},
-	{NOISE_CONTINENTAL, 0.001f},
-	{NOISE_TEMPERATURE, 0.002f},
-	{NOISE_HUMIDITY, 0.004f}
+	{NOISE_CONTINENTAL, 0.0005f},
+	{NOISE_TEMPERATURE, 0.001f},
+	{NOISE_HUMIDITY, 0.002f}
+	// {NOISE_CONTINENTAL, 0.001f},
+	// {NOISE_TEMPERATURE, 0.002f},
+	// {NOISE_HUMIDITY, 0.003f}
 };
 
 typedef enum e_biome: uint8_t
@@ -215,22 +390,22 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 {
 	{BIOME_FROZEN_OCEAN, {0, 0}},
 	{BIOME_OCEAN, {0, 0}},
-	{BIOME_TUNDRA, {0.02f, 20}},
-	{BIOME_SNOWY_PLAINS, {0.02f, 25}},
-	{BIOME_SNOWY_TAIGA, {0.02f, 30}},
-	{BIOME_DESERT, {0.01f, 10}},
-	{BIOME_PLAINS, {0.03f, 25}},
-	{BIOME_FOREST, {0.02f, 30}},
-	{BIOME_SAVANNA, {0.02f, 30}},
-	{BIOME_JUNGLE, {0.02f, 30}},
-	{BIOME_FROZEN_PEAKS, {0.02f, 30}},
-	{BIOME_SNOWY_MOUNTAINS, {0.02f, 100}},
-	{BIOME_SNOWY_TAIGA_MOUNTAINS, {0.02f, 30}},
-	{BIOME_ROCKY_MOUNTAINS, {0.05f, 100}},
-	{BIOME_MOUNTAINS, {0.05f, 100}},
-	{BIOME_FORESTED_MOUNTAINS, {0.05f, 100}},
-	{BIOME_BADLANDS, {0.02f, 30}},
-	{BIOME_JUNGLE_MOUNTAINS, {0.05f, 100}}
+	{BIOME_TUNDRA, {0.012f, 5}},
+	{BIOME_SNOWY_PLAINS, {0.01f, 7}},
+	{BIOME_SNOWY_TAIGA, {0.015f, 10}},
+	{BIOME_DESERT, {0.08f, 5}},
+	{BIOME_PLAINS, {0.01f, 8}},
+	{BIOME_FOREST, {0.015f, 12}},
+	{BIOME_SAVANNA, {0.012f, 9}},
+	{BIOME_JUNGLE, {0.02f, 15}},
+	{BIOME_FROZEN_PEAKS, {0.035f, 65}},
+	{BIOME_SNOWY_MOUNTAINS, {0.025f, 45}},
+	{BIOME_SNOWY_TAIGA_MOUNTAINS, {0.02f, 35}},
+	{BIOME_ROCKY_MOUNTAINS, {0.035f, 75}},
+	{BIOME_MOUNTAINS, {0.025f, 50}},
+	{BIOME_FORESTED_MOUNTAINS, {0.02f, 40}},
+	{BIOME_BADLANDS, {0.002f, 100}},
+	{BIOME_JUNGLE_MOUNTAINS, {0.025f, 55}}
 };
 
 t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative);
