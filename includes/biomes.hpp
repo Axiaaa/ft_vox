@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   biomes.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: kunfandi <kunfandi@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/16 20:10:50 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/16 21:43:18 by kunfandi         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -435,18 +435,18 @@ typedef enum e_entity: uint8_t
 	ENTITY_PUMPKIN
 }	t_entity;
 
-const std::vector<std::map<t_entity, float>> entities_density = {
+const std::map<t_entity, std::map<t_biome, float>> entities_density = {
 	{
 		ENTITY_TREE,
 		{
-			{BIOME_FOREST, 0.8f},
-			{BIOME_FORESTED_MOUNTAINS, 0.7f},
-			{BIOME_JUNGLE, 0.9f},
-			{BIOME_JUNGLE_MOUNTAINS, 0.8f},
-			{BIOME_SNOWY_TAIGA, 0.75f},
-			{BIOME_SNOWY_TAIGA_MOUNTAINS, 0.65f},
-			{BIOME_PLAINS, 0.15f},
-			{BIOME_SAVANNA, 0.35f}
+			{BIOME_FOREST, 0.08f},
+			{BIOME_FORESTED_MOUNTAINS, 0.07f},
+			{BIOME_JUNGLE, 0.09f},
+			{BIOME_JUNGLE_MOUNTAINS, 0.08f},
+			{BIOME_SNOWY_TAIGA, 0.075f},
+			{BIOME_SNOWY_TAIGA_MOUNTAINS, 0.065f},
+			{BIOME_PLAINS, 0.015f},
+			{BIOME_SAVANNA, 0.035f}
 		}
 	},
 	{
@@ -459,10 +459,10 @@ const std::vector<std::map<t_entity, float>> entities_density = {
 	{
 		ENTITY_PUMPKIN,
 		{
-			{BIOME_PLAINS, 0.05f},
-			{BIOME_FOREST, 0.1f},
-			{BIOME_JUNGLE, 0.12f},
-			{BIOME_SNOWY_TAIGA, 0.07f}
+			{BIOME_PLAINS, 0.005f},
+			{BIOME_FOREST, 0.01f},
+			{BIOME_JUNGLE, 0.012f},
+			{BIOME_SNOWY_TAIGA, 0.007f}
 		}
 	}
 };
