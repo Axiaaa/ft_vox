@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:32:35 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/15 17:00:00 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/16 14:43:07 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,27 +66,31 @@ static t_biome select_biome(int continental, int temperature, int humidity)
 		return BIOME_FORESTED_MOUNTAINS;
 	}
 	if (humidity == 0)
-		return  ;
+		return BIOME_BADLANDS;
 	if (humidity == 1)
 		return BIOME_ROCKY_MOUNTAINS;
 	return BIOME_JUNGLE_MOUNTAINS;
 }
 
-static void	add_biomes_distribution(const std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, std::map<t_biome, int>& other_biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin, int transition_depth, int i, int j)
+static void	add_biomes_distribution(const std::array<std::array<t_biome_characteristics, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, std::map<t_biome, int>& other_biomes, const glm::vec2& pos_in_chunk, int transition_depth, int i, int j, bool* is_multiple_continental)
 {
-	int		distance_squared;
-	t_biome	biome;
+	int						distance_squared;
+	t_biome_characteristics	biome;
+	t_biome_characteristics	other_biome;
 
 	distance_squared = World::distance2(glm::vec2(i, j), glm::vec2(0, 0));
 	if (distance_squared > transition_depth * transition_depth)
 		return;
-	biome = biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1 + j][pos_in_chunk.x + TRANSITION_DISTANCE + 1 + i];
-	if (other_biomes.find(biome) == other_biomes.end())
-		other_biomes[biome] = 0;
-	if (biome == BIOME_OCEAN || biome == BIOME_FROZEN_OCEAN || biome == BIOME_DESERT)
-		other_biomes[biome] += transition_depth * transition_depth * 2;
+	biome = biomes[pos_in_chunk.y + 1][pos_in_chunk.x + 1];
+	other_biome = biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1 + j][pos_in_chunk.x + TRANSITION_DISTANCE + 1 + i];
+	if (other_biomes.find(other_biome.biome) == other_biomes.end())
+		other_biomes[other_biome.biome] = 0;
+	if (other_biome.continental == 0 || other_biome.biome == BIOME_DESERT)
+		other_biomes[other_biome.biome] += transition_depth * transition_depth * 2;
 	else
-		other_biomes[biome] += transition_depth * transition_depth - distance_squared;
+		other_biomes[other_biome.biome] += transition_depth * transition_depth - distance_squared;
+	if (other_biome.continental != biome.continental)
+		*is_multiple_continental = true;
 }
 
 static int	interpolate_y(std::map<t_biome, int> other_biomes, glm::vec2 pos, glm::vec2 seed_offsets)
@@ -139,24 +143,25 @@ t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative)
 	}
 }
 
-t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets)
+t_biome_characteristics	calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets)
 {
-	int nb_levels = 3;
-	int continental = (glm::perlin(coords * noises_frequencies.at(NOISE_CONTINENTAL) + seed_offsets) + 1) * 0.5f * nb_levels;
-	int temperature = (glm::perlin(coords * noises_frequencies.at(NOISE_TEMPERATURE) + seed_offsets) + 1) * 0.5f * nb_levels;
-	int humidity = (glm::perlin(coords * noises_frequencies.at(NOISE_HUMIDITY) + seed_offsets) + 1) * 0.5f * nb_levels;
-	return select_biome(continental, temperature, humidity);
+	int	nb_levels = 3;
+	int	continental = (glm::perlin(coords * noises_frequencies.at(NOISE_CONTINENTAL) + seed_offsets) + 1) * 0.5f * nb_levels;
+	int	temperature = (glm::perlin(coords * noises_frequencies.at(NOISE_TEMPERATURE) + seed_offsets) + 1) * 0.5f * nb_levels;
+	int	humidity = (glm::perlin(coords * noises_frequencies.at(NOISE_HUMIDITY) + seed_offsets) + 1) * 0.5f * nb_levels;
+	return ((t_biome_characteristics){select_biome(continental, temperature, humidity), continental, temperature, humidity});
 }
 
-int interpolate_amplitude(const std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin)
+int interpolate_amplitude(const std::array<std::array<t_biome_characteristics, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin, bool* is_multiple_continental)
 {
 	std::map<t_biome, int> other_biomes;
+	t_biome_characteristics biome = biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1][pos_in_chunk.x + TRANSITION_DISTANCE + 1];
 
-	if (biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1][pos_in_chunk.x + TRANSITION_DISTANCE + 1] == BIOME_OCEAN || biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1][pos_in_chunk.x + TRANSITION_DISTANCE + 1] == BIOME_FROZEN_OCEAN || biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1][pos_in_chunk.x + TRANSITION_DISTANCE + 1] == BIOME_DESERT)
-		other_biomes = {{biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1][pos_in_chunk.x + TRANSITION_DISTANCE + 1], 1}};
+	if (biome.continental == 0 || biome.biome == BIOME_DESERT)
+		other_biomes = {{biome.biome, 1}};
 	else
 		for (int j = -TRANSITION_DISTANCE; j <= TRANSITION_DISTANCE; j++)
 			for (int i = -TRANSITION_DISTANCE; i <= TRANSITION_DISTANCE; i++)
-				add_biomes_distribution(biomes, other_biomes, pos_in_chunk, seed_offsets, chunk_origin, TRANSITION_DISTANCE, i, j);
+				add_biomes_distribution(biomes, other_biomes, pos_in_chunk, TRANSITION_DISTANCE, i, j, is_multiple_continental);
 	return (interpolate_y(other_biomes, chunk_origin + pos_in_chunk, seed_offsets));
 }

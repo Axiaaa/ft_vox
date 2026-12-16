@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/15 17:00:13 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/16 14:43:20 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -407,8 +407,16 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 	{BIOME_JUNGLE_MOUNTAINS, {0.025f, 55}}
 };
 
+typedef struct s_biome_characteristics
+{
+	t_biome	biome;
+	int		continental;
+	int		temperature;
+	int		humidity;
+}	t_biome_characteristics;
+
 t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative);
-t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets);
-int interpolate_amplitude(const std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin);
+t_biome_characteristics calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets);
+int interpolate_amplitude(const std::array<std::array<t_biome_characteristics, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin, bool* is_multiple_continental);
 
 #endif
