@@ -96,6 +96,8 @@ void	Camera::updateCameraVectors(double xoffset, double yoffset)
 	float limit = glm::radians(89.0f);
 	if (this->_pitch >  limit) this->_pitch =  limit;
 	if (this->_pitch < -limit) this->_pitch = -limit;
+	if (this->_yaw >  glm::two_pi<float>()) this->_yaw -= glm::two_pi<float>();
+	if (this->_yaw < -glm::two_pi<float>()) this->_yaw += glm::two_pi<float>();
 	// TODO: Reset yaw to 0 when it reaches 2 * PI or -2 * PI
 }
 
