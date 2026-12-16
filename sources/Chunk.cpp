@@ -37,10 +37,10 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 	std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE> biomes;
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
 	int extended_size = CHUNK_SIZE + TRANSITION_DISTANCE;
-	FastNoiseLite caveNoise1(SEED);
+	FastNoiseLite caveNoise1(seed);
 	caveNoise1.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
 	caveNoise1.SetFrequency(0.02f);
-	FastNoiseLite caveNoise2(SEED + 1);
+	FastNoiseLite caveNoise2(seed + 1);
 	caveNoise2.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
 	caveNoise2.SetFrequency(0.02f);
 

@@ -18,15 +18,11 @@
 #ifndef FT_VOX_HPP
 # define FT_VOX_HPP
 
-
-
 # include <vector>
-# include <map>
 
 # include "VulkanApp.hpp"
 # include "Camera.hpp"
 
-const unsigned long long int SEED = 123456;
 
 extern bool			framebufferResized;
 
