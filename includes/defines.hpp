@@ -28,7 +28,7 @@
 # define NEAR 0.1f
 # define FAR 10000.f
 # define SPEED 1
-# define MAX_SPEED 200 * SPEED
+# define MAX_SPEED 20 * SPEED
 # define SENSITIVITY 0.003f
 # define DEFAULT_POS glm::vec3(0, -4.2f, 0)
 # define DEFAULT_DIR glm::vec3(0.0f, 0.0f, 1.0f)
@@ -36,7 +36,7 @@
 # define EPSILON 0.001f
 
 // World
-# define RENDER_DISTANCE 15
+# define RENDER_DISTANCE 7
 # define CACHE_SIZE 7
 
 // Biomes

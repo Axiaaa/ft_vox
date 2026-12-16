@@ -66,7 +66,7 @@ static t_biome select_biome(int continental, int temperature, int humidity)
 		return BIOME_FORESTED_MOUNTAINS;
 	}
 	if (humidity == 0)
-		return BIOME_BADLANDS;
+		return BIOME_BADLANDS; 	
 	if (humidity == 1)
 		return BIOME_ROCKY_MOUNTAINS;
 	return BIOME_JUNGLE_MOUNTAINS;

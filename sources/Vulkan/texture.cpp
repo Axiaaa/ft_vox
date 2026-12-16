@@ -169,7 +169,7 @@ void VulkanApp::createTextureImage()
 
 	mipLevels = static_cast<uint32_t>(std::floor(std::log2(std::max(texWidth, texHeight)))) + 1;
 
-	createImage(texWidth, texHeight, mipLevels, VK_SAMPLE_COUNT_1_BIT,
+	createImage(texWidth, texHeight, mipLevels, _layerCount, VK_SAMPLE_COUNT_1_BIT,
 		VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_TILING_OPTIMAL,
 		VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
 		VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, textureImage, textureImageMemory);
@@ -234,16 +234,15 @@ void VulkanApp::createSkyboxImage()
 	}
 	vkUnmapMemory(device, stagingMemory);
 
-	// ---- Image : 6 layers + flag CUBE_COMPATIBLE ----
 	VkImageCreateInfo imageInfo{};
 	imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-	imageInfo.flags = VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;   // <- la nouveauté clé
+	imageInfo.flags = VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT; 
 	imageInfo.imageType = VK_IMAGE_TYPE_2D;
 	imageInfo.format = VK_FORMAT_R8G8B8A8_SRGB;
 	imageInfo.extent = { static_cast<uint32_t>(size), static_cast<uint32_t>(size), 1 };
 	imageInfo.mipLevels = 1;
 	imageInfo.arrayLayers = 6;
-	imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;               // PAS msaaSamples : c'est une texture
+	imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
 	imageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
 	imageInfo.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
 	imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
@@ -264,7 +263,6 @@ void VulkanApp::createSkyboxImage()
 		exitWithError("failed to allocate skybox image memory!");
 	vkBindImageMemory(device, skyboxImage, skyboxImageMemory, 0);
 
-	// ---- Upload : UNDEFINED -> TRANSFER_DST -> copie -> SHADER_READ_ONLY ----
 	VkCommandBuffer cmd = beginSingleTimeCommands();
 
 	VkImageMemoryBarrier barrier{};
@@ -283,7 +281,7 @@ void VulkanApp::createSkyboxImage()
 
 	VkBufferImageCopy region{};
 	region.bufferOffset = 0;
-	region.bufferRowLength = 0;     // 0 = données compactes
+	region.bufferRowLength = 0;
 	region.bufferImageHeight = 0;
 	region.imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 6 };
 	region.imageOffset = { 0, 0, 0 };
@@ -302,7 +300,6 @@ void VulkanApp::createSkyboxImage()
 	vkDestroyBuffer(device, stagingBuffer, nullptr);
 	vkFreeMemory(device, stagingMemory, nullptr);
 
-	// ---- Vue de type CUBE (et non 2D_ARRAY) ----
 	VkImageViewCreateInfo viewInfo{};
 	viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
 	viewInfo.image = skyboxImage;
@@ -312,7 +309,6 @@ void VulkanApp::createSkyboxImage()
 	if (vkCreateImageView(device, &viewInfo, nullptr, &skyboxImageView) != VK_SUCCESS)
 		exitWithError("failed to create skybox image view!");
 
-	// ---- Sampler : CLAMP_TO_EDGE pour éviter les coutures entre faces ----
 	VkSamplerCreateInfo samplerInfo{};
 	samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
 	samplerInfo.magFilter = VK_FILTER_LINEAR;

@@ -349,6 +349,7 @@ inline const int nb_textures = voxelsTextures.size() - 2;
 
 typedef enum	e_noise_type: uint8_t
 {
+	NOISE_CAVES,
 	NOISE_CONTINENTAL,
 	NOISE_TEMPERATURE,
 	NOISE_HUMIDITY
@@ -416,7 +417,8 @@ typedef struct s_biome_characteristics
 }	t_biome_characteristics;
 
 t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative);
-t_biome_characteristics calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets);
-int interpolate_amplitude(const std::array<std::array<t_biome_characteristics, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin, bool* is_multiple_continental);
+t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets);
+uint8_t	calculate_cave(glm::vec3 coords, glm::vec3 seed_offsets);
+int interpolate_amplitude(const std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE>& biomes, const glm::vec2& pos_in_chunk, glm::vec2 seed_offsets, glm::vec2 chunk_origin);
 
 #endif
