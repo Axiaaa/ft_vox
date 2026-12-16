@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "Camera.hpp"
+#include "VoxGui.hpp"
 
 // Getters
 
@@ -118,7 +119,7 @@ void	Camera::moveCamera(glm::vec3 forward, bool turbo)
 
 	this->_dir = mat_yaw * mat_pitch * glm::vec4(DEFAULT_DIR, 1);
 	if (glm::length(forward))
-		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * static_cast<float>(turbo ? MAX_SPEED : SPEED) * _deltatime;
+		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * static_cast<float>(turbo ? VoxGui::speed : SPEED) * _deltatime;
 }
 
 Frustum::Frustum(Plane topFace, Plane bottomFace, Plane rightFace,

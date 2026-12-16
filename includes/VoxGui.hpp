@@ -51,6 +51,7 @@ class VoxGui
 		inline static bool        shouldUpdateRenderDistance = false;
 		inline static int         visibleChunksNbr = 0;
 		inline static int         cachedChunksNbr = 0;
+		inline static int 		  speed = MAX_SPEED;
 
 		static void check_vk_result(VkResult err) {
 			if (err == VK_SUCCESS)
@@ -80,12 +81,13 @@ class VoxGui
 
 			//Coordinates
 			ImGui::SetNextWindowPos(ImVec2(60, 220));
-			ImGui::SetNextWindowSize(ImVec2(400, 170));
+			ImGui::SetNextWindowSize(ImVec2(400, 300));
 			ImGui::Begin("Coordinates", nullptr, ImGuiWindowFlags_NoResize);
 			ImGui::Text("X %.2f", pos.x);
 			ImGui::Text("Y %.2f", pos.y);
 			ImGui::Text("Z %.2f", pos.z);
 			ImGui::Text("\n");
+
 
 			ImGui::Text("Enter coordinates");
 			ImGui::InputFloat3("", posToTP, "%.1f");
@@ -93,10 +95,12 @@ class VoxGui
 				shouldTp = true;
             ImGui::Text("\n\n\n");
             ImGui::Text("Seed: %s", _seed);
+
+			ImGui::SliderInt("Speeding", &speed, 20, 400);
 			ImGui::End();
 
 			//Render Distance
-			ImGui::SetNextWindowPos(ImVec2(60, 410));
+			ImGui::SetNextWindowPos(ImVec2(60, 220 + 300 + 20));
 			ImGui::SetNextWindowSize(ImVec2(400, 90));
 			ImGui::Begin("Chunks", nullptr, ImGuiWindowFlags_NoResize);
 			ImGui::Text("Visible chunks: %d", visibleChunksNbr);

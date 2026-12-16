@@ -5,7 +5,10 @@
 #include "ft_vox.hpp"
 #include <vulkan/vulkan_core.h>
 #include <VulkanApp.hpp>
+#include <random>
 #include <map>
+
+extern unsigned long long int seed;
 
 std::vector<glm::ivec2> World::getCoordsInCircleOrder(glm::ivec2 center)
 {
@@ -33,6 +36,26 @@ std::vector<glm::ivec2> World::getCoordsInCircleOrder(glm::ivec2 center)
 			final.push_back(coord);
 	}
 	return final;
+}
+
+glm::vec2 get_seed_offsets()
+{
+	std::mt19937_64 rng(seed);
+	std::uniform_real_distribution<float> dist(0.0f, 10000.0f);
+
+	return (glm::vec2(dist(rng), dist(rng)));
+}
+
+World::World(): _chunkGenThreadPool(ChunkGenThreadPool()), _renderDistance(RENDER_DISTANCE) {
+	glm::vec2 seed_offsets_vec2 = get_seed_offsets();
+	glm::vec3 seed_offsets_vec3 = glm::vec3(seed_offsets_vec2.x, 0, seed_offsets_vec2.y);
+	_extended_size = CHUNK_SIZE + TRANSITION_DISTANCE;
+	_caveNoise1 = FastNoiseLite(seed);
+	_caveNoise1.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+	_caveNoise1.SetFrequency(0.02f);
+	_caveNoise2 = FastNoiseLite(seed + 1);
+	_caveNoise2.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+	_caveNoise2.SetFrequency(0.02f);
 }
 
 std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkApp)
@@ -75,7 +98,7 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 		}
 		if (claimed)
 			_chunkGenThreadPool.enqueue([this, coord, vkApp, center] {
-				Chunk* c = new Chunk(coord);
+				Chunk* c = new Chunk(coord, _extended_size, _seed_offsets, _caveNoise1, _caveNoise2);
 				if (World::is_in_render_box(center, c->coords)) {
 					c->greedyMeshing();
 					std::lock_guard<std::mutex> lock(_genChunksMutex);
