@@ -91,15 +91,10 @@ void	Camera::setFov(float fov)
 
 void	Camera::updateCameraVectors(double xoffset, double yoffset)
 {
-	float	max_pitch(M_PI_2 - EPSILON);
-
-	this->_yaw -= xoffset * SENSITIVITY;
 	this->_pitch -= yoffset * SENSITIVITY;
-	if (this->_pitch < -max_pitch)
-		this->_pitch = -max_pitch;
-	if (this->_pitch > max_pitch)
-		this->_pitch = max_pitch;
-	// TODO: Reset yaw to 0 when it reaches 2 * PI or -2 * PI
+	float limit = glm::radians(89.0f);
+	if (this->_pitch >  limit) this->_pitch =  limit;
+	if (this->_pitch < -limit) this->_pitch = -limit;
 }
 
 void	Camera::restoreCamera(void)

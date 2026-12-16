@@ -39,7 +39,7 @@ class VoxGui
 		inline static float latency = 0.f;
 		inline static size_t vertices = 0;
 		inline static glm::vec3 pos = {};
-          inline static const char* _seed = 0;
+        inline static const char* _seed = 0;
 
 		inline static float			posToTP[3];
 		inline static bool		shouldTp = false;

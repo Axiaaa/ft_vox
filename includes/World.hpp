@@ -28,7 +28,6 @@ class World {
 		FastNoiseLite								_caveNoise1;
 		FastNoiseLite								_caveNoise2;
 		glm::vec2									_seed_offsets;
-		glm::vec3									_seed_offsets_vec3;
 		int											_extended_size;
 
 		int											_renderDistance;

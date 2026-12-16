@@ -47,8 +47,7 @@ glm::vec2 get_seed_offsets()
 }
 
 World::World(): _chunkGenThreadPool(ChunkGenThreadPool()), _renderDistance(RENDER_DISTANCE) {
-	glm::vec2 seed_offsets_vec2 = get_seed_offsets();
-	glm::vec3 seed_offsets_vec3 = glm::vec3(seed_offsets_vec2.x, 0, seed_offsets_vec2.y);
+	_seed_offsets = get_seed_offsets();
 	_extended_size = CHUNK_SIZE + TRANSITION_DISTANCE;
 	_caveNoise1 = FastNoiseLite(seed);
 	_caveNoise1.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
@@ -105,6 +104,8 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 					_ready.push_back(c);
 				} else {
 					delete c;
+					std::lock_guard<std::mutex> lock(_genChunksMutex);
+					_chunkInProgress.erase(coord);
 				}
 				
 			});

@@ -10,7 +10,6 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "Chunk.hpp"
 #include "VoxGui.hpp"
 #include "ft_vox.hpp"
 #include <cstddef>
@@ -25,6 +24,7 @@ unsigned long long int seed = 0;
 int	main(int ac, char **av)
 {
 	ft_vox	app;
+	std::string seedText;
 	srand(time(NULL));
 
 	try
@@ -32,14 +32,15 @@ int	main(int ac, char **av)
 		if (ac == 2)
 		{
    			std::hash<std::string> hash_fn;
-      		VoxGui::_seed = av[1];
+			seedText = string(av[1]);
+			VoxGui::_seed = seedText.c_str();
 			seed =  hash_fn(av[1]);
 		}
 		else
 		{
 			seed = random();
-			auto str = to_string(seed);
-			VoxGui::_seed = str.c_str();
+			seedText = to_string(seed);
+			VoxGui::_seed = seedText.c_str();
 		}
 		app.run();
 	}

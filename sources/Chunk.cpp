@@ -22,8 +22,6 @@
 extern unsigned long long int seed;
 
 
-
-
 Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, FastNoiseLite caveNoise1, FastNoiseLite caveNoise2) : coords(coords)
 {
 	
