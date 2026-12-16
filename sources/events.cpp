@@ -16,6 +16,7 @@
 
 bool should_capture_mouse = true;
 static bool firstMouse = true;
+double lastX = 0, lastY = 0;
 
 
 void	mouse_callback(GLFWwindow *window, double xpos, double ypos)
@@ -23,9 +24,6 @@ void	mouse_callback(GLFWwindow *window, double xpos, double ypos)
 	if (!should_capture_mouse)
 			return;
 
-	static double	lastX = WIDTH * 0.5f;
-	static double	lastY = HEIGHT * 0.5f;
-	static bool		firstMouse = true;
 	double			xoffset;
 	double			yoffset;
 	Camera*			camera;
@@ -53,10 +51,13 @@ void	key_callback(GLFWwindow *window, int key, int scancode, int action, \
 		glfwSetWindowShouldClose(window, GLFW_TRUE);
 	if (action == GLFW_PRESS && key == GLFW_KEY_F3)
 		VoxGui::ShouldDraw = !VoxGui::ShouldDraw;
-	if (key == GLFW_KEY_LEFT_ALT)
+	if (key == GLFW_KEY_LEFT_ALT && action != GLFW_REPEAT)
 	{
-		should_capture_mouse = !should_capture_mouse;
-		glfwSetInputMode(window, GLFW_CURSOR, should_capture_mouse ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+		should_capture_mouse = (action == GLFW_RELEASE);
+		glfwSetInputMode(window, GLFW_CURSOR,
+			should_capture_mouse ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+		if (should_capture_mouse)
+			firstMouse = true;
 	}
 }
 
@@ -90,7 +91,8 @@ void	handle_events(Camera* camera, GLFWwindow *window)
 		forward.y++;
 	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
 		forward.y--;
-	camera->moveCamera(forward, glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS);
+	if (should_capture_mouse)
+		camera->moveCamera(forward, glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS);
 	if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
 		camera->restoreCamera();
 }
