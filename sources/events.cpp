@@ -52,8 +52,9 @@ void	key_callback(GLFWwindow *window, int key, int scancode, int action, \
 	if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE)
 		glfwSetWindowShouldClose(window, GLFW_TRUE);
 	if (action == GLFW_PRESS && key == GLFW_KEY_F3)
-	{
 		VoxGui::ShouldDraw = !VoxGui::ShouldDraw;
+	if (key == GLFW_KEY_LEFT_ALT)
+	{
 		should_capture_mouse = !should_capture_mouse;
 		glfwSetInputMode(window, GLFW_CURSOR, should_capture_mouse ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
 	}

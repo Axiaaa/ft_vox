@@ -104,7 +104,7 @@ class VoxGui
 			ImGui::SetNextWindowSize(ImVec2(400, 90));
 			ImGui::Begin("Chunks", nullptr, ImGuiWindowFlags_NoResize);
 			ImGui::Text("Visible chunks: %d", visibleChunksNbr);
-			if (ImGui::SliderInt("Render Distance", &renderDistance, 2, 75))
+			if (ImGui::SliderInt("Render Distance", &renderDistance, 2, 42))
 				shouldUpdateRenderDistance = true;
 			ImGui::Text("Cached chunks: %d", cachedChunksNbr);
 			ImGui::End();
