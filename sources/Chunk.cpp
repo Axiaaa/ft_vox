@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/15 12:23:12 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/16 20:11:40 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,15 @@ static glm::vec2 get_seed_offsets()
 	std::uniform_real_distribution<float> dist(0.0f, 10000.0f);
 
 	return (glm::vec2(dist(rng), dist(rng)));
+}
+
+static int	deterministic_hash(unsigned int x, unsigned int z, unsigned int seed)
+{
+	unsigned int h = seed;
+	h ^= x * 374761393u;
+	h ^= z * 668265263u;
+	h = (h ^ (h >> 13)) * 1274126177u;
+	return (h ^ (h >> 16));
 }
 
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
@@ -55,16 +64,54 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets_vec2, chunk_origin, &is_multiple_continental);
 			t_biome_characteristics biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
 			int perlin_y = BASE - height;
-			if (biome.continental == 2 && !is_multiple_continental)
+			if (biome.continental == 2 && !is_multiple_continental && perlin_y > BASE - 10)
 				for (int y = BASE - 10; y < perlin_y; y++)
 					setVoxel(x, y, z, biome.temperature == 0 ? VOXEL_ICE : VOXEL_WATER);
+			else
+			{
+				constexpr int TREE_CELL_SIZE = 8;
+
+				int world_x = chunk_origin.x + x;
+				int world_z = chunk_origin.y + z;
+				int cell_x = static_cast<int>(std::floor(static_cast<float>(world_x) / TREE_CELL_SIZE));
+				int cell_z = static_cast<int>(std::floor(static_cast<float>(world_z) / TREE_CELL_SIZE));
+				unsigned int h = deterministic_hash(cell_x, cell_z, seed);
+				for (auto [entity, density_map] : entities_density)
+				{
+					int candidate_x = cell_x * TREE_CELL_SIZE +
+						(deterministic_hash(cell_x, cell_z, seed + 1) % TREE_CELL_SIZE);
+					int candidate_z = cell_z * TREE_CELL_SIZE +
+						(deterministic_hash(cell_x, cell_z, seed + 2) % TREE_CELL_SIZE);
+					float tree_probability = 0;
+					if (forest_density.find(biome.biome) != forest_density.end())
+						tree_probability = forest_density.at(biome.biome);
+					float cactus_probability = 0;
+					if (cactus_density.find(biome.biome) != cactus_density.end())
+						cactus_probability = cactus_density.at(biome.biome);
+					float pumpkin_probability = 0;
+					if (pumpkin_density.find(biome.biome) != pumpkin_density.end())
+						pumpkin_probability = pumpkin_density.at(biome.biome);
+				}
+				bool has_tree = (candidate_x == world_x && candidate_z == world_z) && (h / static_cast<float>(UINT_MAX)) < tree_probability;
+				bool has_cactus = (candidate_x == world_x && candidate_z == world_z) && (h / static_cast<float>(UINT_MAX)) < cactus_probability;
+				bool has_pumpkin = (candidate_x == world_x && candidate_z == world_z) && (h / static_cast<float>(UINT_MAX)) < pumpkin_probability;
+
+				if (has_tree)
+				{
+					setVoxel(x, perlin_y - 2, z, VOXEL_TREE);
+					setVoxel(x, perlin_y - 1, z, VOXEL_TREE);
+				}
+				else if (has_cactus)
+					setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS);
+				else if (has_pumpkin)
+					setVoxel(x, perlin_y - 1, z, VOXEL_PUMPKIN);
+			}
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
 			{
 				int y_relative = y - BASE + height;
 				t_biome_characteristics biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
 				float cave_noise1 = std::abs(caveNoise1.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
 				float cave_noise2 = std::abs(caveNoise2.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
-				int cave_noise;
 				float threshold;
 				if (y < BASE + 20)
 					threshold = 0.12f;

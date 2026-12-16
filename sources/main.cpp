@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 14:05:10 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/19 11:08:35 by lcamerly         ###   ########.fr       */
+/*   Updated: 2026/12/16 19:29:40 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,14 +25,14 @@ unsigned long long int seed = 0;
 int	main(int ac, char **av)
 {
 	ft_vox	app;
-	srand(time(NULL));
 
+	srand(time(nullptr));
 	try
 	{
 		if (ac == 2)
 		{
-   			std::hash<std::string> hash_fn;
-      		VoxGui::_seed = av[1];
+			std::hash<std::string> hash_fn;
+			VoxGui::_seed = av[1];
 			seed =  hash_fn(av[1]);
 		}
 		else

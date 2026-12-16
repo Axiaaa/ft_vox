@@ -197,7 +197,7 @@ void VulkanApp::createSkyboxImage()
 		"assets/textures/skybox/skybox_5.png", // +Z
 		"assets/textures/skybox/skybox_3.png"  // -Z
 	};
-	
+
 	for (auto& path : faces) {
 		if (!std::filesystem::exists(path)) {
 			exitWithError("Texture file not found: " + path);

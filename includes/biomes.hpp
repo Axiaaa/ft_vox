@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/16 14:43:20 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/16 20:10:50 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,11 @@ typedef enum	e_texture: uint8_t
 	TEXTURE_TERRACOTTA_LIGHT_GRAY,
 	TEXTURE_PODZOL_TOP,
 	TEXTURE_PODZOL_SIDE,
-	TEXTURE_PUMPKIN
+	TEXTURE_TREE_TOP,
+	TEXTURE_TREE_SIDE,
+	TEXTURE_PUMPKIN_TOP,
+	TEXTURE_PUMPKIN_SIDE,
+	TEXTURE_UNUSED
 }	t_texture;
 
 const std::map<t_texture, std::string> TEXTURE_PATHS = {
@@ -72,7 +76,11 @@ const std::map<t_texture, std::string> TEXTURE_PATHS = {
 	{TEXTURE_TERRACOTTA_LIGHT_GRAY, "assets/minecraft/assets/minecraft/textures/block/light_gray_terracotta.png"},
 	{TEXTURE_PODZOL_TOP, "assets/minecraft/assets/minecraft/textures/block/podzol_top.png"},
 	{TEXTURE_PODZOL_SIDE, "assets/minecraft/assets/minecraft/textures/block/podzol_side.png"},
-	{TEXTURE_PUMPKIN, "assets/textures/carved_pumpkin.png"},
+	{TEXTURE_TREE_TOP, "assets/minecraft/assets/minecraft/textures/block/oak_log_top.png"},
+	{TEXTURE_TREE_SIDE, "assets/minecraft/assets/minecraft/textures/block/oak_log.png"},
+	{TEXTURE_PUMPKIN_TOP, "assets/minecraft/assets/minecraft/textures/block/pumpkin_top.png"},
+	{TEXTURE_PUMPKIN_SIDE, "assets/minecraft/assets/minecraft/textures/block/pumpkin_side.png"},
+	{TEXTURE_UNUSED, "assets/minecraft/assets/minecraft/textures/block/pumpkin_side.png"},
 };
 
 typedef enum e_face: uint8_t
@@ -108,6 +116,7 @@ typedef enum e_voxel_type: uint8_t
 	VOXEL_TERRACOTTA_BROWN,
 	VOXEL_TERRACOTTA_LIGHT_GRAY,
 	VOXEL_PODZOL,
+	VOXEL_TREE,
 	VOXEL_PUMPKIN
 }	t_voxel_type;
 
@@ -333,14 +342,25 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 		}
 	},
 	{
+		VOXEL_TREE,
+		{
+			{FRONT, TEXTURE_TREE_SIDE},
+			{RIGHT, TEXTURE_TREE_SIDE},
+			{BACK, TEXTURE_TREE_SIDE},
+			{LEFT, TEXTURE_TREE_SIDE},
+			{TOP, TEXTURE_TREE_TOP},
+			{BOTTOM, TEXTURE_TREE_TOP}
+		}
+	},
+	{
 		VOXEL_PUMPKIN, 
 		{
-			{FRONT, TEXTURE_PUMPKIN},
-			{RIGHT, TEXTURE_PUMPKIN},
-			{BACK, TEXTURE_PUMPKIN},
-			{LEFT, TEXTURE_PUMPKIN},
-			{TOP, TEXTURE_PUMPKIN},
-			{BOTTOM, TEXTURE_PUMPKIN}
+			{FRONT, TEXTURE_PUMPKIN_SIDE},
+			{RIGHT, TEXTURE_PUMPKIN_SIDE},
+			{BACK, TEXTURE_PUMPKIN_SIDE},
+			{LEFT, TEXTURE_PUMPKIN_SIDE},
+			{TOP, TEXTURE_PUMPKIN_TOP},
+			{BOTTOM, TEXTURE_PUMPKIN_TOP}
 		}
 	}
 };
@@ -406,6 +426,45 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 	{BIOME_FORESTED_MOUNTAINS, {0.02f, 40}},
 	{BIOME_BADLANDS, {0.002f, 100}},
 	{BIOME_JUNGLE_MOUNTAINS, {0.025f, 55}}
+};
+
+typedef enum e_entity: uint8_t
+{
+	ENTITY_TREE,
+	ENTITY_CACTUS,
+	ENTITY_PUMPKIN
+}	t_entity;
+
+const std::vector<std::map<t_entity, float>> entities_density = {
+	{
+		ENTITY_TREE,
+		{
+			{BIOME_FOREST, 0.8f},
+			{BIOME_FORESTED_MOUNTAINS, 0.7f},
+			{BIOME_JUNGLE, 0.9f},
+			{BIOME_JUNGLE_MOUNTAINS, 0.8f},
+			{BIOME_SNOWY_TAIGA, 0.75f},
+			{BIOME_SNOWY_TAIGA_MOUNTAINS, 0.65f},
+			{BIOME_PLAINS, 0.15f},
+			{BIOME_SAVANNA, 0.35f}
+		}
+	},
+	{
+		ENTITY_CACTUS,
+		{
+			{BIOME_DESERT, 0.3f},
+			{BIOME_BADLANDS, 0.1f}
+		}
+	},
+	{
+		ENTITY_PUMPKIN,
+		{
+			{BIOME_PLAINS, 0.05f},
+			{BIOME_FOREST, 0.1f},
+			{BIOME_JUNGLE, 0.12f},
+			{BIOME_SNOWY_TAIGA, 0.07f}
+		}
+	}
 };
 
 typedef struct s_biome_characteristics
