@@ -36,7 +36,7 @@
 # define EPSILON 0.001f
 
 // World
-# define RENDER_DISTANCE 15
+# define RENDER_DISTANCE 7
 # define CACHE_SIZE 7
 
 // Biomes

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   events.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamerly <lcamerly@student.42lyon.fr>      +#+  +:+       +#+        */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 13:49:34 by qpupier           #+#    #+#             */
-/*   Updated: 2026/10/18 07:35:20 by lcamerly         ###   ########.fr       */
+/*   Updated: 2026/12/15 12:30:22 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,6 @@ void	mouse_callback(GLFWwindow *window, double xpos, double ypos)
 	lastX = xpos;
 	lastY = ypos;
 	camera->updateCameraVectors(xoffset, yoffset);
-	handle_events(camera, window);
 }
 
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, \
