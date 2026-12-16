@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/15 17:00:13 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/16 14:43:20 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -407,6 +407,14 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 	{BIOME_BADLANDS, {0.002f, 100}},
 	{BIOME_JUNGLE_MOUNTAINS, {0.025f, 55}}
 };
+
+typedef struct s_biome_characteristics
+{
+	t_biome	biome;
+	int		continental;
+	int		temperature;
+	int		humidity;
+}	t_biome_characteristics;
 
 t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative);
 t_biome calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets);

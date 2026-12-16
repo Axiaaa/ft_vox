@@ -34,7 +34,7 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
 	glm::vec2 seed_offsets_vec2 = get_seed_offsets();
 	glm::vec3 seed_offsets_vec3 = glm::vec3(seed_offsets_vec2.x, 0, seed_offsets_vec2.y);
-	std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE> biomes;
+	std::array<std::array<t_biome_characteristics, EXTENDED_SIZE>, EXTENDED_SIZE> biomes;
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
 	int extended_size = CHUNK_SIZE + TRANSITION_DISTANCE;
 	FastNoiseLite caveNoise1(seed);
@@ -51,8 +51,13 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 	{
 		for (int x = -1; x <= CHUNK_SIZE; x++)
 		{
-			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets_vec2, chunk_origin);
+			bool is_multiple_continental = false;
+			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets_vec2, chunk_origin, &is_multiple_continental);
+			t_biome_characteristics biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
 			int perlin_y = BASE - height;
+			if (biome.continental == 2 && !is_multiple_continental)
+				for (int y = BASE - 10; y < perlin_y; y++)
+					setVoxel(x, y, z, biome.temperature == 0 ? VOXEL_ICE : VOXEL_WATER);
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
 			{
 				int y_relative = y - BASE + height;
