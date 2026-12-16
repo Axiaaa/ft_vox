@@ -7,7 +7,6 @@
 # include "vulkan/vulkan_core.h"
 # include <cstddef>
 # include <iostream>
-# include "World.hpp"
 # include "ft_vox.hpp"
 
 class VoxGui
@@ -40,6 +39,7 @@ class VoxGui
 		inline static float latency = 0.f;
 		inline static size_t vertices = 0;
 		inline static glm::vec3 pos = {};
+          inline static const char* _seed = 0;
 
 		inline static float			posToTP[3];
 		inline static bool		shouldTp = false;
@@ -91,6 +91,8 @@ class VoxGui
 			ImGui::InputFloat3("", posToTP, "%.1f");
 			if (ImGui::Button("TP !"))
 				shouldTp = true;
+            ImGui::Text("\n\n\n");
+            ImGui::Text("Seed: %s", _seed);
 			ImGui::End();
 
 			//Render Distance

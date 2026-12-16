@@ -6,19 +6,23 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/14 15:53:50 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/15 12:23:12 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
+
+#include <vulkan/vulkan_core.h>
+#include <glm/gtc/noise.hpp>
+#include <random>
 
 #include "Chunk.hpp"
 #include "Vertex.hpp"
 #include "ft_vox.hpp"
 #include "biomes.hpp"
-#include <vulkan/vulkan_core.h>
-#include <glm/gtc/noise.hpp>
-#include <random>
+#include "FastNoiseLite.h"
 
-static glm::vec2 get_seed_offsets(unsigned long long int seed)
+extern unsigned long long int seed;
+
+static glm::vec2 get_seed_offsets()
 {
 	std::mt19937_64 rng(seed);
 	std::uniform_real_distribution<float> dist(0.0f, 10000.0f);
@@ -28,22 +32,46 @@ static glm::vec2 get_seed_offsets(unsigned long long int seed)
 
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
-	glm::vec2 seed_offsets = get_seed_offsets(SEED);
+	glm::vec2 seed_offsets_vec2 = get_seed_offsets();
+	glm::vec3 seed_offsets_vec3 = glm::vec3(seed_offsets_vec2.x, 0, seed_offsets_vec2.y);
 	std::array<std::array<t_biome, EXTENDED_SIZE>, EXTENDED_SIZE> biomes;
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
 	int extended_size = CHUNK_SIZE + TRANSITION_DISTANCE;
+	FastNoiseLite caveNoise1(SEED);
+	caveNoise1.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+	caveNoise1.SetFrequency(0.02f);
+	FastNoiseLite caveNoise2(SEED + 1);
+	caveNoise2.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+	caveNoise2.SetFrequency(0.02f);
 
 	for (int z = -TRANSITION_DISTANCE - 1; z <= extended_size; z++)
 		for (int x = -TRANSITION_DISTANCE - 1; x <= extended_size; x++)
-			biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1] = calculate_biome(chunk_origin + glm::vec2(x, z), seed_offsets);
+			biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1] = calculate_biome(chunk_origin + glm::vec2(x, z), seed_offsets_vec2);
 	for (int z = -1; z <= CHUNK_SIZE; z++)
 	{
 		for (int x = -1; x <= CHUNK_SIZE; x++)
 		{
-			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets, chunk_origin);
+			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets_vec2, chunk_origin);
 			int perlin_y = BASE - height;
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
-				setVoxel(x, y, z, select_biome_voxel(biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1], y, y - BASE + height));
+			{
+				int y_relative = y - BASE + height;
+				t_biome biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
+				float cave_noise1 = std::abs(caveNoise1.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
+				float cave_noise2 = std::abs(caveNoise2.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
+				int cave_noise;
+				float threshold;
+				if (y < BASE + 20)
+					threshold = 0.12f;
+				else if (y < BASE + 100)
+					threshold = 0.2f;
+				else
+					threshold = 0.25f;
+				if (y > BASE - 10 && biome != BIOME_OCEAN && biome != BIOME_FROZEN_OCEAN && cave_noise1 < threshold && cave_noise2 < threshold && y < CHUNK_HEIGHT - 1)
+					setVoxel(x, y, z, AIR);
+				else
+					setVoxel(x, y, z, select_biome_voxel(biome, y, y_relative));
+			}
 		}
 	}
 }
@@ -62,7 +90,7 @@ const t_voxel_type&	Chunk::getGoodVoxel(int i, int j, int depth, int unused_axe)
 void	Chunk::testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type, int face)
 {
 	for (int m_i = i; m_i < size_i; m_i++)
-	{	
+	{
 		auto son = get_min(m_i, j, depth, unused_axe);
 		if (visited[j][m_i] || getGoodVoxel(m_i, j, depth, unused_axe) != voxel_type || !(getVisibleFaces(son.x, son.y, son.z) & (1 << face)))
 			return;
