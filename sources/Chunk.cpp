@@ -61,7 +61,7 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
 			{
 				int y_relative = y - BASE + height;
-				t_biome biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
+				t_biome_characteristics biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
 				float cave_noise1 = std::abs(caveNoise1.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
 				float cave_noise2 = std::abs(caveNoise2.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
 				int cave_noise;
@@ -72,10 +72,10 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 					threshold = 0.2f;
 				else
 					threshold = 0.25f;
-				if (y > BASE - 10 && biome != BIOME_OCEAN && biome != BIOME_FROZEN_OCEAN && cave_noise1 < threshold && cave_noise2 < threshold && y < CHUNK_HEIGHT - 1)
+				if (y > BASE - 10 && biome.continental && cave_noise1 < threshold && cave_noise2 < threshold && y < CHUNK_HEIGHT - 1)
 					setVoxel(x, y, z, AIR);
 				else
-					setVoxel(x, y, z, select_biome_voxel(biome, y, y_relative));
+					setVoxel(x, y, z, select_biome_voxel(biome.biome, y, y_relative));
 			}
 		}
 	}
