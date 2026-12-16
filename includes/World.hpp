@@ -6,10 +6,11 @@
 # include "Camera.hpp"
 # include "ChunkGenThreadPool.hpp"
 # include "Chunk.hpp"
-# include "glm/fwd.hpp"
 # include <unordered_set>
+# include "FastNoiseLite.h"
 
-# include "defines.hpp"
+
+
 
 class VulkanApp;
 
@@ -24,12 +25,16 @@ class World {
 		std::unordered_map<glm::ivec2, Chunk*>	_chunks; //finished
 		std::vector<Chunk*>						_visibleChunks;
 
+		FastNoiseLite								_caveNoise1;
+		FastNoiseLite								_caveNoise2;
+		glm::vec2									_seed_offsets;
+		int											_extended_size;
+
 		int											_renderDistance;
 		ChunkGenThreadPool							_chunkGenThreadPool;
 
-
 	public:
-		World(): _chunkGenThreadPool(ChunkGenThreadPool()), _renderDistance(RENDER_DISTANCE) {}
+		World();
 		~World();
 
 		std::vector<Chunk*> updateVisibleChunks(glm::ivec2 center, VulkanApp* vkApp);
