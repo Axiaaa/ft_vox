@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_vox.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: kunfandi <kunfandi@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/07 13:00:49 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/11 20:08:40 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/17 22:17:00 by kunfandi         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,9 +27,11 @@
 extern bool			framebufferResized;
 
 void	mouse_callback(GLFWwindow *window, double xpos, double ypos);
+void	mouse_button_callback(GLFWwindow *window, int button, int action, int mods);
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, int mods);
 void	handle_events(Camera* camera, GLFWwindow *window);
 void	handle_scroll(GLFWwindow *window, double xoffset, double yoffset);
+void	break_block(Camera* camera, World& world);
 
 
 std::vector<char> readFile(const std::string& filename);
@@ -61,5 +63,11 @@ class	ft_vox
 
 		void run();
 };
+
+typedef struct	s_event_pointers
+{
+	Camera*	camera;
+	World*	world;
+}				t_event_pointers;
 
 #endif

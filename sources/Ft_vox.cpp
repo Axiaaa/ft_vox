@@ -21,6 +21,8 @@ ft_vox::~ft_vox()
 void ft_vox::mainLoop() {
 	_fpsTime = glfwGetTime();
 	World world;
+	t_event_pointers event_pointers = {_camera, &world};
+	glfwSetWindowUserPointer(_window, &event_pointers);
 	glm::vec2 relative_pos, last_pos;
 
 	bool show_demo_window = false;
@@ -60,16 +62,16 @@ void ft_vox::mainLoop() {
 				world.updateRenderDistance(VoxGui::renderDistance, _vkApp, relative_pos);
 				VoxGui::shouldUpdateRenderDistance = !VoxGui::shouldUpdateRenderDistance;
 			}
-	  		ImGui_ImplVulkan_NewFrame();
-	        ImGui_ImplGlfw_NewFrame();
-	        ImGui::NewFrame();
+			ImGui_ImplVulkan_NewFrame();
+			ImGui_ImplGlfw_NewFrame();
+			ImGui::NewFrame();
 			VoxGui::gui();
-	        if (show_demo_window)
-	            ImGui::ShowDemoWindow(&show_demo_window);
-	        ImGui::Render();
+			if (show_demo_window)
+				ImGui::ShowDemoWindow(&show_demo_window);
+			ImGui::Render();
 		}
 
-        _frameCount++;
+		_frameCount++;
 		world.updateVisibleChunks(relative_pos, _vkApp);
 
 		double elapsed = currentTime - _fpsTime;
@@ -123,10 +125,10 @@ void ft_vox::initWindow() {
 
 	_window = glfwCreateWindow(mode->width, mode->height, "ft_vox", nullptr, nullptr);
 
-	glfwSetWindowUserPointer(_window, _camera);
 	glfwSetFramebufferSizeCallback(_window, framebufferResizeCallback);
 	glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glfwSetCursorPosCallback(_window, mouse_callback);
+	glfwSetMouseButtonCallback(_window, mouse_button_callback);
 	glfwSetKeyCallback(_window, key_callback);
 	glfwSetScrollCallback(_window, handle_scroll);
 }

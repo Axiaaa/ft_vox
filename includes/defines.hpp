@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   defines.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: kunfandi <kunfandi@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 20:06:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/17 10:52:52 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/17 23:30:43 by kunfandi         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,6 +38,7 @@
 // World
 # define RENDER_DISTANCE 15
 # define CACHE_SIZE 7
+# define BREAK_DISTANCE 5
 
 // Biomes
 # define BASE 100
