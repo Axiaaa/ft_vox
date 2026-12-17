@@ -7,6 +7,7 @@
 #include <VulkanApp.hpp>
 #include <random>
 #include <map>
+#include "Noise.hpp"
 
 extern unsigned long long int seed;
 
@@ -49,12 +50,6 @@ glm::vec2 get_seed_offsets()
 World::World(): _chunkGenThreadPool(ChunkGenThreadPool()), _renderDistance(RENDER_DISTANCE) {
 	_seed_offsets = get_seed_offsets();
 	_extended_size = CHUNK_SIZE + TRANSITION_DISTANCE;
-	_caveNoise1 = FastNoiseLite(seed);
-	_caveNoise1.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
-	_caveNoise1.SetFrequency(0.02f);
-	_caveNoise2 = FastNoiseLite(seed + 1);
-	_caveNoise2.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
-	_caveNoise2.SetFrequency(0.02f);
 }
 
 std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkApp)
@@ -97,7 +92,7 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 		}
 		if (claimed)
 			_chunkGenThreadPool.enqueue([this, coord, vkApp, center] {
-				Chunk* c = new Chunk(coord, _extended_size, _seed_offsets, _caveNoise1, _caveNoise2);
+				Chunk* c = new Chunk(coord, _extended_size, _seed_offsets);
 				if (World::is_in_render_box(center, c->coords)) {
 					c->greedyMeshing();
 					std::lock_guard<std::mutex> lock(_genChunksMutex);
