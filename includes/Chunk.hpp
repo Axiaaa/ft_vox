@@ -16,6 +16,7 @@
 # include "AABB.hpp"
 # include "Vertex.hpp"
 # include "glm/fwd.hpp"
+# include "FastNoiseLite.h"
 
 # include "biomes.hpp"
 # define PADDED_SIZE  (CHUNK_SIZE + 2)
@@ -39,7 +40,7 @@ class ChunkMesh {
 class Chunk: ChunkMesh
 {
 	public:
-		Chunk(glm::ivec2 coords);
+		Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, FastNoiseLite caveNoise1, FastNoiseLite caveNoise2);
 		~Chunk();
 
 		std::array<t_voxel_type, PADDED_SIZE * CHUNK_HEIGHT * PADDED_SIZE> _blocks{};

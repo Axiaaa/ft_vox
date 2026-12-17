@@ -40,6 +40,18 @@ void ft_vox::mainLoop() {
 			VoxGui::cachedChunksNbr = world.getCacheSize();
 			if (VoxGui::shouldTp)
 			{
+				if (VoxGui::posToTP[0] > 16384)
+					VoxGui::posToTP[0] = 16384;
+				else if (VoxGui::posToTP[0] < -16384)
+					VoxGui::posToTP[0] = -16384;
+				if (VoxGui::posToTP[1] > 256)
+					VoxGui::posToTP[1] = 256;
+				else if (VoxGui::posToTP[1] < -256)
+					VoxGui::posToTP[1] = -256;
+				if (VoxGui::posToTP[2] > 16384)
+					VoxGui::posToTP[2] = 16384;
+				else if (VoxGui::posToTP[2] < -16384)
+					VoxGui::posToTP[2] = -16384;
 				_camera->setPos({VoxGui::posToTP[0], VoxGui::posToTP[1], VoxGui::posToTP[2]});
 				VoxGui::shouldTp = !VoxGui::shouldTp;
 			}

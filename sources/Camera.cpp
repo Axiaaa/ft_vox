@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "Camera.hpp"
+#include "VoxGui.hpp"
 
 // Getters
 
@@ -90,14 +91,13 @@ void	Camera::setFov(float fov)
 
 void	Camera::updateCameraVectors(double xoffset, double yoffset)
 {
-	float	max_pitch(M_PI_2 - EPSILON);
-
 	this->_yaw -= xoffset * SENSITIVITY;
 	this->_pitch -= yoffset * SENSITIVITY;
-	if (this->_pitch < -max_pitch)
-		this->_pitch = -max_pitch;
-	if (this->_pitch > max_pitch)
-		this->_pitch = max_pitch;
+	float limit = glm::radians(89.0f);
+	if (this->_pitch >  limit) this->_pitch =  limit;
+	if (this->_pitch < -limit) this->_pitch = -limit;
+	if (this->_yaw >  glm::two_pi<float>()) this->_yaw -= glm::two_pi<float>();
+	if (this->_yaw < -glm::two_pi<float>()) this->_yaw += glm::two_pi<float>();
 	// TODO: Reset yaw to 0 when it reaches 2 * PI or -2 * PI
 }
 
@@ -118,7 +118,7 @@ void	Camera::moveCamera(glm::vec3 forward, bool turbo)
 
 	this->_dir = mat_yaw * mat_pitch * glm::vec4(DEFAULT_DIR, 1);
 	if (glm::length(forward))
-		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * static_cast<float>(turbo ? MAX_SPEED : SPEED) * _deltatime;
+		this->_pos += glm::normalize(mat_yaw * glm::vec4(forward, 1)) * static_cast<float>(turbo ? VoxGui::speed : SPEED) * _deltatime;
 }
 
 Frustum::Frustum(Plane topFace, Plane bottomFace, Plane rightFace,
