@@ -16,6 +16,9 @@
 #include "biomes.hpp"
 #include "Chunk.hpp"
 #include "ft_vox.hpp"
+#include "Noise.hpp"
+
+Noise noiseMaker;
 
 static t_biome select_biome(int continental, int temperature, int humidity)
 {
@@ -110,7 +113,7 @@ static int	interpolate_y(std::map<t_biome, int> other_biomes, glm::vec2 pos, glm
 		ratio = static_cast<float>(params) / total;
 		frequency = std::get<0>(biome_parameters.at(other_biome));
 		amplitude = std::get<1>(biome_parameters.at(other_biome));
-		height += (glm::perlin(pos * frequency + seed_offsets) + 1) * 0.5f * amplitude * ratio;
+		height += (noiseMaker.Noise2D(pos * frequency + seed_offsets) + 1) * 0.5f * amplitude * ratio;
 	}
 	return (height);
 }
@@ -146,9 +149,9 @@ t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative)
 t_biome_characteristics	calculate_biome(glm::vec2 coords, glm::vec2 seed_offsets)
 {
 	int	nb_levels = 3;
-	int	continental = (glm::perlin(coords * noises_frequencies.at(NOISE_CONTINENTAL) + seed_offsets) + 1) * 0.5f * nb_levels;
-	int	temperature = (glm::perlin(coords * noises_frequencies.at(NOISE_TEMPERATURE) + seed_offsets) + 1) * 0.5f * nb_levels;
-	int	humidity = (glm::perlin(coords * noises_frequencies.at(NOISE_HUMIDITY) + seed_offsets) + 1) * 0.5f * nb_levels;
+	int	continental = (noiseMaker.Noise2D(coords * noises_frequencies.at(NOISE_CONTINENTAL) + seed_offsets) + 1) * 0.5f * nb_levels;
+	int	temperature = (noiseMaker.Noise2D(coords * noises_frequencies.at(NOISE_TEMPERATURE) + seed_offsets) + 1) * 0.5f * nb_levels;
+	int	humidity = (noiseMaker.Noise2D(coords * noises_frequencies.at(NOISE_HUMIDITY) + seed_offsets) + 1) * 0.5f * nb_levels;
 	return ((t_biome_characteristics){select_biome(continental, temperature, humidity), continental, temperature, humidity});
 }
 

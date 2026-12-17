@@ -13,16 +13,14 @@
 #include <vulkan/vulkan_core.h>
 #include <glm/gtc/noise.hpp>
 
-#include <iostream>
-
+#include "Noise.hpp"
 #include "Chunk.hpp"
 #include "Vertex.hpp"
 #include "ft_vox.hpp"
 #include "biomes.hpp"
-#include "FastNoiseLite.h"
-
+#include "iostream"
 extern unsigned long long int seed;
-
+extern Noise noiseMaker;
 
 static int	deterministic_hash(unsigned int x, unsigned int z, unsigned int seed)
 {
@@ -72,7 +70,7 @@ void	Chunk::set_entities(glm::vec2 world_coords, glm::vec2 seed_offsets_vec2, t_
 	}
 }
 
-Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, FastNoiseLite caveNoise1, FastNoiseLite caveNoise2) : coords(coords)
+Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2) : coords(coords)
 {
 	
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
@@ -93,13 +91,15 @@ Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, 
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
 			{
 				int y_relative = y - BASE + height;
-				t_biome_characteristics biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
-				float cave_noise1 = std::abs(caveNoise1.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
-				float cave_noise2 = std::abs(caveNoise2.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
+			t_biome_characteristics biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
+				glm::vec3 p = glm::vec3(chunk_origin.x + x, y, chunk_origin.y + z) * 0.02f;
+
+				float cave_noise1 = std::abs(noiseMaker.Simplex3D(p));
+				float cave_noise2 = std::abs(noiseMaker.Simplex3D(p + glm::vec3(31.4f, 47.2f, 12.7f)));
 				float threshold;
 				if (y < BASE + 20)
 					threshold = 0.12f;
-				else if (y < BASE + 100)
+				else if (y < BASE + 100)	
 					threshold = 0.2f;
 				else
 					threshold = 0.25f;

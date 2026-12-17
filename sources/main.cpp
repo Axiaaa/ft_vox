@@ -29,20 +29,11 @@ int	main(int ac, char **av)
 
 	srand(time(nullptr));
 	try
-	{
-		if (ac == 2)
-		{
-   		std::hash<std::string> hash_fn;
-			seedText = string(av[1]);
-			VoxGui::_seed = seedText.c_str();
-			seed =  hash_fn(av[1]);
-		}
-		else
-		{
-			seed = random();
-			seedText = to_string(seed);
-			VoxGui::_seed = seedText.c_str();
-		}
+	{	
+		ac == 2 ? (seedText = av[1]) : (seedText = to_string(random()));
+		std::hash<std::string> hasher;
+		seed = hasher(seedText);
+		VoxGui::_seed = seedText.c_str();
 		app.run();
 	}
 	catch (const std::exception& e)
