@@ -93,8 +93,8 @@ class VoxGui
 			ImGui::InputFloat3("", posToTP, "%.1f");
 			if (ImGui::Button("TP !"))
 				shouldTp = true;
-            ImGui::Text("\n\n\n");
-            ImGui::Text("Seed: %s", _seed);
+			ImGui::Text("\nCurrent biome: %s", World::getBiomeName(pos.x, pos.z).c_str());
+			ImGui::Text("\nSeed: %s\n", _seed);
 
 			ImGui::SliderInt("Speeding", &speed, 20, 400);
 			ImGui::End();
