@@ -1,6 +1,5 @@
 #include "ft_vox.hpp"
 #include <vulkan/vulkan_core.h>
-#include <iostream>
 
 void VulkanApp::createGraphicsPipeline()
 {

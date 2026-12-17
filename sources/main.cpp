@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 14:05:10 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/16 19:29:40 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/17 14:56:16 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,24 +15,22 @@
 #include <cstddef>
 #include <cstdlib>
 #include <functional>
-#include <iostream>
 #include <string>
 
-bool	framebufferResized = false;
-unsigned long long int seed = 0;
+bool					framebufferResized = false;
+unsigned long long int	seed = 0;
 
 int	main(int ac, char **av)
 {
-	ft_vox	app;
+	ft_vox		app;
 	std::string seedText;
-	srand(time(NULL));
 
-	srand(time(nullptr));
+	srand(time(NULL));
 	try
 	{
 		if (ac == 2)
 		{
-   		std::hash<std::string> hash_fn;
+			std::hash<std::string> hash_fn;
 			seedText = string(av[1]);
 			VoxGui::_seed = seedText.c_str();
 			seed =  hash_fn(av[1]);

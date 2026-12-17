@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:32:35 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/16 14:43:07 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/17 15:19:42 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,7 +81,7 @@ static void	add_biomes_distribution(const std::array<std::array<t_biome_characte
 	distance_squared = World::distance2(glm::vec2(i, j), glm::vec2(0, 0));
 	if (distance_squared > transition_depth * transition_depth)
 		return;
-	biome = biomes[pos_in_chunk.y + 1][pos_in_chunk.x + 1];
+	biome = biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1][pos_in_chunk.x + TRANSITION_DISTANCE + 1];
 	other_biome = biomes[pos_in_chunk.y + TRANSITION_DISTANCE + 1 + j][pos_in_chunk.x + TRANSITION_DISTANCE + 1 + i];
 	if (other_biomes.find(other_biome.biome) == other_biomes.end())
 		other_biomes[other_biome.biome] = 0;
@@ -123,22 +123,22 @@ t_voxel_type select_biome_voxel(t_biome biome, int y, int y_relative)
 	{
 		case BIOME_FROZEN_OCEAN: return VOXEL_ICE;
 		case BIOME_OCEAN: return VOXEL_WATER;// Adapt color
-		case BIOME_TUNDRA: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
-		case BIOME_SNOWY_PLAINS: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
-		case BIOME_SNOWY_TAIGA: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
+		case BIOME_TUNDRA: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
+		case BIOME_SNOWY_PLAINS: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
+		case BIOME_SNOWY_TAIGA: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
 		case BIOME_DESERT: return y_relative ? VOXEL_SAND_STONE : VOXEL_SAND;
-		case BIOME_PLAINS: return y_relative == 0 ? VOXEL_GRASS : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
-		case BIOME_FOREST: return y_relative == 0 ? VOXEL_PODZOL : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
-		case BIOME_SAVANNA: return y_relative == 0 ? VOXEL_GRASS : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;// More yellowish color?
-		case BIOME_JUNGLE: return y_relative == 0 ? VOXEL_PODZOL : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
+		case BIOME_PLAINS: return y_relative == 0 ? VOXEL_GRASS : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
+		case BIOME_FOREST: return y_relative == 0 ? VOXEL_PODZOL : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
+		case BIOME_SAVANNA: return y_relative == 0 ? VOXEL_GRASS : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;// More yellowish color?
+		case BIOME_JUNGLE: return y_relative == 0 ? VOXEL_PODZOL : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
 		case BIOME_FROZEN_PEAKS: return y_relative ? VOXEL_ICE : VOXEL_SNOW;
-		case BIOME_SNOWY_MOUNTAINS: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
-		case BIOME_SNOWY_TAIGA_MOUNTAINS: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
+		case BIOME_SNOWY_MOUNTAINS: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
+		case BIOME_SNOWY_TAIGA_MOUNTAINS: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
 		case BIOME_ROCKY_MOUNTAINS: return y < 50 ? VOXEL_STONE_SNOW : VOXEL_STONE;
-		case BIOME_MOUNTAINS: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
-		case BIOME_FORESTED_MOUNTAINS: return y_relative == 0 ? VOXEL_GRASS : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
-		case BIOME_BADLANDS: return y < badlands_top + 30 ? VOXEL_RED_SAND : y < badlands_top + 35 ? VOXEL_TERRACOTTA : y < badlands_top + 42 ? VOXEL_TERRACOTTA_ORANGE : y < badlands_top + 50 ? VOXEL_TERRACOTTA_RED : y < badlands_top + 53 ? VOXEL_TERRACOTTA_YELLOW : y < badlands_top + 54 ? VOXEL_TERRACOTTA_WHITE : y < badlands_top + 55 ? VOXEL_TERRACOTTA_BROWN : VOXEL_TERRACOTTA;
-		case BIOME_JUNGLE_MOUNTAINS: return y_relative == 0 ? VOXEL_GRASS : y_relative < 5 ? VOXEL_DIRT : VOXEL_STONE;
+		case BIOME_MOUNTAINS: return y_relative == 0 ? VOXEL_DIRT_SNOW : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
+		case BIOME_FORESTED_MOUNTAINS: return y_relative == 0 ? VOXEL_GRASS : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
+		case BIOME_BADLANDS: return y < badlands_top + 40 ? VOXEL_RED_SAND : y < badlands_top + 45 ? VOXEL_TERRACOTTA : y < badlands_top + 52 ? VOXEL_TERRACOTTA_ORANGE : y < badlands_top + 60 ? VOXEL_TERRACOTTA_RED : y < badlands_top + 63 ? VOXEL_TERRACOTTA_YELLOW : y < badlands_top + 64 ? VOXEL_TERRACOTTA_WHITE : y < badlands_top + 65 ? VOXEL_TERRACOTTA_BROWN : VOXEL_TERRACOTTA;
+		case BIOME_JUNGLE_MOUNTAINS: return y_relative == 0 ? VOXEL_GRASS : y_relative < 5 ? VOXEL_DIRT : y_relative < 15 ? VOXEL_GRAVEL : VOXEL_STONE;
 		default: return VOXEL_DIRT;
 	}
 }

@@ -6,14 +6,12 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/17 11:39:37 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/17 14:32:23 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <vulkan/vulkan_core.h>
 #include <glm/gtc/noise.hpp>
-
-#include <iostream>
 
 #include "Chunk.hpp"
 #include "Vertex.hpp"
