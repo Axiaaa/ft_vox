@@ -142,7 +142,7 @@ void    VulkanApp::drawFrame(Camera* camera, World *world)
 		exitWithError("failed to acquire swap chain image!");
 	}
 
-	updateUniformBuffer(currentFrame, camera);
+	updateUniformBuffer(currentFrame, camera, world);
 
 	vkResetFences(device, 1, &inFlightFences[currentFrame]);
 
