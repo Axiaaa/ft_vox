@@ -16,8 +16,8 @@ void VulkanApp::updateUniformBuffer(uint32_t currentImage, Camera* camera, World
 	ubo.proj = camera->getProjMatrix(swapChainExtent);
 	ubo.proj[1][1] *= -1;
 	ubo.cameraPos = camera->getPos();
-	ubo.fogStart = world->getRenderDistance() * CHUNK_SIZE * 0.7f;
-	ubo.fogEnd = world->getRenderDistance() * CHUNK_SIZE * 0.95f;
+	ubo.fogStart = world->getRenderDistance() * CHUNK_SIZE * FOG_START;
+	ubo.fogEnd = world->getRenderDistance() * CHUNK_SIZE * FOG_END;
 	memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
 }
 
