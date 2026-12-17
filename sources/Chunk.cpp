@@ -6,12 +6,14 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/15 12:23:12 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/17 11:39:37 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <vulkan/vulkan_core.h>
 #include <glm/gtc/noise.hpp>
+
+#include <iostream>
 
 #include "Chunk.hpp"
 #include "Vertex.hpp"
@@ -21,6 +23,54 @@
 
 extern unsigned long long int seed;
 
+
+static int	deterministic_hash(unsigned int x, unsigned int z, unsigned int seed)
+{
+	unsigned int h = seed;
+	h ^= x * 374761393u;
+	h ^= z * 668265263u;
+	h = (h ^ (h >> 13)) * 1274126177u;
+	return (h ^ (h >> 16));
+}
+
+void	Chunk::set_entities(glm::vec2 world_coords, glm::vec2 seed_offsets_vec2, t_biome_characteristics biome, int perlin_y, int x, int z)
+{
+	int offset = 0;
+	for (auto [entity, density_map] : entities_density)
+	{
+		unsigned int hash = deterministic_hash(world_coords.x + seed_offsets_vec2.x, world_coords.y + seed_offsets_vec2.y, seed + offset);
+		if (density_map.find(biome.biome) == density_map.end())
+			continue;
+		float entity_probability = density_map.at(biome.biome);
+		long long int size = 1 / entity_probability;
+		unsigned long long int usize = size;
+		if (size < 0)
+			usize = SIZE_MAX;
+		if (hash % usize < 1)
+		{
+			if (entity == ENTITY_TREE)
+			{
+				setVoxel(x, perlin_y - 3, z, VOXEL_LEAVES);
+				setVoxel(x, perlin_y - 2, z, VOXEL_TREE);
+				setVoxel(x, perlin_y - 1, z, VOXEL_TREE);
+			}
+			else if (entity == ENTITY_CACTUS1)
+				setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS_TOP);
+			else if (entity == ENTITY_CACTUS2)
+			{
+				setVoxel(x, perlin_y - 2, z, VOXEL_CACTUS_TOP);
+				setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS_BOTTOM);
+			}
+			else if (entity == ENTITY_PUMPKIN)
+				setVoxel(x, perlin_y - 1, z, VOXEL_PUMPKIN);
+			else if (entity == ENTITY_BUSH)
+				setVoxel(x, perlin_y - 1, z, VOXEL_AZALEA);
+			else if (entity == ENTITY_LILY_PAD)
+				setVoxel(x, perlin_y, z, VOXEL_LILY_PAD);
+		}
+		offset++;
+	}
+}
 
 Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, FastNoiseLite caveNoise1, FastNoiseLite caveNoise2) : coords(coords)
 {
@@ -37,18 +87,15 @@ Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, 
 		{
 			bool is_multiple_continental = false;
 			int height = interpolate_amplitude(biomes, glm::vec2(x, z), seed_offsets_vec2, chunk_origin, &is_multiple_continental);
+			glm::vec2 world_coords = chunk_origin + glm::vec2(x, z);
 			t_biome_characteristics biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
 			int perlin_y = BASE - height;
-			if (biome.continental == 2 && !is_multiple_continental)
-				for (int y = BASE - 10; y < perlin_y; y++)
-					setVoxel(x, y, z, biome.temperature == 0 ? VOXEL_ICE : VOXEL_WATER);
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
 			{
 				int y_relative = y - BASE + height;
 				t_biome_characteristics biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
 				float cave_noise1 = std::abs(caveNoise1.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
 				float cave_noise2 = std::abs(caveNoise2.GetNoise(static_cast<float>(chunk_origin.x + x), static_cast<float>(y), static_cast<float>(chunk_origin.y + z)));
-				int cave_noise;
 				float threshold;
 				if (y < BASE + 20)
 					threshold = 0.12f;
@@ -61,6 +108,11 @@ Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, 
 				else
 					setVoxel(x, y, z, select_biome_voxel(biome.biome, y, y_relative));
 			}
+			if (biome.continental == 2 && !is_multiple_continental && perlin_y > BASE - 10)
+				for (int y = BASE - 10; y < perlin_y; y++)
+					setVoxel(x, y, z, biome.temperature == 0 ? VOXEL_ICE : VOXEL_WATER);
+			else if (getVoxel(x, perlin_y, z) != AIR)
+				set_entities(world_coords, seed_offsets_vec2, biome, perlin_y, x, z);
 		}
 	}
 }
