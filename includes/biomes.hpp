@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   biomes.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: kunfandi <kunfandi@student.42lyon.fr>      +#+  +:+       +#+        */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/16 21:43:18 by kunfandi         ###   ########lyon.fr   */
+/*   Updated: 2026/12/17 11:37:35 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,8 +47,14 @@ typedef enum	e_texture: uint8_t
 	TEXTURE_PODZOL_SIDE,
 	TEXTURE_TREE_TOP,
 	TEXTURE_TREE_SIDE,
+	TEXTURE_LEAVES,
+	TEXTURE_AZALEA,
 	TEXTURE_PUMPKIN_TOP,
 	TEXTURE_PUMPKIN_SIDE,
+	TEXTURE_CACTUS_TOP,
+	TEXTURE_CACTUS_SIDE,
+	TEXTURE_CACTUS_BOTTOM,
+	TEXTURE_LILY_PAD,
 	TEXTURE_UNUSED
 }	t_texture;
 
@@ -78,8 +84,14 @@ const std::map<t_texture, std::string> TEXTURE_PATHS = {
 	{TEXTURE_PODZOL_SIDE, "assets/minecraft/assets/minecraft/textures/block/podzol_side.png"},
 	{TEXTURE_TREE_TOP, "assets/minecraft/assets/minecraft/textures/block/oak_log_top.png"},
 	{TEXTURE_TREE_SIDE, "assets/minecraft/assets/minecraft/textures/block/oak_log.png"},
+	{TEXTURE_LEAVES, "assets/textures/feuille.png"},
+	{TEXTURE_AZALEA, "assets/minecraft/assets/minecraft/textures/block/azalea_top.png"},
 	{TEXTURE_PUMPKIN_TOP, "assets/minecraft/assets/minecraft/textures/block/pumpkin_top.png"},
 	{TEXTURE_PUMPKIN_SIDE, "assets/minecraft/assets/minecraft/textures/block/pumpkin_side.png"},
+	{TEXTURE_CACTUS_TOP, "assets/minecraft/assets/minecraft/textures/block/cactus_top.png"},
+	{TEXTURE_CACTUS_SIDE, "assets/minecraft/assets/minecraft/textures/block/cactus_side.png"},
+	{TEXTURE_CACTUS_BOTTOM, "assets/minecraft/assets/minecraft/textures/block/cactus_bottom.png"},
+	{TEXTURE_LILY_PAD, "assets/textures/lily_pad.png"},
 	{TEXTURE_UNUSED, "assets/minecraft/assets/minecraft/textures/block/pumpkin_side.png"},
 };
 
@@ -117,7 +129,12 @@ typedef enum e_voxel_type: uint8_t
 	VOXEL_TERRACOTTA_LIGHT_GRAY,
 	VOXEL_PODZOL,
 	VOXEL_TREE,
-	VOXEL_PUMPKIN
+	VOXEL_LEAVES,
+	VOXEL_AZALEA,
+	VOXEL_PUMPKIN,
+	VOXEL_CACTUS_TOP,
+	VOXEL_CACTUS_BOTTOM,
+	VOXEL_LILY_PAD
 }	t_voxel_type;
 
 inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures = {
@@ -353,6 +370,28 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 		}
 	},
 	{
+		VOXEL_LEAVES,
+		{
+			{FRONT, TEXTURE_LEAVES},
+			{RIGHT, TEXTURE_LEAVES},
+			{BACK, TEXTURE_LEAVES},
+			{LEFT, TEXTURE_LEAVES},
+			{TOP, TEXTURE_LEAVES},
+			{BOTTOM, TEXTURE_LEAVES}
+		}
+	},
+	{
+		VOXEL_AZALEA,
+		{
+			{FRONT, TEXTURE_AZALEA},
+			{RIGHT, TEXTURE_AZALEA},
+			{BACK, TEXTURE_AZALEA},
+			{LEFT, TEXTURE_AZALEA},
+			{TOP, TEXTURE_AZALEA},
+			{BOTTOM, TEXTURE_AZALEA}
+		}
+	},
+	{
 		VOXEL_PUMPKIN, 
 		{
 			{FRONT, TEXTURE_PUMPKIN_SIDE},
@@ -361,6 +400,39 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 			{LEFT, TEXTURE_PUMPKIN_SIDE},
 			{TOP, TEXTURE_PUMPKIN_TOP},
 			{BOTTOM, TEXTURE_PUMPKIN_TOP}
+		}
+	},
+	{
+		VOXEL_CACTUS_TOP,
+		{
+			{FRONT, TEXTURE_CACTUS_SIDE},
+			{RIGHT, TEXTURE_CACTUS_SIDE},
+			{BACK, TEXTURE_CACTUS_SIDE},
+			{LEFT, TEXTURE_CACTUS_SIDE},
+			{TOP, TEXTURE_CACTUS_TOP},
+			{BOTTOM, TEXTURE_CACTUS_BOTTOM}
+		}
+	},
+	{
+		VOXEL_CACTUS_BOTTOM,
+		{
+			{FRONT, TEXTURE_CACTUS_SIDE},
+			{RIGHT, TEXTURE_CACTUS_SIDE},
+			{BACK, TEXTURE_CACTUS_SIDE},
+			{LEFT, TEXTURE_CACTUS_SIDE},
+			{TOP, TEXTURE_CACTUS_BOTTOM},
+			{BOTTOM, TEXTURE_CACTUS_BOTTOM}
+		}
+	},
+	{
+		VOXEL_LILY_PAD,
+		{
+			{FRONT, TEXTURE_WATER},
+			{RIGHT, TEXTURE_WATER},
+			{BACK, TEXTURE_WATER},
+			{LEFT, TEXTURE_WATER},
+			{TOP, TEXTURE_LILY_PAD},
+			{BOTTOM, TEXTURE_WATER}
 		}
 	}
 };
@@ -431,8 +503,11 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 typedef enum e_entity: uint8_t
 {
 	ENTITY_TREE,
-	ENTITY_CACTUS,
-	ENTITY_PUMPKIN
+	ENTITY_CACTUS1,
+	ENTITY_CACTUS2,
+	ENTITY_PUMPKIN,
+	ENTITY_BUSH,
+	ENTITY_LILY_PAD
 }	t_entity;
 
 const std::map<t_entity, std::map<t_biome, float>> entities_density = {
@@ -442,27 +517,48 @@ const std::map<t_entity, std::map<t_biome, float>> entities_density = {
 			{BIOME_FOREST, 0.08f},
 			{BIOME_FORESTED_MOUNTAINS, 0.07f},
 			{BIOME_JUNGLE, 0.09f},
-			{BIOME_JUNGLE_MOUNTAINS, 0.08f},
+			{BIOME_JUNGLE_MOUNTAINS, 0.07f},
 			{BIOME_SNOWY_TAIGA, 0.075f},
 			{BIOME_SNOWY_TAIGA_MOUNTAINS, 0.065f},
-			{BIOME_PLAINS, 0.015f},
+			{BIOME_PLAINS, 0.002f},
 			{BIOME_SAVANNA, 0.035f}
 		}
 	},
 	{
-		ENTITY_CACTUS,
+		ENTITY_CACTUS1,
 		{
-			{BIOME_DESERT, 0.3f},
-			{BIOME_BADLANDS, 0.1f}
+			{BIOME_DESERT, 0.002f},
+			{BIOME_BADLANDS, 0.0005f}
+		}
+	},
+	{
+		ENTITY_CACTUS2,
+		{
+			{BIOME_DESERT, 0.002f},
+			{BIOME_BADLANDS, 0.0005f}
 		}
 	},
 	{
 		ENTITY_PUMPKIN,
 		{
-			{BIOME_PLAINS, 0.005f},
 			{BIOME_FOREST, 0.01f},
 			{BIOME_JUNGLE, 0.012f},
 			{BIOME_SNOWY_TAIGA, 0.007f}
+		}
+	},
+	{
+		ENTITY_BUSH,
+		{
+			{BIOME_PLAINS, 0.01f},
+			{BIOME_SAVANNA, 0.03f},
+			{BIOME_FOREST, 0.015f},
+			{BIOME_JUNGLE, 0.025f}
+		}
+	},
+	{
+		ENTITY_LILY_PAD,
+		{
+			{BIOME_OCEAN, 0.001f},
 		}
 	}
 };

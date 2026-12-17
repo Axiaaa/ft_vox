@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Chunk.cpp                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: kunfandi <kunfandi@student.42lyon.fr>      +#+  +:+       +#+        */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/17 00:22:32 by kunfandi         ###   ########lyon.fr   */
+/*   Updated: 2026/12/17 11:39:37 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,45 @@ static int	deterministic_hash(unsigned int x, unsigned int z, unsigned int seed)
 	return (h ^ (h >> 16));
 }
 
+void	Chunk::set_entities(glm::vec2 world_coords, glm::vec2 seed_offsets_vec2, t_biome_characteristics biome, int perlin_y, int x, int z)
+{
+	int offset = 0;
+	for (auto [entity, density_map] : entities_density)
+	{
+		unsigned int hash = deterministic_hash(world_coords.x + seed_offsets_vec2.x, world_coords.y + seed_offsets_vec2.y, seed + offset);
+		if (density_map.find(biome.biome) == density_map.end())
+			continue;
+		float entity_probability = density_map.at(biome.biome);
+		long long int size = 1 / entity_probability;
+		unsigned long long int usize = size;
+		if (size < 0)
+			usize = SIZE_MAX;
+		if (hash % usize < 1)
+		{
+			if (entity == ENTITY_TREE)
+			{
+				setVoxel(x, perlin_y - 3, z, VOXEL_LEAVES);
+				setVoxel(x, perlin_y - 2, z, VOXEL_TREE);
+				setVoxel(x, perlin_y - 1, z, VOXEL_TREE);
+			}
+			else if (entity == ENTITY_CACTUS1)
+				setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS_TOP);
+			else if (entity == ENTITY_CACTUS2)
+			{
+				setVoxel(x, perlin_y - 2, z, VOXEL_CACTUS_TOP);
+				setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS_BOTTOM);
+			}
+			else if (entity == ENTITY_PUMPKIN)
+				setVoxel(x, perlin_y - 1, z, VOXEL_PUMPKIN);
+			else if (entity == ENTITY_BUSH)
+				setVoxel(x, perlin_y - 1, z, VOXEL_AZALEA);
+			else if (entity == ENTITY_LILY_PAD)
+				setVoxel(x, perlin_y, z, VOXEL_LILY_PAD);
+		}
+		offset++;
+	}
+}
+
 Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 {
 	glm::vec2 seed_offsets_vec2 = get_seed_offsets();
@@ -67,74 +106,6 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 			glm::vec2 world_coords = chunk_origin + glm::vec2(x, z);
 			t_biome_characteristics biome = biomes[z + TRANSITION_DISTANCE + 1][x + TRANSITION_DISTANCE + 1];
 			int perlin_y = BASE - height;
-			if (biome.continental == 2 && !is_multiple_continental && perlin_y > BASE - 10)
-				for (int y = BASE - 10; y < perlin_y; y++)
-					setVoxel(x, y, z, biome.temperature == 0 ? VOXEL_ICE : VOXEL_WATER);
-			else
-			{
-
-				int ouin = 0;
-				for (auto [entity, density_map] : entities_density)
-				{
-					unsigned int hash = deterministic_hash(world_coords.x + seed_offsets_vec2.x, world_coords.y + seed_offsets_vec2.y, seed + ouin);
-					float entity_probability = 0.0f;
-					if (density_map.find(biome.biome) != density_map.end())
-						entity_probability = density_map.at(biome.biome);
-					long long int size = 1 / entity_probability;
-					if (size < 0)
-						size = SIZE_MAX;
-					std::cout << size << std::endl;
-					if (hash % size < 1)
-					{
-						if (entity == ENTITY_TREE)
-						{
-							setVoxel(x, perlin_y - 2, z, VOXEL_TREE);
-							setVoxel(x, perlin_y - 1, z, VOXEL_TREE);
-						}
-						// else if (entity == ENTITY_CACTUS)
-						// 	setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS);
-						else if (entity == ENTITY_PUMPKIN)
-							setVoxel(x, perlin_y - 1, z, VOXEL_PUMPKIN);
-					}
-					ouin++;
-				}
-			// 	constexpr int TREE_CELL_SIZE = 8;
-
-			// 	int world_x = chunk_origin.x + x;
-			// 	int world_z = chunk_origin.y + z;
-			// 	int cell_x = static_cast<int>(std::floor(static_cast<float>(world_x) / TREE_CELL_SIZE));
-			// 	int cell_z = static_cast<int>(std::floor(static_cast<float>(world_z) / TREE_CELL_SIZE));
-			// 	unsigned int h = deterministic_hash(cell_x, cell_z, seed);
-			// 	for (auto [entity, density_map] : entities_density)
-			// 	{
-			// 		int candidate_x = cell_x * TREE_CELL_SIZE +
-			// 			(deterministic_hash(cell_x, cell_z, seed + 1) % TREE_CELL_SIZE);
-			// 		int candidate_z = cell_z * TREE_CELL_SIZE +
-			// 			(deterministic_hash(cell_x, cell_z, seed + 2) % TREE_CELL_SIZE);
-			// 		float tree_probability = 0;
-			// 		if (forest_density.find(biome.biome) != forest_density.end())
-			// 			tree_probability = forest_density.at(biome.biome);
-			// 		float cactus_probability = 0;
-			// 		if (cactus_density.find(biome.biome) != cactus_density.end())
-			// 			cactus_probability = cactus_density.at(biome.biome);
-			// 		float pumpkin_probability = 0;
-			// 		if (pumpkin_density.find(biome.biome) != pumpkin_density.end())
-			// 			pumpkin_probability = pumpkin_density.at(biome.biome);
-			// 	}
-			// 	bool has_tree = (candidate_x == world_x && candidate_z == world_z) && (h / static_cast<float>(UINT_MAX)) < tree_probability;
-			// 	bool has_cactus = (candidate_x == world_x && candidate_z == world_z) && (h / static_cast<float>(UINT_MAX)) < cactus_probability;
-			// 	bool has_pumpkin = (candidate_x == world_x && candidate_z == world_z) && (h / static_cast<float>(UINT_MAX)) < pumpkin_probability;
-
-			// 	if (has_tree)
-			// 	{
-			// 		setVoxel(x, perlin_y - 2, z, VOXEL_TREE);
-			// 		setVoxel(x, perlin_y - 1, z, VOXEL_TREE);
-			// 	}
-			// 	else if (has_cactus)
-			// 		setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS);
-			// 	else if (has_pumpkin)
-			// 		setVoxel(x, perlin_y - 1, z, VOXEL_PUMPKIN);
-			}
 			for (int y = perlin_y; y < CHUNK_HEIGHT; y++)
 			{
 				int y_relative = y - BASE + height;
@@ -153,6 +124,11 @@ Chunk::Chunk(glm::ivec2 coords) : coords(coords)
 				else
 					setVoxel(x, y, z, select_biome_voxel(biome.biome, y, y_relative));
 			}
+			if (biome.continental == 2 && !is_multiple_continental && perlin_y > BASE - 10)
+				for (int y = BASE - 10; y < perlin_y; y++)
+					setVoxel(x, y, z, biome.temperature == 0 ? VOXEL_ICE : VOXEL_WATER);
+			else if (getVoxel(x, perlin_y, z) != AIR)
+				set_entities(world_coords, seed_offsets_vec2, biome, perlin_y, x, z);
 		}
 	}
 }
