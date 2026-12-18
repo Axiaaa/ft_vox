@@ -7,7 +7,6 @@
 # include "ChunkGenThreadPool.hpp"
 # include "Chunk.hpp"
 # include <unordered_set>
-# include "FastNoiseLite.h"
 
 class VulkanApp;
 
@@ -22,8 +21,6 @@ class World {
 		std::unordered_map<glm::ivec2, Chunk*>	_chunks; //finished
 		std::vector<Chunk*>						_visibleChunks;
 
-		FastNoiseLite								_caveNoise1;
-		FastNoiseLite								_caveNoise2;
 		glm::vec2									_seed_offsets;
 		int											_extended_size;
 
