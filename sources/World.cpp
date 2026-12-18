@@ -92,7 +92,7 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 		}
 		if (claimed)
 			_chunkGenThreadPool.enqueue([this, coord, vkApp, center] {
-				Chunk* c = new Chunk(coord, _extended_size, _seed_offsets);
+				Chunk* c = new Chunk(coord, _extended_size, _seed_offsets, _deletedVoxels);
 				if (World::is_in_render_box(center, c->coords)) {
 					c->greedyMeshing();
 					std::lock_guard<std::mutex> lock(_genChunksMutex);
@@ -102,7 +102,6 @@ std::vector<Chunk*> World::updateVisibleChunks(glm::ivec2 center, VulkanApp* vkA
 					std::lock_guard<std::mutex> lock(_genChunksMutex);
 					_chunkInProgress.erase(coord);
 				}
-				
 			});
 	}
 	return done;

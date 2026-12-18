@@ -39,14 +39,13 @@ class ChunkMesh {
 class Chunk: ChunkMesh
 {
 	public:
-		Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2);
+		Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, const std::vector<glm::ivec3> deletedBlockEntries);
 		~Chunk();
 
 		std::array<t_voxel_type, PADDED_SIZE * CHUNK_HEIGHT * PADDED_SIZE> _blocks{};
 		AABB											aabb;
 		glm::ivec2										coords;
 
-		void 								meshing();
 		void 								greedyMeshing();
 		VkBuffer&							getVkIndicesBuffer() { return _vkIndicesBuffer; }
 		VkBuffer&							getVkVertexBuffer() { return _vkVertexBuffer; }
@@ -74,7 +73,7 @@ class Chunk: ChunkMesh
 		void	testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type, int face);
 		void	testVoxels_j(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_j, int voxel_type, int face);
 		void	updateBuffers(const glm::ivec3& min, const glm::ivec3& max, const glm::ivec2& coords, t_face face, t_voxel_type voxel_type);
-		void	set_entities(glm::vec2 world_coords, glm::vec2 seed_offsets_vec2, t_biome_characteristics biome, int perlin_y, int x, int z);
+		void	set_entities(glm::vec2 world_coords, glm::vec2 seed_offsets_vec2, t_biome_characteristics biome, int perlin_y, int x, int z, std::vector<glm::ivec3> deletedBlockEntries, glm::ivec3 chunk_origin_3d);
 };
 
 int find_unused_axe(int face);

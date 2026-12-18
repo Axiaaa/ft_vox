@@ -21,7 +21,7 @@ ft_vox::~ft_vox()
 void ft_vox::mainLoop() {
 	_fpsTime = glfwGetTime();
 	World world;
-	t_event_pointers event_pointers = {_camera, &world};
+	t_event_pointers event_pointers = {_camera, &world, _vkApp};
 	glfwSetWindowUserPointer(_window, &event_pointers);
 	glm::vec2 relative_pos, last_pos;
 
@@ -35,25 +35,24 @@ void ft_vox::mainLoop() {
 		_lastTime = currentTime;
 		_camera->setDeltaTime(dt);
 
-	 	relative_pos = World::get_relative_position(_camera->getPos());
-
-		if (VoxGui::ShouldDraw) {
+		relative_pos = World::get_relative_position(_camera->getPos());
+				if (VoxGui::ShouldDraw) {
 			VoxGui::pos = _camera->getPos();
 			VoxGui::cachedChunksNbr = world.getCacheSize();
 			if (VoxGui::shouldTp)
 			{
 				if (VoxGui::posToTP[0] > 16384)
-					VoxGui::posToTP[0] = 16384;
+				VoxGui::posToTP[0] = 16384;
 				else if (VoxGui::posToTP[0] < -16384)
-					VoxGui::posToTP[0] = -16384;
+				VoxGui::posToTP[0] = -16384;
 				if (VoxGui::posToTP[1] > 256)
-					VoxGui::posToTP[1] = 256;
+				VoxGui::posToTP[1] = 256;
 				else if (VoxGui::posToTP[1] < -256)
-					VoxGui::posToTP[1] = -256;
+				VoxGui::posToTP[1] = -256;
 				if (VoxGui::posToTP[2] > 16384)
-					VoxGui::posToTP[2] = 16384;
+				VoxGui::posToTP[2] = 16384;
 				else if (VoxGui::posToTP[2] < -16384)
-					VoxGui::posToTP[2] = -16384;
+				VoxGui::posToTP[2] = -16384;
 				_camera->setPos({VoxGui::posToTP[0], VoxGui::posToTP[1], VoxGui::posToTP[2]});
 				VoxGui::shouldTp = !VoxGui::shouldTp;
 			}
@@ -62,14 +61,16 @@ void ft_vox::mainLoop() {
 				world.updateRenderDistance(VoxGui::renderDistance, _vkApp, relative_pos);
 				VoxGui::shouldUpdateRenderDistance = !VoxGui::shouldUpdateRenderDistance;
 			}
-			ImGui_ImplVulkan_NewFrame();
-			ImGui_ImplGlfw_NewFrame();
-			ImGui::NewFrame();
-			VoxGui::gui();
-			if (show_demo_window)
-				ImGui::ShowDemoWindow(&show_demo_window);
-			ImGui::Render();
 		}
+		
+		ImGui_ImplVulkan_NewFrame();
+		ImGui_ImplGlfw_NewFrame();
+		ImGui::NewFrame();
+		VoxGui::drawCrosshair();
+		if (VoxGui::ShouldDraw)
+			VoxGui::gui();
+		ImGui::Render();
+
 
 		_frameCount++;
 		world.updateVisibleChunks(relative_pos, _vkApp);

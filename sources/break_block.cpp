@@ -12,12 +12,24 @@
 
 #include "Camera.hpp"
 #include "World.hpp"
+#include "VulkanApp.hpp"
 
-#include <iostream>
+static int floorDiv(int a, int b)
+{
+	int q = a / b;
+	if ((a % b != 0) && ((a < 0) != (b < 0)))
+		--q;
+	return q;
+}
+
+static int posMod(int a, int b)
+{
+	return ((a % b) + b) % b;
+}
 
 static bool	raycasting(glm::vec3 cam_pos, glm::vec3 cam_dir, World& world, glm::ivec3* hit_voxel)
 {
-	glm::ivec3	map_pos(cam_pos);
+	glm::vec3	map_pos(floor(cam_pos.x), floor(cam_pos.y), floor(cam_pos.z));
 	glm::ivec3	step;
 	glm::vec3	max;
 	glm::vec3	delta;
@@ -46,10 +58,20 @@ static bool	raycasting(glm::vec3 cam_pos, glm::vec3 cam_dir, World& world, glm::
 	}
 	while (distance <= BREAK_DISTANCE)
 	{
-		if (map_pos.y >= 0 && map_pos.y < CHUNK_HEIGHT && world.getChunk(glm::ivec2(static_cast<int>(map_pos.x) / CHUNK_SIZE, static_cast<int>(map_pos.z) / CHUNK_SIZE))->getVoxel(static_cast<int>(map_pos.x) % CHUNK_SIZE, map_pos.y, static_cast<int>(map_pos.z) % CHUNK_SIZE) != AIR)
+
+		if (map_pos.y >= 0 && map_pos.y < CHUNK_HEIGHT)
 		{
-			*hit_voxel = map_pos;
-			return (true);
+			int wx = static_cast<int>(map_pos.x);
+			int wz = static_cast<int>(map_pos.z);
+			glm::ivec2 chunkCoord(floorDiv(wx, CHUNK_SIZE), floorDiv(wz, CHUNK_SIZE));
+			Chunk* c = world.getChunk(chunkCoord);
+			if (c && c->getVoxel(posMod(wx, CHUNK_SIZE),
+								static_cast<int>(map_pos.y),
+								posMod(wz, CHUNK_SIZE)) != AIR)
+			{
+				*hit_voxel = glm::ivec3(wx, static_cast<int>(map_pos.y), wz);
+				return true;
+			}
 		}
 		if (max.x < max.y && max.x < max.z)
 		{
@@ -73,24 +95,39 @@ static bool	raycasting(glm::vec3 cam_pos, glm::vec3 cam_dir, World& world, glm::
 	return (false);
 }
 
-void	break_block(Camera* camera, World& world)
+static void rebuildChunk(const glm::ivec2& coords, World& world, VulkanApp* vkApp)
 {
-	glm::vec3	cam_pos = camera->getPos();
-	glm::vec3	cam_dir = camera->getDir();
-	glm::vec3	relative_pos = glm::vec3(static_cast<int>(cam_pos.x) % CHUNK_SIZE, cam_pos.y, static_cast<int>(cam_pos.z) % CHUNK_SIZE);
-	glm::ivec3	hit_voxel;
+	Chunk* toDelete = world.getChunk(coords);
+	if (!toDelete) 
+		return;
 
-	if (raycasting(cam_pos, cam_dir, world, &hit_voxel))
-	{
-		std::cout << "Breaking voxel at: (" << hit_voxel.x << ", " << hit_voxel.y << ", " << hit_voxel.z << ")" << std::endl;
-		Chunk* chunk = world.getChunk(glm::ivec2(static_cast<int>(hit_voxel.x) / CHUNK_SIZE, static_cast<int>(hit_voxel.z) / CHUNK_SIZE));
-		if (chunk)
-		{
-			chunk->setVoxel(static_cast<int>(hit_voxel.x) % CHUNK_SIZE, hit_voxel.y, static_cast<int>(hit_voxel.z) % CHUNK_SIZE, AIR);
-			chunk->greedyMeshing();
-			world.addDeletedVoxel(hit_voxel);
-		}
-	}
-	else
-		std::cout << "No voxel hit within range." << std::endl;
+	vkApp->scheduleChunkDestroy(toDelete);
+	world.removeChunk(toDelete);
+
+	Chunk* newChunk = new Chunk(coords, world.getExtendedSize(), world.getSeedOffsets(),world.getDeletedVoxelEntries());
+	newChunk->greedyMeshing();
+	world.addChunk(newChunk);
+	vkApp->vkCreateChunkBuffers(newChunk);
+}
+
+void break_block(Camera* camera, World& world, VulkanApp* vkApp)
+{
+	glm::vec3  cam_pos = camera->getPos();
+	glm::vec3  cam_dir = camera->getDir();
+	glm::ivec3 hit_voxel;
+
+	if (!raycasting(cam_pos, cam_dir, world, &hit_voxel))
+		return;
+	glm::ivec2 chunkCoord(floorDiv(hit_voxel.x, CHUNK_SIZE),
+						  floorDiv(hit_voxel.z, CHUNK_SIZE));
+	if (!world.getChunk(chunkCoord))
+		return;
+	world.addDeletedVoxel(hit_voxel);
+	rebuildChunk(chunkCoord, world, vkApp);
+	int lx = posMod(hit_voxel.x, CHUNK_SIZE);
+	int lz = posMod(hit_voxel.z, CHUNK_SIZE);
+	if (lx == 0)				rebuildChunk(chunkCoord + glm::ivec2(-1, 0), world, vkApp);
+	if (lx == CHUNK_SIZE - 1) 	rebuildChunk(chunkCoord + glm::ivec2( 1, 0), world, vkApp);
+	if (lz == 0)				rebuildChunk(chunkCoord + glm::ivec2(0, -1), world, vkApp);
+	if (lz == CHUNK_SIZE - 1) rebuildChunk(chunkCoord + glm::ivec2(0,  1), world, vkApp);
 }

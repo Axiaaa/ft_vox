@@ -31,7 +31,7 @@ void	mouse_button_callback(GLFWwindow *window, int button, int action, int mods)
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, int mods);
 void	handle_events(Camera* camera, GLFWwindow *window);
 void	handle_scroll(GLFWwindow *window, double xoffset, double yoffset);
-void	break_block(Camera* camera, World& world);
+void	break_block(Camera* camera, World& world, VulkanApp* vkApp);
 
 
 std::vector<char> readFile(const std::string& filename);
@@ -68,6 +68,8 @@ typedef struct	s_event_pointers
 {
 	Camera*	camera;
 	World*	world;
+	VulkanApp*	vkApp;
 }				t_event_pointers;
+
 
 #endif

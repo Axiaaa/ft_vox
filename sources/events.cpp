@@ -55,9 +55,9 @@ void	mouse_button_callback(GLFWwindow *window, int button, int action, int mods)
 	if (!should_capture_mouse || button != GLFW_MOUSE_BUTTON_LEFT || action != GLFW_PRESS)
 		return;
 	event_pointers = static_cast<t_event_pointers*>(glfwGetWindowUserPointer(window));
-	if (!event_pointers || !event_pointers->camera || !event_pointers->world)
+	if (!event_pointers || !event_pointers->camera || !event_pointers->world || !event_pointers->vkApp)
 		return;
-	break_block(event_pointers->camera, *event_pointers->world);
+	break_block(event_pointers->camera, *event_pointers->world, event_pointers->vkApp);
 }
 
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, \

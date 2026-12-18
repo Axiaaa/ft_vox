@@ -18,7 +18,7 @@
 #include "Vertex.hpp"
 #include "ft_vox.hpp"
 #include "biomes.hpp"
-#include "iostream"
+
 extern unsigned long long int seed;
 extern Noise noiseMaker;
 
@@ -31,7 +31,15 @@ static int	deterministic_hash(unsigned int x, unsigned int z, unsigned int seed)
 	return (h ^ (h >> 16));
 }
 
-void	Chunk::set_entities(glm::vec2 world_coords, glm::vec2 seed_offsets_vec2, t_biome_characteristics biome, int perlin_y, int x, int z)
+bool isVoxelDeleted(const std::vector<glm::ivec3>& deletedBlockEntries, const glm::ivec3& voxel)
+{
+	for (const auto& deletedVoxel : deletedBlockEntries)
+		if (deletedVoxel == voxel)
+			return true;
+	return false;
+}
+
+void	Chunk::set_entities(glm::vec2 world_coords, glm::vec2 seed_offsets_vec2, t_biome_characteristics biome, int perlin_y, int x, int z, std::vector<glm::ivec3> deletedBlockEntries, glm::ivec3 chunk_origin)
 {
 	int offset = 0;
 	for (auto [entity, density_map] : entities_density)
@@ -48,32 +56,51 @@ void	Chunk::set_entities(glm::vec2 world_coords, glm::vec2 seed_offsets_vec2, t_
 		{
 			if (entity == ENTITY_TREE)
 			{
-				setVoxel(x, perlin_y - 3, z, VOXEL_LEAVES);
-				setVoxel(x, perlin_y - 2, z, VOXEL_TREE);
-				setVoxel(x, perlin_y - 1, z, VOXEL_TREE);
+				if (!isVoxelDeleted(deletedBlockEntries, chunk_origin + glm::ivec3(x, perlin_y - 3, z)))
+					setVoxel(x, perlin_y - 3, z, VOXEL_LEAVES);
+				if (!isVoxelDeleted(deletedBlockEntries, chunk_origin + glm::ivec3(x, perlin_y - 2, z)))
+					setVoxel(x, perlin_y - 2, z, VOXEL_TREE);
+				if (!isVoxelDeleted(deletedBlockEntries, chunk_origin + glm::ivec3(x, perlin_y - 1, z)))
+					setVoxel(x, perlin_y - 1, z, VOXEL_TREE);
 			}
-			else if (entity == ENTITY_CACTUS1)
-				setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS_TOP);
+			else if (entity == ENTITY_CACTUS1) {
+				if (!isVoxelDeleted(deletedBlockEntries, chunk_origin + glm::ivec3(x, perlin_y - 1, z)))
+					setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS_TOP);
+			}
 			else if (entity == ENTITY_CACTUS2)
 			{
-				setVoxel(x, perlin_y - 2, z, VOXEL_CACTUS_TOP);
-				setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS_BOTTOM);
+				if (!isVoxelDeleted(deletedBlockEntries, chunk_origin + glm::ivec3(x, perlin_y - 2, z)))
+					setVoxel(x, perlin_y - 2, z, VOXEL_CACTUS_TOP);
+				if (!isVoxelDeleted(deletedBlockEntries, chunk_origin + glm::ivec3(x, perlin_y - 1, z)))
+					setVoxel(x, perlin_y - 1, z, VOXEL_CACTUS_BOTTOM);
 			}
 			else if (entity == ENTITY_PUMPKIN)
-				setVoxel(x, perlin_y - 1, z, VOXEL_PUMPKIN);
+			{
+				if (!isVoxelDeleted(deletedBlockEntries, chunk_origin + glm::ivec3(x, perlin_y - 1, z)))
+					setVoxel(x, perlin_y - 1, z, VOXEL_PUMPKIN);
+			}
 			else if (entity == ENTITY_BUSH)
-				setVoxel(x, perlin_y - 1, z, VOXEL_AZALEA);
+			{
+				if (!isVoxelDeleted(deletedBlockEntries, chunk_origin + glm::ivec3(x, perlin_y - 1, z)))
+					setVoxel(x, perlin_y - 1, z, VOXEL_AZALEA);
+			}
 			else if (entity == ENTITY_LILY_PAD)
-				setVoxel(x, perlin_y, z, VOXEL_LILY_PAD);
+			{
+				if (!isVoxelDeleted(deletedBlockEntries, chunk_origin + glm::ivec3(x, perlin_y, z)))
+					setVoxel(x, perlin_y, z, VOXEL_LILY_PAD);
+			}
 		}
 		offset++;
 	}
 }
 
-Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2) : coords(coords)
+
+
+Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, std::vector<glm::ivec3> deletedBlockEntries) : coords(coords)
 {
 	
 	glm::vec2 chunk_origin = glm::vec2(coords.x * CHUNK_SIZE, coords.y * CHUNK_SIZE);
+	glm::ivec3 chunk_origin_3d = glm::ivec3(chunk_origin.x, 0, chunk_origin.y);
 	std::array<std::array<t_biome_characteristics, EXTENDED_SIZE>, EXTENDED_SIZE> biomes;
 
 	for (int z = -TRANSITION_DISTANCE - 1; z <= extended_size; z++)
@@ -103,7 +130,7 @@ Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2) 
 					threshold = 0.2f;
 				else
 					threshold = 0.25f;
-				if (y > BASE - 10 && biome.continental && cave_noise1 < threshold && cave_noise2 < threshold && y < CHUNK_HEIGHT - 1)
+				if (y > BASE - 10 && biome.continental && cave_noise1 < threshold && cave_noise2 < threshold && y < CHUNK_HEIGHT - 1 || isVoxelDeleted(deletedBlockEntries, chunk_origin_3d +	 glm::ivec3(x, y, z)))
 					setVoxel(x, y, z, AIR);
 				else
 					setVoxel(x, y, z, select_biome_voxel(biome.biome, y, y_relative));
@@ -112,7 +139,7 @@ Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2) 
 				for (int y = BASE - 10; y < perlin_y; y++)
 					setVoxel(x, y, z, biome.temperature == 0 ? VOXEL_ICE : VOXEL_WATER);
 			else if (getVoxel(x, perlin_y, z) != AIR)
-				set_entities(world_coords, seed_offsets_vec2, biome, perlin_y, x, z);
+				set_entities(world_coords, seed_offsets_vec2, biome, perlin_y, x, z, deletedBlockEntries, chunk_origin_3d);
 		}
 	}
 }
