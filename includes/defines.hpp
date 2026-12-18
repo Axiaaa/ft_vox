@@ -39,6 +39,8 @@
 # define RENDER_DISTANCE 15
 # define CACHE_SIZE 7
 # define BREAK_DISTANCE 5
+# define FOG_START 0.7f
+# define FOG_END 0.95f
 
 // Biomes
 # define BASE 100

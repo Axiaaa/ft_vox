@@ -96,6 +96,8 @@ class VoxGui
 			ImGui::Text("\n");
 			ImGui::Text("Seed: %s", _seed);
 			ImGui::Text("\n");
+			ImGui::Text("Current biome: %s", World::getBiomeName(pos.x, pos.z).c_str());
+
 			ImGui::SliderInt("Speeding", &speed, 20, 400);
 			ImGui::End();
 
@@ -104,7 +106,7 @@ class VoxGui
 			ImGui::SetNextWindowSize(ImVec2(400, 90));
 			ImGui::Begin("Chunks", nullptr, ImGuiWindowFlags_NoResize);
 			ImGui::Text("Visible chunks: %d", visibleChunksNbr);
-			if (ImGui::SliderInt("Render Distance", &renderDistance, 2, 42))
+			if (ImGui::SliderInt("Render Distance", &renderDistance, 5, 42))
 				shouldUpdateRenderDistance = true;
 			ImGui::Text("Cached chunks: %d", cachedChunksNbr);
 			ImGui::End();

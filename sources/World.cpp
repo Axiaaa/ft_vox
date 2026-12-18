@@ -47,7 +47,7 @@ glm::vec2 get_seed_offsets()
 	return (glm::vec2(dist(rng), dist(rng)));
 }
 
-World::World(): _chunkGenThreadPool(ChunkGenThreadPool()), _renderDistance(RENDER_DISTANCE) {
+World::World(): _chunkGenThreadPool(), _renderDistance(RENDER_DISTANCE) {
 	_seed_offsets = get_seed_offsets();
 	_extended_size = CHUNK_SIZE + TRANSITION_DISTANCE;
 }
@@ -210,4 +210,11 @@ void World::updateCache(VulkanApp *vkApp, glm::vec2 relative_pos)
 		_cache.erase(c->coords);
 		delete c;
 	}
+}
+
+const std::string World::getBiomeName(float x, float z)
+{
+	t_biome_characteristics biome = calculate_biome(glm::vec2(x, z), get_seed_offsets());
+
+	return (BIOME_NAMES.at(biome.biome));
 }

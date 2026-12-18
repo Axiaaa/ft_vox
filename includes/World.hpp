@@ -8,9 +8,6 @@
 # include "Chunk.hpp"
 # include <unordered_set>
 
-
-
-
 class VulkanApp;
 
 class World {
@@ -55,6 +52,8 @@ class World {
 		int getExtendedSize() { return _extended_size; }
 		glm::vec2 getSeedOffsets() { return _seed_offsets; }
 		const std::vector<glm::ivec3>& getDeletedVoxelEntries() { return _deletedVoxels; }
+		int getRenderDistance() const { return _renderDistance; }
+		static const std::string getBiomeName(float x, float z);
 };
 
 # endif
