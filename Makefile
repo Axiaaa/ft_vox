@@ -41,6 +41,7 @@ LST_SRCS			=	main.cpp										\
 						World.cpp										\
 						biomes.cpp										\
 						Noise.cpp										\
+						break_block.cpp									\
 						events.cpp										\
 						greedy_meshing.cpp								\
 						utils.cpp										\

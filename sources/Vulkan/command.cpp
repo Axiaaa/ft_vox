@@ -103,7 +103,7 @@ void	VulkanApp::recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imag
 		}
 		VoxGui::visibleChunksNbr = visibleChunks.size();
 		VoxGui::vertices = verticesNbr;
-		if (VoxGui::ShouldDraw) { ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), commandBuffer); }
+		ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), commandBuffer);
 	vkCmdEndRenderPass(commandBuffer);
 
 	if (vkEndCommandBuffer(commandBuffer) != VK_SUCCESS) {

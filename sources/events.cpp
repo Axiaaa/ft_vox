@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   events.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
+/*   By: kunfandi <kunfandi@student.42lyon.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/13 13:49:34 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/15 12:30:22 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/17 22:50:16 by kunfandi         ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,9 +26,14 @@ void	mouse_callback(GLFWwindow *window, double xpos, double ypos)
 
 	double			xoffset;
 	double			yoffset;
+	t_event_pointers*	event_pointers;
 	Camera*			camera;
 
-	camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
+	event_pointers = static_cast<t_event_pointers*>(
+		glfwGetWindowUserPointer(window));
+	if (!event_pointers || !event_pointers->camera)
+		return;
+	camera = event_pointers->camera;
 	if (firstMouse)
 	{
 		lastX = xpos;
@@ -40,6 +45,19 @@ void	mouse_callback(GLFWwindow *window, double xpos, double ypos)
 	lastX = xpos;
 	lastY = ypos;
 	camera->updateCameraVectors(xoffset, yoffset);
+}
+
+void	mouse_button_callback(GLFWwindow *window, int button, int action, int mods)
+{
+	t_event_pointers*	event_pointers;
+
+	(void)mods;
+	if (!should_capture_mouse || button != GLFW_MOUSE_BUTTON_LEFT || action != GLFW_PRESS)
+		return;
+	event_pointers = static_cast<t_event_pointers*>(glfwGetWindowUserPointer(window));
+	if (!event_pointers || !event_pointers->camera || !event_pointers->world || !event_pointers->vkApp)
+		return;
+	break_block(event_pointers->camera, *event_pointers->world, event_pointers->vkApp);
 }
 
 void	key_callback(GLFWwindow *window, int key, int scancode, int action, \
@@ -64,9 +82,12 @@ void	key_callback(GLFWwindow *window, int key, int scancode, int action, \
 void handle_scroll(GLFWwindow *window, double xoffset, double yoffset)
 {
     (void)xoffset;
-    Camera *cam = (Camera *)glfwGetWindowUserPointer(window);
-    if (!cam) return;
+    t_event_pointers* event_pointers = static_cast<t_event_pointers*>(
+        glfwGetWindowUserPointer(window));
+    if (!event_pointers || !event_pointers->camera)
+        return;
 
+    Camera* cam = event_pointers->camera;
 	float fov = cam->getFov();
     cam->setFov(fov -= yoffset);   // -= so scrolling up zooms in
     if (cam->getFov() < 1.0f)

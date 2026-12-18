@@ -39,7 +39,7 @@ class VoxGui
 		inline static float latency = 0.f;
 		inline static size_t vertices = 0;
 		inline static glm::vec3 pos = {};
-        inline static const char* _seed = 0;
+		inline static const char* _seed = 0;
 
 		inline static float			posToTP[3];
 		inline static bool		shouldTp = false;
@@ -81,7 +81,7 @@ class VoxGui
 
 			//Coordinates
 			ImGui::SetNextWindowPos(ImVec2(60, 220));
-			ImGui::SetNextWindowSize(ImVec2(400, 300));
+			ImGui::SetNextWindowSize(ImVec2(400, 250));
 			ImGui::Begin("Coordinates", nullptr, ImGuiWindowFlags_NoResize);
 			ImGui::Text("X %.2f", pos.x);
 			ImGui::Text("Y %.2f", pos.y);
@@ -93,8 +93,10 @@ class VoxGui
 			ImGui::InputFloat3("", posToTP, "%.1f");
 			if (ImGui::Button("TP !"))
 				shouldTp = true;
-			ImGui::Text("\nCurrent biome: %s", World::getBiomeName(pos.x, pos.z).c_str());
-			ImGui::Text("\nSeed: %s\n", _seed);
+			ImGui::Text("\n");
+			ImGui::Text("Seed: %s", _seed);
+			ImGui::Text("\n");
+			ImGui::Text("Current biome: %s", World::getBiomeName(pos.x, pos.z).c_str());
 
 			ImGui::SliderInt("Speeding", &speed, 20, 400);
 			ImGui::End();
@@ -109,6 +111,24 @@ class VoxGui
 			ImGui::Text("Cached chunks: %d", cachedChunksNbr);
 			ImGui::End();
 		}
+
+		static void drawCrosshair()
+		{
+			ImDrawList* draw = ImGui::GetForegroundDrawList();
+			ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+
+			const float thickness = 10.0f;
+			const float size = 5.0f;
+			const ImU32 color = IM_COL32(255, 255, 255, 150);
+
+			draw->AddLine(ImVec2(center.x - size, center.y),
+						ImVec2(center.x + size, center.y), color, thickness);
+			draw->AddLine(ImVec2(center.x, center.y - size),
+						ImVec2(center.x, center.y + size), color, thickness);
+		}
+
 };
 
+
 #endif
+
