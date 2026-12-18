@@ -81,7 +81,7 @@ class VoxGui
 
 			//Coordinates
 			ImGui::SetNextWindowPos(ImVec2(60, 220));
-			ImGui::SetNextWindowSize(ImVec2(400, 250));
+			ImGui::SetNextWindowSize(ImVec2(400, 270));
 			ImGui::Begin("Coordinates", nullptr, ImGuiWindowFlags_NoResize);
 			ImGui::Text("X %.2f", pos.x);
 			ImGui::Text("Y %.2f", pos.y);
@@ -95,6 +95,9 @@ class VoxGui
 				shouldTp = true;
 			ImGui::Text("\n");
 			ImGui::Text("Seed: %s", _seed);
+			ImGui::SameLine();
+			if (ImGui::Button("Copy##seed"))
+				ImGui::SetClipboardText(_seed);
 			ImGui::Text("\n");
 			ImGui::Text("Current biome: %s", World::getBiomeName(pos.x, pos.z).c_str());
 

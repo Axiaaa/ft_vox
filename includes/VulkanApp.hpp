@@ -225,7 +225,6 @@ class VulkanApp
 		void	drawFrame(Camera* camera, World *world);
 		void	vkCreateChunkBuffers(Chunk* chunk);
 		void	scheduleChunkDestroy(Chunk* c);
-		void	deleteOldChunks(glm::ivec2 pos, std::unordered_map<glm::ivec2, Chunk *> chunks);
 		VkExtent2D getSwapChainExtent() { return this->swapChainExtent; };
 		void	vkWait();
 };
