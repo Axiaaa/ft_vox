@@ -45,6 +45,9 @@ struct UniformBufferObject {
 	alignas(16) glm::mat4 model;
 	alignas(16) glm::mat4 view;
 	alignas(16) glm::mat4 proj;
+	alignas(16) glm::vec3 cameraPos;
+	alignas(4) int fogStart;
+	alignas(4) int fogEnd;
 };
 
 struct PendingDelete {
@@ -190,7 +193,7 @@ class VulkanApp
 		// void createVertexBuffer();
 		// void createIndexBuffer();
 		void createUniformBuffers();
-		void updateUniformBuffer(uint32_t currentImage, Camera* camera);
+		void updateUniformBuffer(uint32_t currentImage, Camera* camera, World* world);
 		void copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size);
 		void createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags properties, VkBuffer& buffer, VkDeviceMemory& bufferMemory);
 

@@ -8,9 +8,6 @@
 # include "Chunk.hpp"
 # include <unordered_set>
 
-
-
-
 class VulkanApp;
 
 class World {
@@ -46,11 +43,13 @@ class World {
 		std::unordered_map<glm::ivec2, Chunk*>& getAllChunks(void) { return this->_chunks; };
 		const std::vector<Chunk*>& getAllVisibleChunks(Camera* camera, VkExtent2D extent); // TODO ADD LOGIC
 
-        static glm::vec2 get_relative_position(glm::vec3 camera_pos);
+		static glm::vec2 get_relative_position(glm::vec3 camera_pos);
 		std::vector<glm::ivec2> getCoordsInCircleOrder(glm::ivec2 center);
 		int is_in_render_box(glm::vec2 coord, glm::vec2 cam_pos_relative_to_chunks);
 		bool is_in_squared_render_box(glm::vec2 coord, glm::vec2 cam_pos_relative_to_chunks, int render_distance);
 		static int distance2(glm::vec2 a, glm::vec2 b);
+		int getRenderDistance() const { return _renderDistance; }
+		static const std::string getBiomeName(float x, float z);
 };
 
 # endif

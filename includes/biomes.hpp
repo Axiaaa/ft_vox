@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/17 11:37:35 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/17 15:18:27 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,6 +30,7 @@ typedef enum	e_texture: uint8_t
 	TEXTURE_SNOW,
 	TEXTURE_DIRT_SNOW,
 	TEXTURE_STONE,
+	TEXTURE_GRAVEL,
 	TEXTURE_BASALT,
 	TEXTURE_SAND,
 	TEXTURE_SAND_STONE_TOP,
@@ -67,6 +68,7 @@ const std::map<t_texture, std::string> TEXTURE_PATHS = {
 	{TEXTURE_SNOW, "assets/minecraft/assets/minecraft/textures/block/snow.png"},
 	{TEXTURE_DIRT_SNOW, "assets/minecraft/assets/minecraft/textures/block/grass_block_snow.png"},
 	{TEXTURE_STONE, "assets/minecraft/assets/minecraft/textures/block/stone.png"},
+	{TEXTURE_GRAVEL, "assets/minecraft/assets/minecraft/textures/block/gravel.png"},
 	{TEXTURE_BASALT, "assets/textures/basalt_side.png"},
 	{TEXTURE_SAND, "assets/minecraft/assets/minecraft/textures/block/sand.png"},
 	{TEXTURE_SAND_STONE_TOP, "assets/minecraft/assets/minecraft/textures/block/sandstone_top.png"},
@@ -116,6 +118,7 @@ typedef enum e_voxel_type: uint8_t
 	VOXEL_SNOW,
 	VOXEL_DIRT_SNOW,
 	VOXEL_STONE_SNOW,
+	VOXEL_GRAVEL,
 	VOXEL_BASALT,
 	VOXEL_SAND,
 	VOXEL_SAND_STONE,
@@ -224,6 +227,17 @@ inline const std::map<t_voxel_type, std::map<t_face, t_texture>>	voxelsTextures 
 			{LEFT, TEXTURE_STONE},
 			{TOP, TEXTURE_SNOW},
 			{BOTTOM, TEXTURE_STONE}
+		}
+	},
+	{
+		VOXEL_GRAVEL,
+		{
+			{FRONT, TEXTURE_GRAVEL},
+			{RIGHT, TEXTURE_GRAVEL},
+			{BACK, TEXTURE_GRAVEL},
+			{LEFT, TEXTURE_GRAVEL},
+			{TOP, TEXTURE_GRAVEL},
+			{BOTTOM, TEXTURE_GRAVEL}
 		}
 	},
 	{
@@ -478,6 +492,27 @@ typedef enum e_biome: uint8_t
 	BIOME_JUNGLE_MOUNTAINS
 }	t_biome;
 
+const std::map<t_biome, std::string> BIOME_NAMES = {
+	{BIOME_FROZEN_OCEAN, "Frozen Ocean"},
+	{BIOME_OCEAN, "Ocean"},
+	{BIOME_TUNDRA, "Tundra"},
+	{BIOME_SNOWY_PLAINS, "Snowy Plains"},
+	{BIOME_SNOWY_TAIGA, "Snowy Taiga"},
+	{BIOME_DESERT, "Desert"},
+	{BIOME_PLAINS, "Plains"},
+	{BIOME_FOREST, "Forest"},
+	{BIOME_SAVANNA, "Savanna"},
+	{BIOME_JUNGLE, "Jungle"},
+	{BIOME_FROZEN_PEAKS, "Frozen Peaks"},
+	{BIOME_SNOWY_MOUNTAINS, "Snowy Mountains"},
+	{BIOME_SNOWY_TAIGA_MOUNTAINS, "Snowy Taiga Mountains"},
+	{BIOME_ROCKY_MOUNTAINS, "Rocky Mountains"},
+	{BIOME_MOUNTAINS, "Mountains"},
+	{BIOME_FORESTED_MOUNTAINS, "Forested Mountains"},
+	{BIOME_BADLANDS, "Badlands"},
+	{BIOME_JUNGLE_MOUNTAINS, "Jungle Mountains"}
+};
+
 const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 {
 	{BIOME_FROZEN_OCEAN, {0, 0}},
@@ -496,7 +531,7 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 	{BIOME_ROCKY_MOUNTAINS, {0.035f, 75}},
 	{BIOME_MOUNTAINS, {0.025f, 50}},
 	{BIOME_FORESTED_MOUNTAINS, {0.02f, 40}},
-	{BIOME_BADLANDS, {0.002f, 100}},
+	{BIOME_BADLANDS, {0.001f, 100}},
 	{BIOME_JUNGLE_MOUNTAINS, {0.025f, 55}}
 };
 

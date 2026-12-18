@@ -2,7 +2,7 @@
 #include <chrono>
 #include "string.h"
 
-void VulkanApp::updateUniformBuffer(uint32_t currentImage, Camera* camera)
+void VulkanApp::updateUniformBuffer(uint32_t currentImage, Camera* camera, World* world)
 {
 	static auto startTime = std::chrono::high_resolution_clock::now();
 
@@ -15,8 +15,9 @@ void VulkanApp::updateUniformBuffer(uint32_t currentImage, Camera* camera)
 	ubo.view = camera->getViewMatrix();
 	ubo.proj = camera->getProjMatrix(swapChainExtent);
 	ubo.proj[1][1] *= -1;
-
-
+	ubo.cameraPos = camera->getPos();
+	ubo.fogStart = world->getRenderDistance() * CHUNK_SIZE * FOG_START;
+	ubo.fogEnd = world->getRenderDistance() * CHUNK_SIZE * FOG_END;
 	memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
 }
 
