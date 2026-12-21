@@ -41,7 +41,7 @@ class Chunk: ChunkMesh
 	public:
 		Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, const std::vector<glm::ivec3> deletedBlockEntries);
 		~Chunk();
-
+		Chunk(const Chunk& other);
 		std::array<t_voxel_type, PADDED_SIZE * CHUNK_HEIGHT * PADDED_SIZE> _blocks{};
 		AABB											aabb;
 		glm::ivec2										coords;

@@ -22,6 +22,13 @@
 extern unsigned long long int seed;
 extern Noise noiseMaker;
 
+Chunk::Chunk(const Chunk& other)
+    : ChunkMesh(),
+      _blocks(other._blocks),
+      aabb(other.aabb),
+      coords(other.coords)
+{}
+
 static int	deterministic_hash(unsigned int x, unsigned int z, unsigned int seed)
 {
 	unsigned int h = seed;
