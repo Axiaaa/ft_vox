@@ -97,19 +97,23 @@ static bool	raycasting(glm::vec3 cam_pos, glm::vec3 cam_dir, World& world, glm::
 	return (false);
 }
 
-static void rebuildChunk(const glm::ivec2& coords, World& world, VulkanApp* vkApp)
+
+
+static void rebuildChunk(const glm::ivec2& coords,World& world, const glm::ivec3& voxel, VulkanApp* vkApp)
 {
-	Chunk* toDelete = world.getChunk(coords);
-	if (!toDelete) 
-		return;
+    Chunk* current = world.getChunk(coords);
+    if (!current)
+        return;
 
-	vkApp->scheduleChunkDestroy(toDelete);
-	world.removeChunk(toDelete);
+    const int localX = voxel.x - coords.x * CHUNK_SIZE;
+    const int localZ = voxel.z - coords.y * CHUNK_SIZE;
 
-	Chunk* newChunk = new Chunk(coords, world.getExtendedSize(), world.getSeedOffsets(),world.getDeletedVoxelEntries());
-	newChunk->greedyMeshing();
-	world.addChunk(newChunk);
-	vkApp->vkCreateChunkBuffers(newChunk);
+    current->setVoxel(localX, voxel.y, localZ, AIR);
+
+    Chunk* updated = new Chunk(*current);
+    updated->greedyMeshing();
+	world.addChunk(updated);
+	vkApp->vkCreateChunkBuffers(updated);
 }
 
 void break_block(Camera* camera, World& world, VulkanApp* vkApp)
@@ -122,14 +126,23 @@ void break_block(Camera* camera, World& world, VulkanApp* vkApp)
 		return;
 	glm::ivec2 chunkCoord(floorDiv(hit_voxel.x, CHUNK_SIZE),
 						  floorDiv(hit_voxel.z, CHUNK_SIZE));
-	if (!world.getChunk(chunkCoord))
+	Chunk* current = world.getChunk(chunkCoord);
+	if (!current)
 		return;
+
+	Chunk* updated = new Chunk(*current);
+	updated->setVoxel(posMod(hit_voxel.x, CHUNK_SIZE),
+					hit_voxel.y,
+					posMod(hit_voxel.z, CHUNK_SIZE),
+					AIR);
+
 	world.addDeletedVoxel(hit_voxel);
-	rebuildChunk(chunkCoord, world, vkApp);
+	rebuildChunk(chunkCoord, world, hit_voxel, vkApp);
+
 	int lx = posMod(hit_voxel.x, CHUNK_SIZE);
 	int lz = posMod(hit_voxel.z, CHUNK_SIZE);
-	if (lx == 0)				rebuildChunk(chunkCoord + glm::ivec2(-1, 0), world, vkApp);
-	if (lx == CHUNK_SIZE - 1) 	rebuildChunk(chunkCoord + glm::ivec2( 1, 0), world, vkApp);
-	if (lz == 0)				rebuildChunk(chunkCoord + glm::ivec2(0, -1), world, vkApp);
-	if (lz == CHUNK_SIZE - 1) rebuildChunk(chunkCoord + glm::ivec2(0,  1), world, vkApp);
+	if (lx == 0)				rebuildChunk(chunkCoord + glm::ivec2(-1, 0), world, hit_voxel, vkApp);
+	if (lx == CHUNK_SIZE - 1) 	rebuildChunk(chunkCoord + glm::ivec2( 1, 0), world, hit_voxel, vkApp);
+	if (lz == 0)				rebuildChunk(chunkCoord + glm::ivec2(0, -1), world, hit_voxel, vkApp);
+	if (lz == CHUNK_SIZE - 1) rebuildChunk(chunkCoord + glm::ivec2(0,  1), world, hit_voxel, vkApp);
 }
