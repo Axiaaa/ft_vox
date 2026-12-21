@@ -164,7 +164,6 @@ void World::updateRenderDistance(int r, VulkanApp* vkApp, glm::vec2 relative_pos
 		delete c;
 	_ready.clear();
 	_chunkInProgress.clear();
-	_cache.clear();
 	std::vector<Chunk*> toRemove;
 	for (auto [coords, chunk] : _chunks)
 	{
