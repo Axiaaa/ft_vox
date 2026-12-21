@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   break_block.cpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: kunfandi <kunfandi@student.42lyon.fr>      +#+  +:+       +#+        */
+/*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 22:03:27 by kunfandi          #+#    #+#             */
-/*   Updated: 2026/12/17 23:34:11 by kunfandi         ###   ########lyon.fr   */
+/*   Updated: 2026/12/21 19:16:25 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,12 +65,14 @@ static bool	raycasting(glm::vec3 cam_pos, glm::vec3 cam_dir, World& world, glm::
 			int wz = static_cast<int>(map_pos.z);
 			glm::ivec2 chunkCoord(floorDiv(wx, CHUNK_SIZE), floorDiv(wz, CHUNK_SIZE));
 			Chunk* c = world.getChunk(chunkCoord);
-			if (c && c->getVoxel(posMod(wx, CHUNK_SIZE),
-								static_cast<int>(map_pos.y),
-								posMod(wz, CHUNK_SIZE)) != AIR)
+			if (!c)
+				return (false);
+			t_voxel_type voxel = c->getVoxel(posMod(wx, CHUNK_SIZE), static_cast<int>(map_pos.y), posMod(wz, CHUNK_SIZE));
+
+			if (voxel != AIR && voxel != VOXEL_WATER && voxel != VOXEL_LILY_PAD)
 			{
 				*hit_voxel = glm::ivec3(wx, static_cast<int>(map_pos.y), wz);
-				return true;
+				return (true);
 			}
 		}
 		if (max.x < max.y && max.x < max.z)

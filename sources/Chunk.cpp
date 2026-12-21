@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:43:09 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/21 18:30:19 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/21 19:15:06 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -131,7 +131,7 @@ Chunk::Chunk(glm::ivec2 coords, int extended_size, glm::vec2 seed_offsets_vec2, 
 					threshold = 0.2f;
 				else
 					threshold = 0.25f;
-				if (y > BASE - 10 && biome.continental && cave_noise1 < threshold && cave_noise2 < threshold && y < CHUNK_HEIGHT - 1 || isVoxelDeleted(deletedBlockEntries, chunk_origin_3d +	 glm::ivec3(x, y, z)))
+				if (y > BASE - 10 && biome.continental && cave_noise1 < threshold && cave_noise2 < threshold && y < CHUNK_HEIGHT - 1 || isVoxelDeleted(deletedBlockEntries, chunk_origin_3d + glm::ivec3(x, y, z)))
 					setVoxel(x, y, z, AIR);
 				else
 					setVoxel(x, y, z, select_biome_voxel(biome.biome, y, y_relative));
