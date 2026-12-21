@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 17:34:11 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/17 11:38:21 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/21 18:21:52 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,7 @@ class Chunk: ChunkMesh
 		const t_voxel_type&	getGoodVoxel(int i, int j, int depth, int unused_axe) const;
 		const t_voxel_type&	getVoxel(int x, int y, int z) const { return _blocks[index(x, y, z)]; }
 		void				setVoxel(int x, int y, int z, t_voxel_type type) { _blocks[index(x, y, z)] = type; }
-		
+
 		void	testVoxels_i(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_i, int voxel_type, int face);
 		void	testVoxels_j(int i, int j, int depth, int unused_axe, glm::ivec3& max, std::vector<std::vector<bool>>& visited, int size_j, int voxel_type, int face);
 		void	updateBuffers(const glm::ivec3& min, const glm::ivec3& max, const glm::ivec2& coords, t_face face, t_voxel_type voxel_type);

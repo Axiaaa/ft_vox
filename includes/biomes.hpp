@@ -6,7 +6,7 @@
 /*   By: qpupier <qpupier@student.42lyon.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/11 18:33:38 by qpupier           #+#    #+#             */
-/*   Updated: 2026/12/17 15:18:27 by qpupier          ###   ########lyon.fr   */
+/*   Updated: 2026/12/21 18:27:26 by qpupier          ###   ########lyon.fr   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -531,7 +531,7 @@ const std::map<t_biome, std::tuple<float, int>> biome_parameters =
 	{BIOME_ROCKY_MOUNTAINS, {0.035f, 75}},
 	{BIOME_MOUNTAINS, {0.025f, 50}},
 	{BIOME_FORESTED_MOUNTAINS, {0.02f, 40}},
-	{BIOME_BADLANDS, {0.001f, 100}},
+	{BIOME_BADLANDS, {0.001f, 95}},
 	{BIOME_JUNGLE_MOUNTAINS, {0.025f, 55}}
 };
 
