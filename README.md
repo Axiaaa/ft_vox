@@ -9,7 +9,7 @@ ft_vox is a voxel terrain engine written in C++23 and rendered with Vulkan. It p
 - Multiple biomes, including oceans, plains, forests, deserts, tundra, mountains, snowy regions, jungles, and badlands
 - Terrain transitions and biome-dependent blocks
 - Cave generation
-- Trees, cacti, bushes, pumpkins, and lily pads
+- Trees, cactus, bushes, pumpkins, and lily pads
 - Greedy meshing to reduce mesh complexity
 - Vulkan rendering with frustum culling, fog, and skybox support
 - Block breaking by raycasting
@@ -22,8 +22,8 @@ ft_vox is a voxel terrain engine written in C++23 and rendered with Vulkan. It p
 | Input | Action |
 | --- | --- |
 | `W` / `A` / `S` / `D` | Move |
-| `Left Ctrl` | Move up |
-| `Space` | Move down |
+| `Left Ctrl` | Move down |
+| `Space` | Move up |
 | `Left Shift` | Turbo movement |
 | Mouse | Look around |
 | Mouse wheel | Zoom |
